@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""check - test everything in tools/. Run it after you change something there.
+
+check                    all the tests
+check pickers ctrl_d     only those with one of these words in their name
+check --live             also ask the real LeetCode, with your login. It never submits
+
+It says what failed and shows the screen at that moment. README.md here explains the tests.
+"""
+
+import concurrent.futures
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from pathlib import Path
+
+sys.dont_write_bytecode = True  # no __pycache__ in the repo
+HERE = Path(__file__).resolve().parent
+NEEDED = ("nvim", "tmux", "fzf", "java", "javac")
+AT_ONCE = max(1, min(8, (os.cpu_count() or 2) // 2))
+LIMIT = 150  # seconds for one test, in case it hangs
+
+
+def names(suite):
+    """test_names.Names.test_variants, for every test there is"""
+    for test in suite:
+        yield from names(test) if isinstance(test, unittest.TestSuite) else [test.id()]
+
+
+def run(name, folder):
+    """(name, what went wrong or "", skipped, seconds). Each test is a process of its own."""
+    start = time.time()
+    test = subprocess.Popen([sys.executable, "-B", "-m", "unittest", name], cwd=HERE, text=True,
+                            env=os.environ | {"TMPDIR": folder}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    try:
+        output, _ = test.communicate(timeout=LIMIT)
+    except subprocess.TimeoutExpired:
+        test.terminate()  # it still cleans up
+        output = test.communicate()[0] + f"\nstopped after {LIMIT} seconds"
+    problem = output.partition("\n\n-----")[0] if test.returncode else ""
+    return name, problem.strip("\n.sEF"), "skipped=" in output, time.time() - start
+
+
+def main():
+    words = [arg for arg in sys.argv[1:] if not arg.startswith("-")]
+    options = set(sys.argv[1:]) - set(words)
+    if options - {"--live"}:
+        print(__doc__.strip())
+        sys.exit(options != {"-h"} and options != {"--help"})
+    if missing := [program for program in NEEDED if not shutil.which(program)]:
+        sys.exit(f"check: the tests need {', '.join(missing)}, which isn't installed")
+    if "--live" in options:
+        os.environ["DSA_TEST_LIVE"] = "1"
+
+    os.chdir(HERE)
+    loader = unittest.TestLoader()
+    tests = list(names(loader.discover(HERE)))
+    if loader.errors:
+        sys.exit("\n".join(loader.errors))
+    if words:
+        tests = [test for test in tests if any(word.lower() in test.lower() for word in words)]
+        if not tests:
+            sys.exit(f"check: no test has {' or '.join(words)} in its name")
+
+    start, failed, results = time.time(), 0, {}
+    folder = tempfile.mkdtemp(prefix="dsa-check-")
+    pool = concurrent.futures.ThreadPoolExecutor(AT_ONCE)
+    try:
+        jobs = [pool.submit(run, test, folder) for test in tests]
+        for done, job in enumerate(concurrent.futures.as_completed(jobs), 1):
+            name, problem, skipped, seconds = job.result()
+            results.setdefault(name.split(".")[0], []).append((seconds, name, problem, skipped))
+            if problem:
+                failed += 1
+                print(f"\r✗ {name}  ({seconds:.0f} s)\n\n{problem}\n", flush=True)
+            if sys.stderr.isatty():
+                print(f"\r{done} of {len(tests)}", end="", file=sys.stderr, flush=True)
+    except KeyboardInterrupt:
+        print("\rstopped", " " * 20)
+        failed = failed or 1
+    finally:
+        pool.shutdown(cancel_futures=True)
+        shutil.rmtree(folder, ignore_errors=True)
+
+    print("\r", end="")
+    for file, tests in sorted(results.items()):
+        bad, skipped = sum(bool(t[2]) for t in tests), sum(t[3] for t in tests)
+        print(f"{'✗' if bad else '✓'} {file.removeprefix('test_'):<15} {len(tests) - bad - skipped:>3} passed"
+              + f", {bad} failed" * bool(bad) + f", {skipped} skipped" * bool(skipped))
+    slowest = max((test for tests in results.values() for test in tests), default=None)
+    if slowest:
+        print(f"\n{time.time() - start:.0f} seconds. The slowest: {slowest[1]}, {slowest[0]:.0f} seconds")
+    sys.exit(bool(failed))
+
+
+if __name__ == "__main__":
+    main()

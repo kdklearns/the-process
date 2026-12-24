@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""revise - solve a question again from a blank file, beside its statement.
+
+revise <question>      a blank file for today. Running it again reopens it
+revise                 the question whose folder you're in, else pick from
+                       everything you've started, most neglected first
+revise <module>        the same, from one module
+
+  revise two sum       revise 42       revise sliding window
+
+It creates revise/<YYYY_MM_DD>_Revision.java in the question's folder and leaves
+you there, so compile, run, debug and submit are about that revision.
+"""
+
+import datetime
+import re
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True  # no __pycache__ in the repo
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+import editor
+import find
+from command import arguments, die, pick, run
+from neetcode import problems as nc
+
+
+def last_revised(place):
+    """2026-12-23, or "" if never. Opened but left empty doesn't count."""
+    dates = [f.name[:10].replace("_", "-") for f in place.revisions
+             if re.fullmatch(r"\d{4}_\d\d_\d\d_Revision", f.stem) and not nc.is_starter(f)]
+    return max(dates, default="")
+
+
+def choose(hits):
+    questions = [hit.place for hit in hits if hit.place.problem]
+    started = [place for place in questions if place.started_at is not None]
+    if len(started) == 1:
+        return started[0]
+    if started:
+        dates = {place: last_revised(place) for place in started}
+        started.sort(key=dates.get)
+        marks = [f"{dates[place] or 'never':<12}" for place in started]
+        # The preview is the statement, because your old code would be a spoiler.
+        statements = [f if (f := place.dir / "problem.md").exists() else None for place in started]
+        lines = find.table([(place, None) for place in started], marks)
+        return started[pick(f"{len(started)} started, by when you last revised them", list(zip(lines, statements)))[0]]
+    if not questions:
+        die(f"{hits[0].place.title} isn't in the NeetCode 250, so there's no statement to start from")
+    if len(questions) == 1:
+        die(f"you haven't solved {questions[0].title} yet, so there's nothing to revise."
+            f"\n  start it with: solve {questions[0].name}")
+    die(f"you haven't started any of these {len(questions)} questions yet. To begin: next")
+
+
+def main():
+    _, words = arguments(__doc__, names=lambda flags: find.names(own=False))
+    place = choose(find.target(words)[0])
+    name = f"{datetime.date.today():%Y_%m_%d}_Revision"
+    revision = place.dir / "revise" / f"{name}.java"
+    if not revision.exists():
+        nc.create(place.problem, revision.parent, f"_{name}")
+    editor.work_on(place, revision, "-r")
+
+
+if __name__ == "__main__":
+    run(main)

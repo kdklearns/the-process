@@ -1,0 +1,252 @@
+# The NeetCode 250, in the order of https://neetcode.io/practice/practice/neetcode250
+# module	question	leetcode id	leetcode slug	difficulty	neetcode slug	title
+m_01_arrays_and_hashing	q_01_concatenation_of_array	1929	concatenation-of-array	Easy	concatenation-of-array	Concatenation of Array
+m_01_arrays_and_hashing	q_02_contains_duplicate	217	contains-duplicate	Easy	duplicate-integer	Contains Duplicate
+m_01_arrays_and_hashing	q_03_valid_anagram	242	valid-anagram	Easy	is-anagram	Valid Anagram
+m_01_arrays_and_hashing	q_04_two_sum	1	two-sum	Easy	two-integer-sum	Two Sum
+m_01_arrays_and_hashing	q_05_longest_common_prefix	14	longest-common-prefix	Easy	longest-common-prefix	Longest Common Prefix
+m_01_arrays_and_hashing	q_06_group_anagrams	49	group-anagrams	Medium	anagram-groups	Group Anagrams
+m_01_arrays_and_hashing	q_07_remove_element	27	remove-element	Easy	remove-element	Remove Element
+m_01_arrays_and_hashing	q_08_majority_element	169	majority-element	Easy	majority-element	Majority Element
+m_01_arrays_and_hashing	q_09_design_hashset	705	design-hashset	Easy	design-hashset	Design HashSet
+m_01_arrays_and_hashing	q_10_design_hashmap	706	design-hashmap	Easy	design-hashmap	Design HashMap
+m_01_arrays_and_hashing	q_11_sort_an_array	912	sort-an-array	Medium	sort-an-array	Sort an Array
+m_01_arrays_and_hashing	q_12_sort_colors	75	sort-colors	Medium	sort-colors	Sort Colors
+m_01_arrays_and_hashing	q_13_top_k_frequent_elements	347	top-k-frequent-elements	Medium	top-k-elements-in-list	Top K Frequent Elements
+m_01_arrays_and_hashing	q_14_encode_and_decode_strings	271	encode-and-decode-strings	Medium	string-encode-and-decode	Encode and Decode Strings
+m_01_arrays_and_hashing	q_15_range_sum_query_2d_immutable	304	range-sum-query-2d-immutable	Medium	range-sum-query-2d-immutable	Range Sum Query 2D - Immutable
+m_01_arrays_and_hashing	q_16_product_of_array_except_self	238	product-of-array-except-self	Medium	products-of-array-discluding-self	Product of Array Except Self
+m_01_arrays_and_hashing	q_17_valid_sudoku	36	valid-sudoku	Medium	valid-sudoku	Valid Sudoku
+m_01_arrays_and_hashing	q_18_longest_consecutive_sequence	128	longest-consecutive-sequence	Medium	longest-consecutive-sequence	Longest Consecutive Sequence
+m_01_arrays_and_hashing	q_19_best_time_to_buy_and_sell_stock_ii	122	best-time-to-buy-and-sell-stock-ii	Medium	best-time-to-buy-and-sell-stock-ii	Best Time to Buy and Sell Stock II
+m_01_arrays_and_hashing	q_20_majority_element_ii	229	majority-element-ii	Medium	majority-element-ii	Majority Element II
+m_01_arrays_and_hashing	q_21_subarray_sum_equals_k	560	subarray-sum-equals-k	Medium	subarray-sum-equals-k	Subarray Sum Equals K
+m_01_arrays_and_hashing	q_22_first_missing_positive	41	first-missing-positive	Hard	first-missing-positive	First Missing Positive
+m_02_two_pointers	q_01_reverse_string	344	reverse-string	Easy	reverse-string	Reverse String
+m_02_two_pointers	q_02_valid_palindrome	125	valid-palindrome	Easy	is-palindrome	Valid Palindrome
+m_02_two_pointers	q_03_valid_palindrome_ii	680	valid-palindrome-ii	Easy	valid-palindrome-ii	Valid Palindrome II
+m_02_two_pointers	q_04_merge_strings_alternately	1768	merge-strings-alternately	Easy	merge-strings-alternately	Merge Strings Alternately
+m_02_two_pointers	q_05_merge_sorted_array	88	merge-sorted-array	Easy	merge-sorted-array	Merge Sorted Array
+m_02_two_pointers	q_06_remove_duplicates_from_sorted_array	26	remove-duplicates-from-sorted-array	Easy	remove-duplicates-from-sorted-array	Remove Duplicates from Sorted Array
+m_02_two_pointers	q_07_two_sum_ii_input_array_is_sorted	167	two-sum-ii-input-array-is-sorted	Medium	two-integer-sum-ii	Two Sum II - Input Array Is Sorted
+m_02_two_pointers	q_08_3_sum	15	3sum	Medium	three-integer-sum	3Sum
+m_02_two_pointers	q_09_4_sum	18	4sum	Medium	4sum	4Sum
+m_02_two_pointers	q_10_rotate_array	189	rotate-array	Medium	rotate-array	Rotate Array
+m_02_two_pointers	q_11_container_with_most_water	11	container-with-most-water	Medium	max-water-container	Container With Most Water
+m_02_two_pointers	q_12_boats_to_save_people	881	boats-to-save-people	Medium	boats-to-save-people	Boats to Save People
+m_02_two_pointers	q_13_trapping_rain_water	42	trapping-rain-water	Hard	trapping-rain-water	Trapping Rain Water
+m_03_sliding_window	q_01_contains_duplicate_ii	219	contains-duplicate-ii	Easy	contains-duplicate-ii	Contains Duplicate II
+m_03_sliding_window	q_02_best_time_to_buy_and_sell_stock	121	best-time-to-buy-and-sell-stock	Easy	buy-and-sell-crypto	Best Time to Buy and Sell Stock
+m_03_sliding_window	q_03_longest_substring_without_repeating_characters	3	longest-substring-without-repeating-characters	Medium	longest-substring-without-duplicates	Longest Substring Without Repeating Characters
+m_03_sliding_window	q_04_longest_repeating_character_replacement	424	longest-repeating-character-replacement	Medium	longest-repeating-substring-with-replacement	Longest Repeating Character Replacement
+m_03_sliding_window	q_05_permutation_in_string	567	permutation-in-string	Medium	permutation-string	Permutation in String
+m_03_sliding_window	q_06_minimum_size_subarray_sum	209	minimum-size-subarray-sum	Medium	minimum-size-subarray-sum	Minimum Size Subarray Sum
+m_03_sliding_window	q_07_find_k_closest_elements	658	find-k-closest-elements	Medium	find-k-closest-elements	Find K Closest Elements
+m_03_sliding_window	q_08_minimum_window_substring	76	minimum-window-substring	Hard	minimum-window-with-characters	Minimum Window Substring
+m_03_sliding_window	q_09_sliding_window_maximum	239	sliding-window-maximum	Hard	sliding-window-maximum	Sliding Window Maximum
+m_04_binary_search	q_01_binary_search	704	binary-search	Easy	binary-search	Binary Search
+m_04_binary_search	q_02_search_insert_position	35	search-insert-position	Easy	search-insert-position	Search Insert Position
+m_04_binary_search	q_03_guess_number_higher_or_lower	374	guess-number-higher-or-lower	Easy	guess-number-higher-or-lower	Guess Number Higher or Lower
+m_04_binary_search	q_04_sqrtx	69	sqrtx	Easy	sqrtx	Sqrt(x)
+m_04_binary_search	q_05_search_a_2d_matrix	74	search-a-2d-matrix	Medium	search-2d-matrix	Search a 2D Matrix
+m_04_binary_search	q_06_koko_eating_bananas	875	koko-eating-bananas	Medium	eating-bananas	Koko Eating Bananas
+m_04_binary_search	q_07_capacity_to_ship_packages_within_d_days	1011	capacity-to-ship-packages-within-d-days	Medium	capacity-to-ship-packages-within-d-days	Capacity To Ship Packages Within D Days
+m_04_binary_search	q_08_find_minimum_in_rotated_sorted_array	153	find-minimum-in-rotated-sorted-array	Medium	find-minimum-in-rotated-sorted-array	Find Minimum in Rotated Sorted Array
+m_04_binary_search	q_09_search_in_rotated_sorted_array	33	search-in-rotated-sorted-array	Medium	find-target-in-rotated-sorted-array	Search in Rotated Sorted Array
+m_04_binary_search	q_10_search_in_rotated_sorted_array_ii	81	search-in-rotated-sorted-array-ii	Medium	search-in-rotated-sorted-array-ii	Search in Rotated Sorted Array II
+m_04_binary_search	q_11_time_based_key_value_store	981	time-based-key-value-store	Medium	time-based-key-value-store	Time Based Key-Value Store
+m_04_binary_search	q_12_split_array_largest_sum	410	split-array-largest-sum	Hard	split-array-largest-sum	Split Array Largest Sum
+m_04_binary_search	q_13_median_of_two_sorted_arrays	4	median-of-two-sorted-arrays	Hard	median-of-two-sorted-arrays	Median of Two Sorted Arrays
+m_04_binary_search	q_14_find_in_mountain_array	1095	find-in-mountain-array	Hard	find-in-mountain-array	Find in Mountain Array
+m_05_linked_list	q_01_reverse_linked_list	206	reverse-linked-list	Easy	reverse-a-linked-list	Reverse Linked List
+m_05_linked_list	q_02_merge_two_sorted_lists	21	merge-two-sorted-lists	Easy	merge-two-sorted-linked-lists	Merge Two Sorted Lists
+m_05_linked_list	q_03_linked_list_cycle	141	linked-list-cycle	Easy	linked-list-cycle-detection	Linked List Cycle
+m_05_linked_list	q_04_reorder_list	143	reorder-list	Medium	reorder-linked-list	Reorder List
+m_05_linked_list	q_05_remove_nth_node_from_end_of_list	19	remove-nth-node-from-end-of-list	Medium	remove-node-from-end-of-linked-list	Remove Nth Node From End of List
+m_05_linked_list	q_06_copy_list_with_random_pointer	138	copy-list-with-random-pointer	Medium	copy-linked-list-with-random-pointer	Copy List with Random Pointer
+m_05_linked_list	q_07_add_two_numbers	2	add-two-numbers	Medium	add-two-numbers	Add Two Numbers
+m_05_linked_list	q_08_find_the_duplicate_number	287	find-the-duplicate-number	Medium	find-duplicate-integer	Find the Duplicate Number
+m_05_linked_list	q_09_reverse_linked_list_ii	92	reverse-linked-list-ii	Medium	reverse-linked-list-ii	Reverse Linked List II
+m_05_linked_list	q_10_design_circular_queue	622	design-circular-queue	Medium	design-circular-queue	Design Circular Queue
+m_05_linked_list	q_11_lru_cache	146	lru-cache	Medium	lru-cache	LRU Cache
+m_05_linked_list	q_12_lfu_cache	460	lfu-cache	Hard	lfu-cache	LFU Cache
+m_05_linked_list	q_13_merge_k_sorted_lists	23	merge-k-sorted-lists	Hard	merge-k-sorted-linked-lists	Merge k Sorted Lists
+m_05_linked_list	q_14_reverse_nodes_in_k_group	25	reverse-nodes-in-k-group	Hard	reverse-nodes-in-k-group	Reverse Nodes in k-Group
+m_06_stack	q_01_baseball_game	682	baseball-game	Easy	baseball-game	Baseball Game
+m_06_stack	q_02_valid_parentheses	20	valid-parentheses	Easy	validate-parentheses	Valid Parentheses
+m_06_stack	q_03_implement_stack_using_queues	225	implement-stack-using-queues	Easy	implement-stack-using-queues	Implement Stack using Queues
+m_06_stack	q_04_implement_queue_using_stacks	232	implement-queue-using-stacks	Easy	implement-queue-using-stacks	Implement Queue using Stacks
+m_06_stack	q_05_min_stack	155	min-stack	Medium	minimum-stack	Min Stack
+m_06_stack	q_06_evaluate_reverse_polish_notation	150	evaluate-reverse-polish-notation	Medium	evaluate-reverse-polish-notation	Evaluate Reverse Polish Notation
+m_06_stack	q_07_asteroid_collision	735	asteroid-collision	Medium	asteroid-collision	Asteroid Collision
+m_06_stack	q_08_daily_temperatures	739	daily-temperatures	Medium	daily-temperatures	Daily Temperatures
+m_06_stack	q_09_online_stock_span	901	online-stock-span	Medium	online-stock-span	Online Stock Span
+m_06_stack	q_10_car_fleet	853	car-fleet	Medium	car-fleet	Car Fleet
+m_06_stack	q_11_simplify_path	71	simplify-path	Medium	simplify-path	Simplify Path
+m_06_stack	q_12_decode_string	394	decode-string	Medium	decode-string	Decode String
+m_06_stack	q_13_maximum_frequency_stack	895	maximum-frequency-stack	Hard	maximum-frequency-stack	Maximum Frequency Stack
+m_06_stack	q_14_largest_rectangle_in_histogram	84	largest-rectangle-in-histogram	Hard	largest-rectangle-in-histogram	Largest Rectangle in Histogram
+m_07_trees	q_01_binary_tree_inorder_traversal	94	binary-tree-inorder-traversal	Easy	binary-tree-inorder-traversal	Binary Tree Inorder Traversal
+m_07_trees	q_02_binary_tree_preorder_traversal	144	binary-tree-preorder-traversal	Easy	binary-tree-preorder-traversal	Binary Tree Preorder Traversal
+m_07_trees	q_03_binary_tree_postorder_traversal	145	binary-tree-postorder-traversal	Easy	binary-tree-postorder-traversal	Binary Tree Postorder Traversal
+m_07_trees	q_04_invert_binary_tree	226	invert-binary-tree	Easy	invert-a-binary-tree	Invert Binary Tree
+m_07_trees	q_05_maximum_depth_of_binary_tree	104	maximum-depth-of-binary-tree	Easy	depth-of-binary-tree	Maximum Depth of Binary Tree
+m_07_trees	q_06_diameter_of_binary_tree	543	diameter-of-binary-tree	Easy	binary-tree-diameter	Diameter of Binary Tree
+m_07_trees	q_07_balanced_binary_tree	110	balanced-binary-tree	Easy	balanced-binary-tree	Balanced Binary Tree
+m_07_trees	q_08_same_tree	100	same-tree	Easy	same-binary-tree	Same Tree
+m_07_trees	q_09_subtree_of_another_tree	572	subtree-of-another-tree	Easy	subtree-of-a-binary-tree	Subtree of Another Tree
+m_07_trees	q_10_lowest_common_ancestor_of_a_binary_search_tree	235	lowest-common-ancestor-of-a-binary-search-tree	Medium	lowest-common-ancestor-in-binary-search-tree	Lowest Common Ancestor of a Binary Search Tree
+m_07_trees	q_11_insert_into_a_binary_search_tree	701	insert-into-a-binary-search-tree	Medium	insert-into-a-binary-search-tree	Insert into a Binary Search Tree
+m_07_trees	q_12_delete_node_in_a_bst	450	delete-node-in-a-bst	Medium	delete-node-in-a-bst	Delete Node in a BST
+m_07_trees	q_13_binary_tree_level_order_traversal	102	binary-tree-level-order-traversal	Medium	level-order-traversal-of-binary-tree	Binary Tree Level Order Traversal
+m_07_trees	q_14_binary_tree_right_side_view	199	binary-tree-right-side-view	Medium	binary-tree-right-side-view	Binary Tree Right Side View
+m_07_trees	q_15_construct_quad_tree	427	construct-quad-tree	Medium	construct-quad-tree	Construct Quad Tree
+m_07_trees	q_16_count_good_nodes_in_binary_tree	1448	count-good-nodes-in-binary-tree	Medium	count-good-nodes-in-binary-tree	Count Good Nodes in Binary Tree
+m_07_trees	q_17_validate_binary_search_tree	98	validate-binary-search-tree	Medium	valid-binary-search-tree	Validate Binary Search Tree
+m_07_trees	q_18_kth_smallest_element_in_a_bst	230	kth-smallest-element-in-a-bst	Medium	kth-smallest-integer-in-bst	Kth Smallest Element in a BST
+m_07_trees	q_19_construct_binary_tree_from_preorder_and_inorder_traversal	105	construct-binary-tree-from-preorder-and-inorder-traversal	Medium	binary-tree-from-preorder-and-inorder-traversal	Construct Binary Tree from Preorder and Inorder Traversal
+m_07_trees	q_20_house_robber_iii	337	house-robber-iii	Medium	house-robber-iii	House Robber III
+m_07_trees	q_21_delete_leaves_with_a_given_value	1325	delete-leaves-with-a-given-value	Medium	delete-leaves-with-a-given-value	Delete Leaves With a Given Value
+m_07_trees	q_22_binary_tree_maximum_path_sum	124	binary-tree-maximum-path-sum	Hard	binary-tree-maximum-path-sum	Binary Tree Maximum Path Sum
+m_07_trees	q_23_serialize_and_deserialize_binary_tree	297	serialize-and-deserialize-binary-tree	Hard	serialize-and-deserialize-binary-tree	Serialize and Deserialize Binary Tree
+m_08_tries	q_01_implement_trie_prefix_tree	208	implement-trie-prefix-tree	Medium	implement-prefix-tree	Implement Trie (Prefix Tree)
+m_08_tries	q_02_design_add_and_search_words_data_structure	211	design-add-and-search-words-data-structure	Medium	design-word-search-data-structure	Design Add and Search Words Data Structure
+m_08_tries	q_03_extra_characters_in_a_string	2707	extra-characters-in-a-string	Medium	extra-characters-in-a-string	Extra Characters in a String
+m_08_tries	q_04_word_search_ii	212	word-search-ii	Hard	search-for-word-ii	Word Search II
+m_09_backtracking	q_01_sum_of_all_subset_xor_totals	1863	sum-of-all-subset-xor-totals	Easy	sum-of-all-subset-xor-totals	Sum of All Subset XOR Totals
+m_09_backtracking	q_02_subsets	78	subsets	Medium	subsets	Subsets
+m_09_backtracking	q_03_combination_sum	39	combination-sum	Medium	combination-target-sum	Combination Sum
+m_09_backtracking	q_04_combination_sum_ii	40	combination-sum-ii	Medium	combination-target-sum-ii	Combination Sum II
+m_09_backtracking	q_05_combinations	77	combinations	Medium	combinations	Combinations
+m_09_backtracking	q_06_permutations	46	permutations	Medium	permutations	Permutations
+m_09_backtracking	q_07_subsets_ii	90	subsets-ii	Medium	subsets-ii	Subsets II
+m_09_backtracking	q_08_permutations_ii	47	permutations-ii	Medium	permutations-ii	Permutations II
+m_09_backtracking	q_09_generate_parentheses	22	generate-parentheses	Medium	generate-parentheses	Generate Parentheses
+m_09_backtracking	q_10_word_search	79	word-search	Medium	search-for-word	Word Search
+m_09_backtracking	q_11_palindrome_partitioning	131	palindrome-partitioning	Medium	palindrome-partitioning	Palindrome Partitioning
+m_09_backtracking	q_12_letter_combinations_of_a_phone_number	17	letter-combinations-of-a-phone-number	Medium	combinations-of-a-phone-number	Letter Combinations of a Phone Number
+m_09_backtracking	q_13_matchsticks_to_square	473	matchsticks-to-square	Medium	matchsticks-to-square	Matchsticks to Square
+m_09_backtracking	q_14_partition_to_k_equal_sum_subsets	698	partition-to-k-equal-sum-subsets	Medium	partition-to-k-equal-sum-subsets	Partition to K Equal Sum Subsets
+m_09_backtracking	q_15_n_queens	51	n-queens	Hard	n-queens	N-Queens
+m_09_backtracking	q_16_n_queens_ii	52	n-queens-ii	Hard	n-queens-ii	N-Queens II
+m_09_backtracking	q_17_word_break_ii	140	word-break-ii	Hard	word-break-ii	Word Break II
+m_10_heap_priority_queue	q_01_kth_largest_element_in_a_stream	703	kth-largest-element-in-a-stream	Easy	kth-largest-integer-in-a-stream	Kth Largest Element in a Stream
+m_10_heap_priority_queue	q_02_last_stone_weight	1046	last-stone-weight	Easy	last-stone-weight	Last Stone Weight
+m_10_heap_priority_queue	q_03_k_closest_points_to_origin	973	k-closest-points-to-origin	Medium	k-closest-points-to-origin	K Closest Points to Origin
+m_10_heap_priority_queue	q_04_kth_largest_element_in_an_array	215	kth-largest-element-in-an-array	Medium	kth-largest-element-in-an-array	Kth Largest Element in an Array
+m_10_heap_priority_queue	q_05_task_scheduler	621	task-scheduler	Medium	task-scheduling	Task Scheduler
+m_10_heap_priority_queue	q_06_design_twitter	355	design-twitter	Medium	design-twitter-feed	Design Twitter
+m_10_heap_priority_queue	q_07_single_threaded_cpu	1834	single-threaded-cpu	Medium	single-threaded-cpu	Single-Threaded CPU
+m_10_heap_priority_queue	q_08_reorganize_string	767	reorganize-string	Medium	reorganize-string	Reorganize String
+m_10_heap_priority_queue	q_09_longest_happy_string	1405	longest-happy-string	Medium	longest-happy-string	Longest Happy String
+m_10_heap_priority_queue	q_10_car_pooling	1094	car-pooling	Medium	car-pooling	Car Pooling
+m_10_heap_priority_queue	q_11_find_median_from_data_stream	295	find-median-from-data-stream	Hard	find-median-in-a-data-stream	Find Median from Data Stream
+m_10_heap_priority_queue	q_12_ipo	502	ipo	Hard	ipo	IPO
+m_11_graphs	q_01_island_perimeter	463	island-perimeter	Easy	island-perimeter	Island Perimeter
+m_11_graphs	q_02_verifying_an_alien_dictionary	953	verifying-an-alien-dictionary	Easy	verifying-an-alien-dictionary	Verifying an Alien Dictionary
+m_11_graphs	q_03_find_the_town_judge	997	find-the-town-judge	Easy	find-the-town-judge	Find the Town Judge
+m_11_graphs	q_04_number_of_islands	200	number-of-islands	Medium	count-number-of-islands	Number of Islands
+m_11_graphs	q_05_max_area_of_island	695	max-area-of-island	Medium	max-area-of-island	Max Area of Island
+m_11_graphs	q_06_clone_graph	133	clone-graph	Medium	clone-graph	Clone Graph
+m_11_graphs	q_07_walls_and_gates	286	walls-and-gates	Medium	islands-and-treasure	Walls and Gates
+m_11_graphs	q_08_rotting_oranges	994	rotting-oranges	Medium	rotting-fruit	Rotting Oranges
+m_11_graphs	q_09_pacific_atlantic_water_flow	417	pacific-atlantic-water-flow	Medium	pacific-atlantic-water-flow	Pacific Atlantic Water Flow
+m_11_graphs	q_10_surrounded_regions	130	surrounded-regions	Medium	surrounded-regions	Surrounded Regions
+m_11_graphs	q_11_open_the_lock	752	open-the-lock	Medium	open-the-lock	Open the Lock
+m_11_graphs	q_12_course_schedule	207	course-schedule	Medium	course-schedule	Course Schedule
+m_11_graphs	q_13_course_schedule_ii	210	course-schedule-ii	Medium	course-schedule-ii	Course Schedule II
+m_11_graphs	q_14_graph_valid_tree	261	graph-valid-tree	Medium	valid-tree	Graph Valid Tree
+m_11_graphs	q_15_course_schedule_iv	1462	course-schedule-iv	Medium	course-schedule-iv	Course Schedule IV
+m_11_graphs	q_16_number_of_connected_components_in_an_undirected_graph	323	number-of-connected-components-in-an-undirected-graph	Medium	count-connected-components	Number of Connected Components in an Undirected Graph
+m_11_graphs	q_17_redundant_connection	684	redundant-connection	Medium	redundant-connection	Redundant Connection
+m_11_graphs	q_18_accounts_merge	721	accounts-merge	Medium	accounts-merge	Accounts Merge
+m_11_graphs	q_19_evaluate_division	399	evaluate-division	Medium	evaluate-division	Evaluate Division
+m_11_graphs	q_20_minimum_height_trees	310	minimum-height-trees	Medium	minimum-height-trees	Minimum Height Trees
+m_11_graphs	q_21_word_ladder	127	word-ladder	Hard	word-ladder	Word Ladder
+m_12_advanced_graphs	q_01_path_with_minimum_effort	1631	path-with-minimum-effort	Medium	path-with-minimum-effort	Path With Minimum Effort
+m_12_advanced_graphs	q_02_network_delay_time	743	network-delay-time	Medium	network-delay-time	Network Delay Time
+m_12_advanced_graphs	q_03_reconstruct_itinerary	332	reconstruct-itinerary	Hard	reconstruct-flight-path	Reconstruct Itinerary
+m_12_advanced_graphs	q_04_min_cost_to_connect_all_points	1584	min-cost-to-connect-all-points	Medium	min-cost-to-connect-points	Min Cost to Connect All Points
+m_12_advanced_graphs	q_05_swim_in_rising_water	778	swim-in-rising-water	Hard	swim-in-rising-water	Swim in Rising Water
+m_12_advanced_graphs	q_06_alien_dictionary	269	alien-dictionary	Hard	foreign-dictionary	Alien Dictionary
+m_12_advanced_graphs	q_07_cheapest_flights_within_k_stops	787	cheapest-flights-within-k-stops	Medium	cheapest-flight-path	Cheapest Flights Within K Stops
+m_12_advanced_graphs	q_08_find_critical_and_pseudo_critical_edges_in_minimum_spanning_tree	1489	find-critical-and-pseudo-critical-edges-in-minimum-spanning-tree	Hard	find-critical-and-pseudo-critical-edges-in-minimum-spanning-tree	Find Critical and Pseudo-Critical Edges in Minimum Spanning Tree
+m_12_advanced_graphs	q_09_build_a_matrix_with_conditions	2392	build-a-matrix-with-conditions	Hard	build-a-matrix-with-conditions	Build a Matrix With Conditions
+m_12_advanced_graphs	q_10_greatest_common_divisor_traversal	2709	greatest-common-divisor-traversal	Hard	greatest-common-divisor-traversal	Greatest Common Divisor Traversal
+m_13_1_d_dynamic_programming	q_01_climbing_stairs	70	climbing-stairs	Easy	climbing-stairs	Climbing Stairs
+m_13_1_d_dynamic_programming	q_02_min_cost_climbing_stairs	746	min-cost-climbing-stairs	Easy	min-cost-climbing-stairs	Min Cost Climbing Stairs
+m_13_1_d_dynamic_programming	q_03_n_th_tribonacci_number	1137	n-th-tribonacci-number	Easy	n-th-tribonacci-number	N-th Tribonacci Number
+m_13_1_d_dynamic_programming	q_04_house_robber	198	house-robber	Medium	house-robber	House Robber
+m_13_1_d_dynamic_programming	q_05_house_robber_ii	213	house-robber-ii	Medium	house-robber-ii	House Robber II
+m_13_1_d_dynamic_programming	q_06_longest_palindromic_substring	5	longest-palindromic-substring	Medium	longest-palindromic-substring	Longest Palindromic Substring
+m_13_1_d_dynamic_programming	q_07_palindromic_substrings	647	palindromic-substrings	Medium	palindromic-substrings	Palindromic Substrings
+m_13_1_d_dynamic_programming	q_08_decode_ways	91	decode-ways	Medium	decode-ways	Decode Ways
+m_13_1_d_dynamic_programming	q_09_coin_change	322	coin-change	Medium	coin-change	Coin Change
+m_13_1_d_dynamic_programming	q_10_maximum_product_subarray	152	maximum-product-subarray	Medium	maximum-product-subarray	Maximum Product Subarray
+m_13_1_d_dynamic_programming	q_11_word_break	139	word-break	Medium	word-break	Word Break
+m_13_1_d_dynamic_programming	q_12_longest_increasing_subsequence	300	longest-increasing-subsequence	Medium	longest-increasing-subsequence	Longest Increasing Subsequence
+m_13_1_d_dynamic_programming	q_13_partition_equal_subset_sum	416	partition-equal-subset-sum	Medium	partition-equal-subset-sum	Partition Equal Subset Sum
+m_13_1_d_dynamic_programming	q_14_combination_sum_iv	377	combination-sum-iv	Medium	combination-sum-iv	Combination Sum IV
+m_13_1_d_dynamic_programming	q_15_perfect_squares	279	perfect-squares	Medium	perfect-squares	Perfect Squares
+m_13_1_d_dynamic_programming	q_16_integer_break	343	integer-break	Medium	integer-break	Integer Break
+m_13_1_d_dynamic_programming	q_17_stone_game_iii	1406	stone-game-iii	Hard	stone-game-iii	Stone Game III
+m_14_2_d_dynamic_programming	q_01_unique_paths	62	unique-paths	Medium	count-paths	Unique Paths
+m_14_2_d_dynamic_programming	q_02_unique_paths_ii	63	unique-paths-ii	Medium	unique-paths-ii	Unique Paths II
+m_14_2_d_dynamic_programming	q_03_minimum_path_sum	64	minimum-path-sum	Medium	minimum-path-sum	Minimum Path Sum
+m_14_2_d_dynamic_programming	q_04_longest_common_subsequence	1143	longest-common-subsequence	Medium	longest-common-subsequence	Longest Common Subsequence
+m_14_2_d_dynamic_programming	q_05_last_stone_weight_ii	1049	last-stone-weight-ii	Medium	last-stone-weight-ii	Last Stone Weight II
+m_14_2_d_dynamic_programming	q_06_best_time_to_buy_and_sell_stock_with_cooldown	309	best-time-to-buy-and-sell-stock-with-cooldown	Medium	buy-and-sell-crypto-with-cooldown	Best Time to Buy and Sell Stock with Cooldown
+m_14_2_d_dynamic_programming	q_07_coin_change_ii	518	coin-change-ii	Medium	coin-change-ii	Coin Change II
+m_14_2_d_dynamic_programming	q_08_target_sum	494	target-sum	Medium	target-sum	Target Sum
+m_14_2_d_dynamic_programming	q_09_interleaving_string	97	interleaving-string	Medium	interleaving-string	Interleaving String
+m_14_2_d_dynamic_programming	q_10_stone_game	877	stone-game	Medium	stone-game	Stone Game
+m_14_2_d_dynamic_programming	q_11_stone_game_ii	1140	stone-game-ii	Medium	stone-game-ii	Stone Game II
+m_14_2_d_dynamic_programming	q_12_longest_increasing_path_in_a_matrix	329	longest-increasing-path-in-a-matrix	Hard	longest-increasing-path-in-matrix	Longest Increasing Path in a Matrix
+m_14_2_d_dynamic_programming	q_13_distinct_subsequences	115	distinct-subsequences	Hard	count-subsequences	Distinct Subsequences
+m_14_2_d_dynamic_programming	q_14_edit_distance	72	edit-distance	Medium	edit-distance	Edit Distance
+m_14_2_d_dynamic_programming	q_15_burst_balloons	312	burst-balloons	Hard	burst-balloons	Burst Balloons
+m_14_2_d_dynamic_programming	q_16_regular_expression_matching	10	regular-expression-matching	Hard	regular-expression-matching	Regular Expression Matching
+m_15_greedy	q_01_lemonade_change	860	lemonade-change	Easy	lemonade-change	Lemonade Change
+m_15_greedy	q_02_maximum_subarray	53	maximum-subarray	Medium	maximum-subarray	Maximum Subarray
+m_15_greedy	q_03_maximum_sum_circular_subarray	918	maximum-sum-circular-subarray	Medium	maximum-sum-circular-subarray	Maximum Sum Circular Subarray
+m_15_greedy	q_04_longest_turbulent_subarray	978	longest-turbulent-subarray	Medium	longest-turbulent-subarray	Longest Turbulent Subarray
+m_15_greedy	q_05_jump_game	55	jump-game	Medium	jump-game	Jump Game
+m_15_greedy	q_06_jump_game_ii	45	jump-game-ii	Medium	jump-game-ii	Jump Game II
+m_15_greedy	q_07_jump_game_vii	1871	jump-game-vii	Medium	jump-game-vii	Jump Game VII
+m_15_greedy	q_08_gas_station	134	gas-station	Medium	gas-station	Gas Station
+m_15_greedy	q_09_hand_of_straights	846	hand-of-straights	Medium	hand-of-straights	Hand of Straights
+m_15_greedy	q_10_dota2_senate	649	dota2-senate	Medium	dota2-senate	Dota2 Senate
+m_15_greedy	q_11_merge_triplets_to_form_target_triplet	1899	merge-triplets-to-form-target-triplet	Medium	merge-triplets-to-form-target	Merge Triplets to Form Target Triplet
+m_15_greedy	q_12_partition_labels	763	partition-labels	Medium	partition-labels	Partition Labels
+m_15_greedy	q_13_valid_parenthesis_string	678	valid-parenthesis-string	Medium	valid-parenthesis-string	Valid Parenthesis String
+m_15_greedy	q_14_candy	135	candy	Hard	candy	Candy
+m_16_intervals	q_01_insert_interval	57	insert-interval	Medium	insert-new-interval	Insert Interval
+m_16_intervals	q_02_merge_intervals	56	merge-intervals	Medium	merge-intervals	Merge Intervals
+m_16_intervals	q_03_non_overlapping_intervals	435	non-overlapping-intervals	Medium	non-overlapping-intervals	Non-overlapping Intervals
+m_16_intervals	q_04_meeting_rooms	252	meeting-rooms	Easy	meeting-schedule	Meeting Rooms
+m_16_intervals	q_05_meeting_rooms_ii	253	meeting-rooms-ii	Medium	meeting-schedule-ii	Meeting Rooms II
+m_16_intervals	q_06_meeting_rooms_iii	2402	meeting-rooms-iii	Hard	meeting-rooms-iii	Meeting Rooms III
+m_16_intervals	q_07_minimum_interval_to_include_each_query	1851	minimum-interval-to-include-each-query	Hard	minimum-interval-including-query	Minimum Interval to Include Each Query
+m_17_bit_manipulation	q_01_single_number	136	single-number	Easy	single-number	Single Number
+m_17_bit_manipulation	q_02_number_of_1_bits	191	number-of-1-bits	Easy	number-of-one-bits	Number of 1 Bits
+m_17_bit_manipulation	q_03_counting_bits	338	counting-bits	Easy	counting-bits	Counting Bits
+m_17_bit_manipulation	q_04_add_binary	67	add-binary	Medium	add-binary	Add Binary
+m_17_bit_manipulation	q_05_reverse_bits	190	reverse-bits	Easy	reverse-bits	Reverse Bits
+m_17_bit_manipulation	q_06_missing_number	268	missing-number	Easy	missing-number	Missing Number
+m_17_bit_manipulation	q_07_sum_of_two_integers	371	sum-of-two-integers	Medium	sum-of-two-integers	Sum of Two Integers
+m_17_bit_manipulation	q_08_reverse_integer	7	reverse-integer	Medium	reverse-integer	Reverse Integer
+m_17_bit_manipulation	q_09_bitwise_and_of_numbers_range	201	bitwise-and-of-numbers-range	Medium	bitwise-and-of-numbers-range	Bitwise AND of Numbers Range
+m_17_bit_manipulation	q_10_minimum_array_end	3133	minimum-array-end	Medium	minimum-array-end	Minimum Array End
+m_18_math_and_geometry	q_01_excel_sheet_column_title	168	excel-sheet-column-title	Easy	excel-sheet-column-title	Excel Sheet Column Title
+m_18_math_and_geometry	q_02_greatest_common_divisor_of_strings	1071	greatest-common-divisor-of-strings	Easy	greatest-common-divisor-of-strings	Greatest Common Divisor of Strings
+m_18_math_and_geometry	q_03_insert_greatest_common_divisors_in_linked_list	2807	insert-greatest-common-divisors-in-linked-list	Medium	insert-greatest-common-divisors-in-linked-list	Insert Greatest Common Divisors in Linked List
+m_18_math_and_geometry	q_04_transpose_matrix	867	transpose-matrix	Easy	transpose-matrix	Transpose Matrix
+m_18_math_and_geometry	q_05_rotate_image	48	rotate-image	Medium	rotate-matrix	Rotate Image
+m_18_math_and_geometry	q_06_spiral_matrix	54	spiral-matrix	Medium	spiral-matrix	Spiral Matrix
+m_18_math_and_geometry	q_07_set_matrix_zeroes	73	set-matrix-zeroes	Medium	set-zeroes-in-matrix	Set Matrix Zeroes
+m_18_math_and_geometry	q_08_happy_number	202	happy-number	Easy	non-cyclical-number	Happy Number
+m_18_math_and_geometry	q_09_plus_one	66	plus-one	Easy	plus-one	Plus One
+m_18_math_and_geometry	q_10_roman_to_integer	13	roman-to-integer	Easy	roman-to-integer	Roman to Integer
+m_18_math_and_geometry	q_11_powx_n	50	powx-n	Medium	pow-x-n	Pow(x, n)
+m_18_math_and_geometry	q_12_multiply_strings	43	multiply-strings	Medium	multiply-strings	Multiply Strings
+m_18_math_and_geometry	q_13_detect_squares	2013	detect-squares	Medium	count-squares	Detect Squares

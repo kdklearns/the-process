@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""debug - walk through a recording of your solution, forwards and backwards.
+
+debug <question>       run its Test.java and walk through every line, with the
+                       variables, lists and trees drawn beside it
+debug -r <question>    one of your revisions instead of your solution
+debug                  the question whose folder you're in, else pick one
+
+  debug reverse linked list     debug two sum ii     debug -r reverse linked list
+
+  n / p    next / previous line           b      breakpoint on this line
+  s / S    into a call / back one step    c / C  to the next / previous breakpoint
+  o        out of this call               Enter  to the next time this line runs
+  e        edit; saving records it again  q      quit
+"""
+
+import os
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True  # no __pycache__ in the repo
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+import editor
+import find
+import java
+from command import ROOT, arguments, die, run
+
+TOOLS = ROOT / "target/tools"
+SOURCES = sorted((ROOT / "tools/lib/debug").glob("*.java"))
+
+
+def record(test, width, limit, revision=""):
+    """What lib/debug/view.lua runs. Exit code 3 tells it that the code doesn't compile."""
+    test = ROOT / test
+    out = java.revision_output(ROOT / revision) if revision else java.OUT
+    if not (java.compile_revision(ROOT / revision, test) if revision else java.compile_test(test)):
+        sys.exit(3)
+    recorder = TOOLS / "Recorder.class"
+    if not recorder.exists() or any(f.stat().st_mtime >= recorder.stat().st_mtime for f in SOURCES):
+        java.javac("-d", TOOLS, *SOURCES, check=True)
+    os.chdir(ROOT)
+    os.execvp("java", ["java", "-Xmx128m", java.QUIET, "-XX:TieredStopAtLevel=1", "-XX:+UseSerialGC", "-cp", str(TOOLS),
+                       "Recorder", java.relative(out), java.class_of(test), width, limit, revision])
+
+
+def main():
+    if sys.argv[1:2] == ["--record"] and len(sys.argv) > 4:
+        record(*sys.argv[2:])
+    flags, words = arguments(__doc__, "r", lambda flags: find.names("-r" if "-r" in flags else "-t"))
+    hits, kind = find.target(words, flags)
+    if kind == "-r":
+        _, revision, test = find.revisions_to_test(hits)[0]
+        shown = revision
+    else:
+        _, test = find.choose(hits, "-t")[0]
+        revision, shown = None, find.solution_of(test) or test
+    if not sys.stdout.isatty():
+        die("this needs a terminal")
+    editor.full_screen(
+        ["nvim", "-c", "luafile tools/lib/debug/view.lua", "--", java.relative(shown)],
+        {"DEBUG_TEST": java.relative(test), "DEBUG_REVISION": java.relative(revision) if revision else ""})
+
+
+if __name__ == "__main__":
+    run(main)

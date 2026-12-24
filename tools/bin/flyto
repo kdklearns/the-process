@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""flyto - go to a question's folder, for example to start claude there.
+
+flyto <question>       its folder
+flyto -t <question>    the folder of its Test.java
+flyto -r <question>    its revise folder
+flyto -n <question>    start it first, if it's new: statement and starter code
+flyto <module>         the module's folder
+flyto                  back to the question from its tests or revisions, else pick one
+
+  flyto two sum        flyto -t two sum ii        flyto two pointers
+  flyto -t             the tests of the question whose folder you're in
+
+There, the other commands need no name: compile, run, submit, stats, ...
+"""
+
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True  # no __pycache__ in the repo
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+import editor
+import find
+import java
+from command import arguments, die, pick, run, say
+from neetcode import problems as nc
+
+
+def folder_of(hit):
+    """The question's folder, or that of the variant or class you named"""
+    parents = {file.parent for file in hit.only or []}
+    return parents.pop() if len(parents) == 1 else hit.place.dir
+
+
+def destinations(words):
+    """[(folder, hit or None for a module)]"""
+    if not words or " ".join(words).lower() == "all":
+        started = [find.Hit(p) for p in find.places() if p.solutions]
+        started.sort(key=lambda hit: find.modified(hit.place.solutions[0]), reverse=True)
+        return [(folder_of(hit), hit) for hit in started]
+    text = " ".join(words)
+    if "/" in text or "leetcode.com" in text.lower():
+        return [(folder_of(hit), hit) for hit in find.find(words)[0]]
+    key = find.normalise(text)
+    modules = {p.dir.parent: p.module for p in find.places() if p.problem}
+    exact = [(folder, None) for folder, name in modules.items() if key in (folder.name, name)]
+    exact += [(folder_of(hit), hit) for hit in find.named(key)]
+    if exact:
+        return exact
+    parts = key.split("_")
+    partial = [(folder, None) for folder, name in modules.items()
+               if all(any(word.startswith(part) for word in name.split("_")) for part in parts)]
+    partial += [(folder_of(hit), hit) for hit in find.matching(key, modules=False)]
+    return partial or find.unknown(text)
+
+
+def spoken(folder):
+    return nc.bare(folder.name).replace("_", " ")
+
+
+def start(hit, tests):
+    """Create what's missing in a question's folder, or its Test.java"""
+    if not hit.place.solutions:
+        nc.create(hit.place.problem)
+    if tests:
+        solution = (hit.only or find.Place(hit.place.dir, hit.place.problem).solutions)[0]
+        test = find.test_of(solution)
+        nc.write_new(test, java.empty_test(test))
+
+
+def main():
+    flags, words = arguments(__doc__, "trn", lambda flags: find.names(unstarted="-n" in flags))
+    if {"-t", "-r"} <= flags or {"-n", "-r"} <= flags:
+        die("-r goes alone. To start a revision: revise " + " ".join(words))
+
+    def there(folder):
+        """The folder itself, its tests or its revisions"""
+        if "-t" in flags:
+            return find.TEST / folder.relative_to(find.MAIN)
+        return folder / "revise" if "-r" in flags else folder
+
+    found = destinations(words)
+    if not words and (spot := find.here()):
+        hits, _ = spot
+        near = [(folder_of(hits[0]), hits[0])] if len(hits) == 1 else [(find.main_side(Path.cwd()), None)]
+        if there(near[0][0]) != Path.cwd():
+            found = near
+
+    if "-n" in flags:
+        found = [(folder, hit) for folder, hit in found if hit] or die("-n starts a question, not a module. Try: next " + " ".join(words))
+    else:
+        existing = [(folder, hit) for folder, hit in found if there(folder).is_dir()]
+        if not existing:
+            folder, hit = found[0]
+            if hit:
+                name = hit.place.name
+                if not hit.place.solutions:
+                    die(f"you haven't started {hit.place.title} yet. To start it and go there: flyto -n {name}")
+                if "-t" in flags:
+                    die(f"{hit.place.title} has no tests yet. To start one and go there: flyto -t -n {name}")
+                die(f"{hit.place.title} has no revisions yet. To start one: revise {name}")
+            die(f"there's nothing in {spoken(folder)} yet. To start its first question: next {spoken(folder)}")
+        found = existing
+
+    if len(found) > 1:
+        rows = [(f"{spoken(folder)}  (module)" if not hit else find.table([(hit.place, None)])[0],
+                 hit and hit.place.dir / "problem.md") for folder, hit in found]
+        everything = " ".join(words).lower() in ("", "all")
+        found = [found[pick(f"{len(found)} places" + ", latest first" * everything, rows)[0]]]
+    folder, hit = found[0]
+    if "-n" in flags:
+        start(hit, "-t" in flags)
+    if not editor.land(there(folder)):
+        print(there(folder))
+        if sys.stdout.isatty():
+            say("To really go there, your ~/.bashrc needs: source " + str(find.ROOT / "tools/shell.bash"))
+
+
+if __name__ == "__main__":
+    run(main)

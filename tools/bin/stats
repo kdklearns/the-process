@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""stats - see how it went: every run -l and submit of a question.
+
+stats <question>       open its attempts.md: what failed, and what fixed it
+stats                  the question whose folder you're in, else pick one
+stats <module>, all    pick from a list. Its first line adds them all up: your times,
+                       tries until accepted, why submissions failed, what's getting rusty
+
+  stats two sum        stats 42        stats sliding window        stats all | less
+
+Submissions from the website are added by themselves. Notes you write under an
+attempt stay there.
+"""
+
+import re
+import sys
+import tempfile
+from pathlib import Path
+
+sys.dont_write_bytecode = True  # no __pycache__ in the repo
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+import editor
+import find
+from command import arguments, die, pick, run, say
+from leet import attempts
+
+
+def latest(place):
+    """2026-12-23 21:14 ✓, from the first row of the table"""
+    text = attempts.path_of(place.problem).read_text()
+    row = re.search(r"^\| *\d+ *\| *(\d{4}-\d\d-\d\d \d\d:\d\d) .*?([✓✗])", text, re.M)
+    return f"{row[1]} {row[2]}  " if row else " " * 20
+
+
+def show(place):
+    file = attempts.path_of(place.problem)
+    say(f"{place.problem.module}/{place.problem.question}  #{place.problem.number} {place.problem.difficulty}")
+    if sys.stdout.isatty():
+        editor.show(file, place.dir, view="leet/view.lua")
+    else:
+        print(file.read_text(), end="")
+
+
+def main():
+    _, words = arguments(__doc__, names=lambda flags: find.names(own=False))
+    hits, _ = find.target(words)
+    questions = [hit.place for hit in hits if hit.place.problem]
+    if not questions:
+        die(f"{hits[0].place.title} isn't in the NeetCode 250, so LeetCode never judged it")
+    one = questions[0] if len(questions) == 1 else None
+    if one and not one.solutions:
+        find.missing(hits, "")
+
+    from leet import judge  # only now: networking is slow to load, and Tab doesn't need it
+    judge.catch_up(one.problem if one else None)
+    recorded = [place for place in questions if attempts.path_of(place.problem).exists()]
+    if one and recorded:
+        show(one)
+        return
+    if one:
+        die(f"no attempts at {one.title} yet. To make one: run -l {one.name}, or submit {one.name}")
+    if not recorded:
+        die(f"no attempts at any of these {len(questions)} questions yet")
+
+    numbers = attempts.statistics([place.problem for place in recorded])
+    if not sys.stdout.isatty():
+        print(numbers)
+        return
+    recorded.sort(key=latest, reverse=True)
+    lines = find.table([(place, None) for place in recorded], [latest(place) for place in recorded])
+    with tempfile.NamedTemporaryFile("w", suffix=".md") as overview:
+        overview.write(numbers)
+        overview.flush()
+        rows = [(f"all {len(recorded)} together", overview.name),
+                *((line, attempts.path_of(place.problem)) for line, place in zip(lines, recorded))]
+        chosen = pick("latest first. Enter opens one", rows, below=True)[0]
+    if chosen:
+        show(recorded[chosen - 1])
+    else:
+        print(numbers)
+
+
+if __name__ == "__main__":
+    run(main)

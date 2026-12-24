@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""run - run your code on your own Test.java, or on LeetCode's example cases.
+
+run <question>        compile and run its Test.java
+run -l <question>     LeetCode's example cases, like its Run button
+run -r <question>     one of your revisions instead of your solution
+run                   the question whose folder you're in, else pick one
+
+  run two sum ii      run reverse linked list/stack      run -l two sum
+  run -r two sum ii   run -l -r two sum
+
+Runs on LeetCode are recorded in the question's attempts.md: see stats.
+"""
+
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True  # no __pycache__ in the repo
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+import find
+import java
+from command import arguments, run, say
+
+
+def main():
+    flags, words = arguments(__doc__, "lr", lambda flags: find.names(
+        "-r" if "-r" in flags else "" if "-l" in flags else "-t"))
+    hits, kind = find.target(words, flags)
+    if "-l" in flags:
+        from leet import judge  # only now: networking is slow to load
+        judge.hand_in(hits, kind, submitting=False)
+
+    if kind == "-r":
+        chosen = find.revisions_to_test(hits, several=True)
+    else:
+        chosen = [(place, None, test) for place, test in find.choose(hits, "-t", several=True)]
+    status = 0
+    for _, revision, test in chosen:
+        folder = test.parent.relative_to(find.TEST)
+        label = folder if folder.name else test.name
+        if revision:
+            label = revision.relative_to(find.MAIN)
+            if not folder.name.startswith("q_"):
+                label = f"{label}, tested by {folder.name}/Test.java"
+        say(f"\033[2m> {label}\033[0m")
+        if revision:
+            out = java.revision_output(revision)
+            status = java.execute(test, out) or status if java.compile_revision(revision, test) else 1
+        else:
+            status = java.execute(test, java.OUT) or status if java.compile_test(test) else 1
+    sys.exit(status)
+
+
+if __name__ == "__main__":
+    run(main)

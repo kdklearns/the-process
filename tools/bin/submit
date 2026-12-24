@@ -1,0 +1,31 @@
+#!/usr/bin/env python3
+"""submit - submit your solution to LeetCode. It counts on your profile like any other.
+
+submit <question>       your solution
+submit -r <question>    one of your revisions
+submit                  the question whose folder you're in, else pick one
+
+  submit two sum        submit 42        submit reverse linked list/stack
+
+Nothing is sent if the code is blank, doesn't compile, or isn't what LeetCode
+expects. To try the example cases first: run -l. The result goes in the question's
+attempts.md: see stats.
+"""
+
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True  # no __pycache__ in the repo
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+import find
+from command import arguments, run
+
+
+def main():
+    flags, words = arguments(__doc__, "r", lambda flags: find.names(next(iter(flags), "")))
+    from leet import judge  # only now: networking is slow to load, and Tab doesn't need it
+    judge.hand_in(*find.target(words, flags), submitting=True)
+
+
+if __name__ == "__main__":
+    run(main)

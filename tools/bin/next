@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""next - start the next question of the NeetCode 250.
+
+next             the first one you haven't started, after the one you began last
+next <module>    the first one you haven't started in that module
+
+  next trees     next heap
+
+It opens the statement beside LeetCode's starter code, and leaves you in the
+question's folder. To choose one yourself: solve two sum, solve trees, solve all
+"""
+
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True  # no __pycache__ in the repo
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+import editor
+import find
+from command import arguments, die, pick, run
+
+
+def spoken(place):
+    return place.module.replace("_", " ")
+
+
+def modules(questions):
+    return list(dict.fromkeys(map(spoken, questions)))
+
+
+def in_module(questions, words):
+    """The questions of the module that's meant"""
+    key = find.normalise(" ".join(words))
+    hits = [p for p in questions if key in (p.dir.parent.name, p.module)]
+    if not hits:
+        parts = key.split("_")
+        hits = [p for p in questions if all(any(w.startswith(part) for w in p.module.split("_")) for part in parts)]
+    if not hits:
+        found = [hit.place for hit in find.find(words)[0] if hit.place.problem]
+        if len(found) == 1:
+            die(f"that's a question, not a module. To open it: solve {found[0].name}")
+        die(f"no module is called '{' '.join(words)}'. There are: {', '.join(modules(questions))}")
+    names = modules(hits)
+    if len(names) > 1:
+        name = names[pick(f"{len(names)} modules", [(name, None) for name in names])[0]]
+        hits = [p for p in hits if spoken(p) == name]
+    return hits
+
+
+def main():
+    questions = [p for p in find.places() if p.problem]
+    _, words = arguments(__doc__, names=lambda flags: modules(p for p in questions if p.started_at is None))
+    if words:
+        questions = in_module(questions, words)
+        place = next((p for p in questions if p.started_at is None), None)
+        if not place:
+            die(f"you've started all {len(questions)} in {spoken(questions[0])}. To choose one: solve {spoken(questions[0])}")
+    else:
+        place = find.upcoming(questions) or die("all 250 are started. Trust the process, it worked.")
+    editor.work_on(place, next(iter(place.solutions), None))
+
+
+if __name__ == "__main__":
+    run(main)

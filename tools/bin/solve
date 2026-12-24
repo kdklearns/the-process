@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""solve - open a question: the statement on the left, your code on the right.
+
+solve <question>        your solution. Starts the question if it's new
+solve -t <question>     its Test.java, started for you if there is none
+solve -r <question>     one of your revisions
+solve                   the question whose folder you're in, else the whole list
+solve <module>, all     pick from a list. A tick means started
+
+  solve two sum         solve 42         solve trees         solve -t two sum
+
+solve -n linked list cycle/fast    a new variant, in a folder of its own
+solve -n linked list/my question   a question that isn't in the NeetCode 250
+
+In nvim: Ctrl+/ opens a terminal below, Ctrl+6 goes to the test and back, and
+Ctrl+T starts and pauses a stopwatch. Quitting leaves you in the question's folder.
+"""
+
+import re
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True  # no __pycache__ in the repo
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+import editor
+import find
+from command import arguments, die, pick, run
+from neetcode import problems as nc
+
+KEYWORDS = {"new", "for", "if", "int", "long", "char", "class", "static", "final", "default", "switch", "return", "do"}
+
+
+def choose(hits, kind):
+    """(place, file), or (place, None) for a question to start"""
+    if kind == "-r":
+        return find.choose(hits, kind)[0]
+    if kind == "-t":
+        solutions = {find.test_of(f): (hit.place, f) for hit in hits for f in reversed(find.files(hit))}
+        if not solutions:
+            find.missing(hits, "")
+        rows = sorted(solutions.values(), key=lambda row: find.modified(row[1]), reverse=True)
+        return find.ask(rows, "solutions to test")[0]
+
+    rows = [(hit.place, file) for hit in hits for file in find.files(hit) or ([None] if hit.place.problem else [])]
+    if not rows:
+        find.missing(hits, kind)
+    if len(rows) == 1:
+        return rows[0]
+    if len({place for place, _ in rows}) == 1:
+        return find.ask(rows, "solutions")[0]
+    questions = [place for place, _ in rows if place.problem]
+    start = find.upcoming(list(dict.fromkeys(questions)))
+    marks = ["  " if place.started_at is None else "✓ " for place, _ in rows]
+    # The preview is the statement, because your old code would be a spoiler.
+    shown = [place.dir / "problem.md" if place.problem else file for place, file in rows]
+    lines = zip(find.table(rows, marks), (file if file.exists() else None for file in shown))
+    return rows[pick(f"{len(rows)} to choose from, ✓ = started", list(lines),
+                     start=next((i for i, (place, _) in enumerate(rows) if place == start), 0))[0]]
+
+
+def new(words):
+    """(place, file) for a new variant or a question of your own"""
+    where, slash, name = " ".join(words).strip("/").partition("/")
+    if not slash:
+        return choose(find.find(words)[0], "")  # solve starts new questions anyway
+    folder = re.sub(r"[\W_]+", "_", name.lower()).strip("_")
+    if not re.fullmatch(r"[a-z]\w*", folder, re.ASCII) or folder in KEYWORDS:
+        die(f"'{name}' doesn't work as a Java package name")
+
+    key = find.normalise(where)
+    module = next((p.dir.parent for p in find.places() if p.problem and key in (p.dir.parent.name, p.module)), None)
+    if not module and re.fullmatch(r"m_\d+_\w+", key):
+        module = nc.PROBLEMS / key
+    if module:
+        questions = [p for p in find.places() if p.dir.parent == module and p.is_question]
+        for place in questions:
+            if folder in (place.dir.name, nc.bare(place.dir.name)):
+                return choose([find.Hit(place)], "")
+        if not re.match(r"q_\d+_", folder):  # after the last one of the list
+            folder = f"q_{max((int(p.dir.name[2:4]) for p in questions), default=0) + 1:02}_{folder}"
+        place = find.Place(module / folder)
+        file = place.dir / "Solution.java"
+        nc.write_new(file, f"package {nc.package_of(place.dir)};\n\nclass Solution {{\n    \n}}\n")
+        return place, file
+
+    hits = find.find([where])[0]
+    if len(hits) > 1:
+        die(f"'{where}' can be {len(hits)} questions, so give the whole name")
+    place = hits[0].place
+    if not place.is_question:
+        die(f"{place.title} isn't a question, so it can't have variants")
+    file = place.dir / folder / "Solution.java"
+    if existing := [f for f in place.solutions if f.parent == file.parent]:
+        return place, existing[0]
+    if place.problem:
+        return place, nc.create(place.problem, file.parent)
+    nc.write_new(file, f"package {nc.package_of(file.parent)};\n\nclass Solution {{\n    \n}}\n")
+    return place, file
+
+
+def main():
+    flags, words = arguments(__doc__, "trn", lambda flags: find.names(
+        "-r" if "-r" in flags else "", unstarted=not flags & {"-t", "-r"}))
+    if len(flags) > 1:
+        die("one of -t, -r and -n at a time")
+    if "-n" in flags:
+        if not words:
+            die("what should the new one be called? (try solve -h)")
+        editor.work_on(*new(words))
+        return
+    hits, kind = find.target(words, flags)
+    editor.work_on(*choose(hits, kind), kind)
+
+
+if __name__ == "__main__":
+    run(main)

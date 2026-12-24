@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""compile - check that your code compiles, without running it.
+
+compile <question>       your solution
+compile -t <question>    its Test.java, and the code that uses
+compile -r <question>    one of your revisions
+compile                  the question whose folder you're in, else pick one
+compile <file.java>      any file. For the one you have open in nvim: :!compile %
+
+  compile two sum        compile reverse linked list/stack        compile -r two sum
+
+It reads what's on disk, so save first. Nothing is run and no files are left behind.
+"""
+
+import re
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+
+sys.dont_write_bytecode = True  # no __pycache__ in the repo
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+import find
+import java
+from command import ROOT, arguments, die, run
+
+
+def paint(code, text):
+    return f"\033[{code}m{text}\033[0m" if sys.stdout.isatty() else text
+
+
+def report(errors, file):
+    """javac's errors, for whoever is reading them"""
+    errors = re.sub(r"^Note: .*\n", "", errors, flags=re.M).rstrip("\n")
+    if sys.stdout.isatty():  # you: "line 19", since the file is already named on top
+        errors = re.sub(rf"^{re.escape(file)}:(\d+): error:", lambda m: f"\n{paint('1;31', f'line {m[1]}')} ", errors, flags=re.M)
+        errors = re.sub(r"^(src/[^:]+:\d+): error:", lambda m: f"\n{paint('1;31', m[1])} ", errors, flags=re.M)
+        errors = re.sub(r"^( *)\^$", lambda m: m[1] + paint("1;31", "^"), errors, flags=re.M)
+        return fit(re.sub(r"^(\d+ errors?)$", r"\n\1", errors, flags=re.M))
+    # nvim: paths that work from where it is, so it can jump to them
+    start = "" if Path.cwd() == ROOT else f"{ROOT}/"
+    return "\n" + re.sub(r"^(?=src/[^:]+:\d+: )", start, errors, flags=re.M)
+
+
+def fit(report):
+    """As many errors as the screen has room for, so the first one can't scroll away.
+    It's the one to fix: the rest often only follow from it."""
+    *errors, total = report.split("\n\n")
+    room = shutil.get_terminal_size().lines - 4  # the rest: ✗, the total, a blank line and the prompt
+    shown = 1
+    while shown < len(errors) and sum(error.count("\n") + 2 for error in errors[:shown + 1]) <= room:
+        shown += 1
+    return "\n\n".join([*errors[:shown], total + (f", {shown} shown" if shown < len(errors) else "")])
+
+
+def main():
+    flags, words = arguments(__doc__, "tr", lambda flags: find.names(next(iter(flags), "")))
+    if len(flags) > 1:
+        die(f"one of -t and -r at a time. To test a revision: run -r {' '.join(words)}")
+    path = find.as_path(" ".join(words)) if not flags else None
+    if path and path.suffix == ".java":
+        if ROOT / "src" not in path.parents:
+            die(f"{path} isn't in this project's src folder")
+        files = [path]
+    else:
+        files = [file for _, file in find.choose(*find.target(words, flags), several=True)]
+
+    failed = False
+    for file in files:
+        file = java.relative(file)
+        label = re.sub(r"^src/\w+/java/org/kdklearns/", "", file)
+        with tempfile.TemporaryDirectory() as out:
+            javac = java.javac(*java.SOURCEPATH, "-d", out, "-cp", out, file, capture_output=True, text=True)
+        if javac.returncode:
+            failed = True
+            print(f"{paint('1;31', '✗ does not compile')}  {label}")
+            print(report(javac.stdout + javac.stderr, file))
+        else:
+            print(f"{paint('1;32', '✓ compiles')}  {label}")
+        sys.stdout.flush()
+    sys.exit(failed)
+
+
+if __name__ == "__main__":
+    run(main)
