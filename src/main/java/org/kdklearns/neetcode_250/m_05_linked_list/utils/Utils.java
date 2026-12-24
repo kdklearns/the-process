@@ -2,7 +2,7 @@ package org.kdklearns.neetcode_250.m_05_linked_list.utils;
 
 public class Utils {
 
-    public static ListNode create(int[] arr) {
+    public static ListNode createLinkedList(int[] arr) {
         ListNode head = new ListNode();
         ListNode current = head;
 
@@ -14,7 +14,7 @@ public class Utils {
         return head.next;
     }
 
-    public static void print(ListNode head) {
+    public static void printLinkedList(ListNode head) {
         StringBuilder sb = new StringBuilder();
         sb.append("[ head \u2192 ");
         while (head != null) {
