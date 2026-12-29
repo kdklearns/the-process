@@ -1,0 +1,220 @@
+Happy Number
+input: n
+
+class Solution {
+    public boolean isHappy(int n) {
+
+    }
+}
+
+cases:
+
+19
+= true
+
+2
+= false
+
+1
+= true
+
+4
+= false
+
+7
+= true
+
+20
+= false
+
+23
+= true
+
+28
+= true
+
+44
+= true
+
+45
+= false
+
+46
+= false
+
+49
+= true
+
+58
+= false
+
+59
+= false
+
+70
+= true
+
+82
+= true
+
+88
+= false
+
+89
+= false
+
+100
+= true
+
+101
+= false
+
+130
+= true
+
+133
+= true
+
+139
+= true
+
+145
+= false
+
+161
+= false
+
+190
+= true
+
+200
+= false
+
+203
+= true
+
+221
+= false
+
+288
+= false
+
+289
+= false
+
+290
+= false
+
+324
+= false
+
+370
+= false
+
+404
+= true
+
+442
+= false
+
+489
+= false
+
+784
+= true
+
+980
+= false
+
+999
+= false
+
+1000
+= true
+
+3249
+= false
+
+3446
+= false
+
+6892
+= false
+
+9474
+= false
+
+10000
+= true
+
+13441
+= false
+
+14657
+= false
+
+14659
+= false
+
+32442
+= true
+
+789999
+= false
+
+1111111
+= true
+
+2736895
+= false
+
+2736896
+= false
+
+50000000
+= false
+
+99999999
+= false
+
+100000000
+= true
+
+111111111
+= false
+
+111111112
+= false
+
+123456789
+= false
+
+444444444
+= false
+
+789789789
+= false
+
+888888888
+= false
+
+987654321
+= false
+
+987654322
+= false
+
+1000000000
+= true
+
+1000000007
+= false
+
+1111111111
+= true
+
+1234567890
+= false
+
+2147483647
+= false

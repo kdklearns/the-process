@@ -1,0 +1,220 @@
+Partition Labels
+input: s
+
+class Solution {
+    public List<Integer> partitionLabels(String s) {
+
+    }
+}
+
+cases:
+
+"ababcbacadefegdehijhklij"
+= [9,7,8]
+
+"eccbbbbdec"
+= [10]
+
+"a"
+= [1]
+
+"aa"
+= [2]
+
+"ab"
+= [1,1]
+
+"zab"
+= [1,1,1]
+
+"abcde"
+= [1,1,1,1,1]
+
+"abcdcba"
+= [7]
+
+"xyzxyzx"
+= [7]
+
+"zabzabc"
+= [6,1]
+
+"abababab"
+= [8]
+
+"abcabcabc"
+= [9]
+
+"abcdabcde"
+= [8,1]
+
+"xyzxyzxyz"
+= [9]
+
+"zababzabz"
+= [9]
+
+"ababababab"
+= [10]
+
+"aabbccddeee"
+= [2,2,2,2,3]
+
+"xyzxyzxyzxyz"
+= [12]
+
+"zzyzxzyzxzyz"
+= [12]
+
+"aaaabbbbbccccc"
+= [4,5,5]
+
+"abcdabcdeabcde"
+= [14]
+
+"abcdefghfedcba"
+= [14]
+
+"aaaaaabbbbbccccc"
+= [6,5,5]
+
+"abcdefedcbafedcba"
+= [17]
+
+"abcdefghihgfedcba"
+= [17]
+
+"lkjihgfedcbaedcba"
+= [1,1,1,1,1,1,1,10]
+
+"abcabcabcabcabcabc"
+= [18]
+
+"abcdabcdeabcdabcde"
+= [18]
+
+"abcdefgabcdefgabcdefg"
+= [21]
+
+"abcdefghijkabcdefghijk"
+= [22]
+
+"aabbccddeeffaabbccddeeff"
+= [24]
+
+"abcabcdabcdeabcdefabcdefg"
+= [24,1]
+
+"fghijabcdefghijabcdefghij"
+= [25]
+
+"mnopqrsmnopqrstuvwpqrstuv"
+= [25]
+
+"abcdefghijklmnopqrstuvwxyz"
+= [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+
+"aaaabbbbccccddddeeeeffffgggg"
+= [4,4,4,4,4,4,4]
+
+"zabbcdefghijklmnopqrstuvwxyz"
+= [28]
+
+"abcabcabcabcabcabcabcabcabcabc"
+= [30]
+
+"xyzxyzxyzxyzxyzxyzxyzxyzxyzxyz"
+= [30]
+
+"aaaabbbbccccddddeeeeffffgggghhhh"
+= [4,4,4,4,4,4,4,4]
+
+"abacabadabacabadabacabadabacabad"
+= [32]
+
+"abcdexyzabcdexyzabcdexyzabcdexyz"
+= [32]
+
+"mnopqrstuvwxyzzyxwvutsrqponmlkjihgfedcba"
+= [28,1,1,1,1,1,1,1,1,1,1,1,1]
+
+"mnopqrstuabcrstuvwxyzzyxwvutsrqponmlkjihgfedcba"
+= [47]
+
+"abcdefghijklmnopqrstuvwxyzyxwvutsrqponmlkjihgfedcba"
+= [51]
+
+"aabababababcabcabcabcdabcdabcdabcdeabcdeabcdefabcdef"
+= [52]
+
+"aabbccddeeffgghhiijjkkllmmnnooppqqrrssttuuvvwwxxyyzz"
+= [2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2]
+
+"abcdefghihgfedcbaijklmnopqrstuvutsrqponmlkjihgfedcba"
+= [52]
+
+"abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz"
+= [52]
+
+"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+= [52]
+
+"abcadefeghijklmnopqrstuvwxyzzxywvutsrqponmlkjihgfedcba"
+= [54]
+
+"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+= [62]
+
+"abcdefgabcdefgabcdefgabcdefgabcdefgabcdefgabcdefgabcdefgabcdefg"
+= [63]
+
+"zabacabadefegdehijhklijkmnopqrstuvwxyzyxwvutsrqponmlkjihgfedcba"
+= [63]
+
+"abacbacbacbacbacbacbacbacbacbacbacbacbacbacbacbacbacbacbacbacbac"
+= [64]
+
+"aaaaabbbbccccdddddeeeeefffffggggghhhhiiiiijjjjkkkkllllmmmmnnnnoooo"
+= [5,4,4,5,5,5,5,4,5,4,4,4,4,4,4]
+
+"ababcbacadeafgafghijghijklmnopqrstuvwxyzzyxwvutsrqponmlkjihgfedcba"
+= [66]
+
+"abcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabc"
+= [66]
+
+"mnopqrstuvwxyzzyxwvutsrqponmlkjihgfedcbazyxwvutsrqponmlkjihgfedcba"
+= [66]
+
+"xyzzyxzyxzyxzyxzyxzyxzyxzyxzyxzyxzyxzyxzyxzyxzyxzyxzyxzyxzyxzyxzyx"
+= [66]
+
+"aabbccddeeffgghhiijjkkllmmnnooppqqrrssttuuvvwwxxyyzzzzzzzzzzzzzzzzzz"
+= [2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,18]
+
+"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+= [70]
+
+"aabbccddeeffgghhiijjkkllmmnnooppqqrrssttuuvvwwxxyyzzzyxwvutsrqponmlkjihgfedcba"
+= [78]
+
+"abcdefghijklmnopqrstuvwxyzzyxwvutsrqponmlkjihgfedcbaabcdefghijklmnopqrstuvwxyz"
+= [78]
+
+"abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij"
+= [80]
+
+"jihgfedcbajihgfedcbajihgfedcbajihgfedcbajihgfedcbajihgfedcbajihgfedcbajihgfedcba"
+= [80]
+
+"xyzzyxzyxzzyxzyxzyxzzyxzyxzyxzzyxzyxzzyxzyxzyxzzyxzyxzyxzzyxzyxzyxzyxzzyxzyxzyxzyx"
+= [82]
+
+"aabbccddeeffgghhiijjkkllmmnnooppqqrrssttuuvvwwxxyyzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+= [2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,36]
+
+"aaaaaaaaaabbbbbbbbccccccccddddddddeeeeeeeefffffffffghhhhhhhhiiiiiiiijjjjjjjjkkkkkkkkllllllllmmmmmmmmnnnnnnnnooooooooppppppppqqqqqqqqrrrrrrrrssssssssttttttttuuuuuuuuvvvvvvvvwwwwwwwwxxxxxxxxxyyyyyyyyzzzzzzzz"
+= [10,8,8,8,8,9,1,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,9,8,8]
+
+"zzzyyxxwwvvuuttssrrqqppoonnmmllkkjjiihhggffeeddccbaaazzzyyxxwwvvuuttssrrqqppoonnmmllkkjjiihhggffeeddccbaaazzzyyxxwwvvuuttssrrqqppoonnmmllkkjjiihhggffeeddccbaaazzzyyxxwwvvuuttssrrqqppoonnmmllkkjjiihhggffeeddccbaaa"
+= [212]

@@ -1,0 +1,350 @@
+Design HashSet
+
+class MyHashSet {
+
+    public MyHashSet() {
+
+    }
+
+    public void add(int key) {
+
+    }
+
+    public void remove(int key) {
+
+    }
+
+    public boolean contains(int key) {
+
+    }
+}
+
+/**
+ * Your MyHashSet object will be instantiated and called as such:
+ * MyHashSet obj = new MyHashSet();
+ * obj.add(key);
+ * obj.remove(key);
+ * boolean param_3 = obj.contains(key);
+ */
+
+cases:
+
+["MyHashSet","add","add","add","remove","contains","add","add","add","remove","contains","add","add","add","remove","contains","add","add","add","remove","contains"]
+[[],[1],[10001],[1],[1],[1],[7],[10007],[7],[7],[7],[123],[10123],[123],[123],[123],[5000],[15000],[5000],[5000],[5000]]
+= [null,null,null,null,null,false,null,null,null,null,false,null,null,null,null,false,null,null,null,null,false]
+
+["MyHashSet","contains"]
+[[],[1]]
+= [null,false]
+
+["MyHashSet","add","contains"]
+[[],[769],[163049]]
+= [null,null,false]
+
+["MyHashSet","add","contains"]
+[[],[769],[1000000]]
+= [null,null,false]
+
+["MyHashSet","contains","contains"]
+[[],[1538],[1538]]
+= [null,false,false]
+
+["MyHashSet","contains","contains"]
+[[],[477579],[164667]]
+= [null,false,false]
+
+["MyHashSet","add","add","contains"]
+[[],[3],[408212],[608511]]
+= [null,null,null,false]
+
+["MyHashSet","add","contains","contains"]
+[[],[769],[769],[947258]]
+= [null,null,true,false]
+
+["MyHashSet","add","contains","contains"]
+[[],[6],[442726],[335764]]
+= [null,null,false,false]
+
+["MyHashSet","contains","remove","contains"]
+[[],[677569],[1000000],[769]]
+= [null,false,null,false]
+
+["MyHashSet","remove","add","remove","contains"]
+[[],[769],[5],[769],[417457]]
+= [null,null,null,null,false]
+
+["MyHashSet","remove","contains","add","contains","contains"]
+[[],[5],[5],[1000000],[4],[4]]
+= [null,null,false,null,false,false]
+
+["MyHashSet","contains","add","remove","add","contains"]
+[[],[769],[326577],[158008],[3],[669987]]
+= [null,false,null,null,null,false]
+
+["MyHashSet","contains","contains","add","remove","contains"]
+[[],[1000000],[1000000],[4],[6],[1538]]
+= [null,false,false,null,null,false]
+
+["MyHashSet","remove","remove","contains","contains","contains"]
+[[],[769],[1538],[5],[1000000],[1000000]]
+= [null,null,null,false,false,false]
+
+["MyHashSet","remove","add","contains","contains","contains","contains"]
+[[],[769],[3],[1538],[0],[839223],[769]]
+= [null,null,null,false,false,false,false]
+
+["MyHashSet","contains","contains","contains","remove","contains"]
+[[],[1000000],[1538],[1000000],[1000000],[769]]
+= [null,false,false,false,null,false]
+
+["MyHashSet","remove","remove","remove","add","contains","contains","contains"]
+[[],[3],[1538],[4],[769],[5],[1000000],[5]]
+= [null,null,null,null,null,false,false,false]
+
+["MyHashSet","remove","add","add","add","contains","remove","contains"]
+[[],[607266],[2],[324133],[1000000],[1],[63711],[769]]
+= [null,null,null,null,null,false,null,false]
+
+["MyHashSet","remove","add","contains","add","contains","contains","contains"]
+[[],[2],[1000000],[569496],[724836],[0],[6],[6]]
+= [null,null,null,false,null,false,false,false]
+
+["MyHashSet","contains","add","remove","add","add","add","contains","contains"]
+[[],[919527],[5],[249804],[5],[6],[1000000],[694937],[190846]]
+= [null,false,null,null,null,null,null,false,false]
+
+["MyHashSet","add","add","add","remove","add","remove","remove","add","contains"]
+[[],[769],[1000000],[1],[0],[6],[769],[1000000],[1000000],[4]]
+= [null,null,null,null,null,null,null,null,null,false]
+
+["MyHashSet","contains","contains","contains","add","add","contains","remove","contains"]
+[[],[2],[1000000],[4],[699637],[769],[952500],[1],[769]]
+= [null,false,false,false,null,null,false,null,true]
+
+["MyHashSet","contains","contains","remove","remove","add","add","contains","contains"]
+[[],[274775],[6],[6],[1538],[1538],[1000000],[6],[1000000]]
+= [null,false,false,null,null,null,null,false,true]
+
+["MyHashSet","remove","add","add","contains","remove","remove","contains","contains"]
+[[],[1538],[844883],[371651],[1000000],[1538],[1],[1538],[2]]
+= [null,null,null,null,false,null,null,false,false]
+
+["MyHashSet","remove","remove","contains","add","contains","remove","contains","contains"]
+[[],[98456],[1],[123776],[673006],[521134],[769],[1],[0]]
+= [null,null,null,false,null,false,null,false,false]
+
+["MyHashSet","remove","remove","contains","contains","remove","contains","contains","contains"]
+[[],[769],[4],[1],[92454],[395457],[255519],[2],[377321]]
+= [null,null,null,false,false,null,false,false,false]
+
+["MyHashSet","contains","add","contains","contains","add","add","remove","remove","add","contains"]
+[[],[1538],[1000000],[3],[769],[241319],[769],[770774],[1],[769],[0]]
+= [null,false,null,false,false,null,null,null,null,null,false]
+
+["MyHashSet","add","remove","remove","add","contains","remove","remove","contains","add","contains"]
+[[],[0],[3],[1000000],[955005],[1538],[1000000],[5],[1538],[1538],[954443]]
+= [null,null,null,null,null,false,null,null,false,null,false]
+
+["MyHashSet","add","contains","contains","contains","contains","add","add","contains","add","contains"]
+[[],[0],[1000000],[1538],[5],[1000000],[1000000],[5],[769],[1000000],[627263]]
+= [null,null,false,false,false,false,null,null,false,null,false]
+
+["MyHashSet","add","contains","add","add","contains","contains","add","add","contains","add","contains"]
+[[],[769],[1538],[97469],[663028],[507167],[1538],[4],[769],[1538],[769],[1000000]]
+= [null,null,false,null,null,false,false,null,null,false,null,false]
+
+["MyHashSet","remove","contains","remove","contains","contains","add","add","contains","add","remove","contains"]
+[[],[1538],[769],[1000000],[2],[1],[1],[1000000],[2],[1000000],[1538],[769]]
+= [null,null,false,null,false,false,null,null,false,null,null,false]
+
+["MyHashSet","add","contains","contains","add","contains","add","remove","contains","add","contains","contains"]
+[[],[1000000],[769],[1538],[1538],[3],[834988],[543146],[769],[4],[769],[1000000]]
+= [null,null,false,false,null,false,null,null,false,null,false,true]
+
+["MyHashSet","remove","add","remove","add","contains","remove","add","remove","add","add","add","contains"]
+[[],[295003],[1538],[198691],[4],[1538],[572236],[0],[1538],[5],[574862],[769],[282473]]
+= [null,null,null,null,null,true,null,null,null,null,null,null,false]
+
+["MyHashSet","add","add","add","contains","remove","contains","contains","add","remove","contains","contains"]
+[[],[3],[357688],[1538],[769],[1538],[1000000],[1538],[734786],[769],[1000000],[1538]]
+= [null,null,null,null,false,null,false,false,null,null,false,false]
+
+["MyHashSet","contains","contains","contains","add","remove","add","contains","add","contains","remove","contains"]
+[[],[1000000],[1000000],[1000000],[718152],[769],[5432],[3],[933840],[5],[2],[2]]
+= [null,false,false,false,null,null,null,false,null,false,null,false]
+
+["MyHashSet","contains","add","remove","add","add","remove","add","add","add","remove","contains","contains"]
+[[],[1],[1538],[4],[566722],[1000000],[1000000],[769],[862862],[793261],[157483],[769],[1000000]]
+= [null,false,null,null,null,null,null,null,null,null,null,true,false]
+
+["MyHashSet","contains","remove","contains","add","remove","contains","add","contains","contains","remove","contains","add","add","contains"]
+[[],[769],[1538],[2],[3],[769],[1000000],[6],[1538],[2],[4],[3],[4],[0],[769]]
+= [null,false,null,false,null,null,false,null,false,false,null,true,null,null,false]
+
+["MyHashSet","remove","add","add","remove","add","contains","remove","add","add","add","add","add","remove","add","contains"]
+[[],[1],[153721],[769],[0],[769],[5],[234571],[769],[890936],[59252],[1],[528310],[769],[2],[2]]
+= [null,null,null,null,null,null,false,null,null,null,null,null,null,null,null,true]
+
+["MyHashSet","remove","add","contains","contains","add","add","add","add","contains","contains","remove","contains","contains","contains"]
+[[],[2],[0],[1538],[1538],[6],[1000000],[1000000],[0],[6],[5],[769],[5],[2],[481602]]
+= [null,null,null,false,false,null,null,null,null,true,false,null,false,false,false]
+
+["MyHashSet","add","contains","add","add","remove","add","contains","remove","contains","add","add","contains","contains","contains"]
+[[],[4],[289823],[1538],[769],[769],[2],[1538],[901434],[769],[0],[605449],[1538],[611619],[967442]]
+= [null,null,false,null,null,null,null,true,null,false,null,null,true,false,false]
+
+["MyHashSet","add","remove","contains","add","contains","remove","remove","add","contains","contains","remove","add","add","contains"]
+[[],[965315],[1538],[1538],[0],[3],[259586],[2],[6],[734283],[1000000],[731684],[514851],[1000000],[769]]
+= [null,null,null,false,null,false,null,null,null,false,false,null,null,null,false]
+
+["MyHashSet","remove","add","add","contains","add","add","remove","contains","contains","contains","contains","contains","add","remove","contains"]
+[[],[1538],[6],[769],[769],[0],[545683],[1000000],[5],[1000000],[4],[769],[2],[1538],[6],[3]]
+= [null,null,null,null,true,null,null,null,false,false,false,true,false,null,null,false]
+
+["MyHashSet","add","add","add","remove","remove","contains","add","contains","remove","add","add","add","add","contains","contains"]
+[[],[3],[4],[1000000],[824260],[275491],[1],[1],[1000000],[6],[1538],[1000000],[769],[858945],[1538],[364952]]
+= [null,null,null,null,null,null,false,null,true,null,null,null,null,null,true,false]
+
+["MyHashSet","contains","contains","add","add","remove","contains","remove","add","contains","remove","contains","add","contains","remove","contains"]
+[[],[3],[1000000],[769],[1538],[4],[707339],[1],[1538],[4],[1538],[769],[3],[591866],[4],[6]]
+= [null,false,false,null,null,null,false,null,null,false,null,true,null,false,null,false]
+
+["MyHashSet","remove","add","add","contains","contains","remove","add","contains","contains","add","contains","add","remove","add","contains"]
+[[],[1000000],[1000000],[1000000],[1],[3],[3],[769],[253021],[5],[2],[1000000],[769],[5],[166531],[769]]
+= [null,null,null,null,false,false,null,null,false,false,null,true,null,null,null,true]
+
+["MyHashSet","add","remove","contains","remove","contains","add","contains","contains","remove","remove","contains","contains","add","contains"]
+[[],[1538],[769],[1],[643248],[1000000],[1000000],[1000000],[1538],[289341],[1],[1000000],[5],[1000000],[1538]]
+= [null,null,null,false,null,false,null,true,true,null,null,true,false,null,true]
+
+["MyHashSet","add","contains","contains","add","add","contains","add","contains","add","remove","add","contains","remove","contains","contains","add","contains"]
+[[],[5],[1000000],[3],[4],[769],[4],[0],[1538],[769],[162369],[5],[1538],[1000000],[769],[3],[398747],[1]]
+= [null,null,false,false,null,null,true,null,false,null,null,null,false,null,true,false,null,false]
+
+["MyHashSet","add","add","remove","add","contains","contains","add","remove","contains","contains","contains","add","add","add","add","contains","contains"]
+[[],[769],[769],[992794],[769],[1538],[387552],[6],[6],[769],[1538],[940747],[394823],[1538],[4],[3],[23109],[4]]
+= [null,null,null,null,null,false,false,null,null,true,false,false,null,null,null,null,false,true]
+
+["MyHashSet","remove","remove","add","add","contains","contains","add","remove","add","remove","remove","contains","remove","add","remove","contains","add","contains"]
+[[],[3],[1538],[1000000],[0],[769],[656211],[1000000],[0],[1538],[0],[0],[769],[1000000],[6],[2],[1538],[6],[769]]
+= [null,null,null,null,null,false,false,null,null,null,null,null,false,null,null,null,true,null,false]
+
+["MyHashSet","remove","remove","contains","add","add","add","remove","add","add","contains","contains","add","add","contains","remove","contains","remove","contains","contains"]
+[[],[1000000],[769],[769],[4],[1000000],[769],[1],[769],[1538],[177626],[5],[769],[602251],[769],[1538],[1538],[4],[108320],[5]]
+= [null,null,null,false,null,null,null,null,null,null,false,false,null,null,true,null,false,null,false,false]
+
+["MyHashSet","add","contains","add","contains","contains","remove","contains","add","add","contains","add","add","remove","contains","add","remove","add","add","remove","contains"]
+[[],[769],[1000000],[6],[1],[769],[295728],[0],[1538],[1538],[1538],[769],[2],[769],[1538],[1538],[123690],[1000000],[5],[1],[1538]]
+= [null,null,false,null,false,true,null,false,null,null,true,null,null,null,true,null,null,null,null,null,true]
+
+["MyHashSet","contains","add","remove","contains","add","remove","remove","contains","add","add","contains","add","add","contains","add","remove","add","contains","remove","contains"]
+[[],[5],[1538],[300290],[1538],[33904],[1538],[555270],[769],[1538],[1538],[4],[1538],[1000000],[769],[1000000],[6],[4],[1000000],[1000000],[5]]
+= [null,false,null,null,true,null,null,null,false,null,null,false,null,null,false,null,null,null,true,null,false]
+
+["MyHashSet","add","remove","remove","remove","remove","contains","contains","remove","add","contains","add","contains","contains","remove","add","add","add","contains","contains"]
+[[],[256670],[593703],[1000000],[1000000],[769],[4663],[769],[769],[479209],[1538],[6],[1000000],[1000000],[1000000],[1538],[769],[874382],[1538],[0]]
+= [null,null,null,null,null,null,false,false,null,null,false,null,false,false,null,null,null,null,true,false]
+
+["MyHashSet","add","add","add","contains","add","add","contains","add","add","contains","add","add","remove","contains","add","add","contains","add","contains","remove","add","contains"]
+[[],[480597],[821005],[4],[3],[4],[412241],[3],[769],[6],[6],[421034],[1538],[6],[1000000],[510530],[1000000],[4],[200432],[836635],[1538],[5],[221959]]
+= [null,null,null,null,false,null,null,false,null,null,true,null,null,null,false,null,null,true,null,false,null,null,false]
+
+["MyHashSet","add","contains","contains","add","contains","remove","contains","remove","add","contains","remove","add","contains","contains","remove","contains","contains","contains","add","remove","contains"]
+[[],[6],[769],[1538],[3],[1000000],[769],[5],[769],[3],[217409],[1538],[2],[1000000],[748734],[769],[2],[1],[526930],[1538],[5],[1538]]
+= [null,null,false,false,null,false,null,false,null,null,false,null,null,false,false,null,true,false,false,null,null,true]
+
+["MyHashSet","add","add","add","remove","add","add","contains","add","contains","contains","contains","add","remove","add","contains","add","contains","add","contains","add","remove","contains"]
+[[],[769],[1000000],[1000000],[910493],[5],[4],[5],[4],[1538],[769],[769],[42214],[3],[1000000],[654859],[1538],[1000000],[1538],[769],[6],[1000000],[3]]
+= [null,null,null,null,null,null,null,true,null,false,true,true,null,null,null,false,null,true,null,true,null,null,false]
+
+["MyHashSet","contains","add","contains","contains","add","contains","add","add","contains","contains","add","add","contains","contains","remove","add","add","add","remove","add","add","contains"]
+[[],[1000000],[0],[1000000],[353428],[2],[769],[1000000],[6],[769],[991877],[6],[4],[1],[1538],[1000000],[1000000],[5],[6],[4],[1538],[1000000],[28603]]
+= [null,false,null,false,false,null,false,null,null,false,false,null,null,false,false,null,null,null,null,null,null,null,false]
+
+["MyHashSet","add","contains","remove","contains","contains","add","contains","add","contains","contains","contains","contains","contains","add","contains","remove","remove","add","add","remove","contains"]
+[[],[6],[480132],[2],[639841],[255407],[3],[1000000],[1000000],[2],[3],[1000000],[769],[769],[769],[769],[1000000],[1000000],[96425],[4],[1000000],[1538]]
+= [null,null,false,null,false,false,null,false,null,false,true,true,false,false,null,true,null,null,null,null,null,false]
+
+["MyHashSet","remove","add","remove","add","contains","add","remove","remove","contains","contains","contains","add","remove","add","contains","add","add","contains","contains","remove","contains","remove","add","contains","contains"]
+[[],[1538],[331937],[769],[1000000],[701768],[0],[769],[1538],[4],[1538],[4],[769],[767917],[264708],[1538],[769],[1538],[769],[410742],[1],[6],[6],[1000000],[0],[162568]]
+= [null,null,null,null,null,false,null,null,null,false,false,false,null,null,null,false,null,null,true,false,null,false,null,null,true,false]
+
+["MyHashSet","contains","add","add","add","contains","contains","add","contains","add","remove","add","remove","remove","contains","remove","remove","contains","add","add","contains","contains","contains","add","contains","contains","add","contains"]
+[[],[1000000],[769],[769],[2],[769],[6],[4],[690191],[1000000],[4],[1538],[0],[769],[3],[2],[769],[769],[4],[1000000],[769],[6],[1000000],[5],[5],[3],[1538],[238122]]
+= [null,false,null,null,null,true,false,null,false,null,null,null,null,null,false,null,null,false,null,null,false,false,true,null,true,false,null,false]
+
+["MyHashSet","add","remove","contains","remove","contains","add","add","contains","remove","contains","remove","add","add","contains","contains","contains","add","add","contains","add","add","add","contains","contains","add","add","contains"]
+[[],[805481],[769],[6],[1538],[1538],[0],[1000000],[1538],[2],[1538],[1000000],[6],[1538],[3],[1000000],[1538],[884119],[1],[5],[1000000],[769],[327059],[1538],[769],[1000000],[769],[5]]
+= [null,null,null,false,null,false,null,null,false,null,false,null,null,null,false,false,true,null,null,false,null,null,null,true,true,null,null,false]
+
+["MyHashSet","contains","add","contains","remove","contains","remove","add","contains","contains","add","contains","contains","remove","add","add","contains","add","contains","remove","contains","remove","remove","contains","contains","contains","contains"]
+[[],[386267],[1538],[1538],[6],[769],[4],[709247],[2],[1538],[1538],[1538],[1538],[949407],[1],[769],[769],[614850],[4],[1000000],[769],[116258],[1],[1538],[1000000],[0],[4]]
+= [null,false,null,true,null,false,null,null,false,true,null,true,true,null,null,null,true,null,false,null,true,null,null,true,false,false,false]
+
+["MyHashSet","contains","contains","add","add","contains","add","add","remove","add","contains","remove","contains","contains","contains","remove","remove","add","add","remove","contains","add","contains","contains","remove","remove","contains","contains"]
+[[],[1000000],[769],[0],[1000000],[4],[843803],[769],[1000000],[3],[1538],[769],[3],[0],[1538],[1000000],[816653],[1538],[1000000],[928087],[2],[1],[1],[1000000],[0],[683684],[769],[1]]
+= [null,false,false,null,null,false,null,null,null,null,false,null,true,true,false,null,null,null,null,null,false,null,true,true,null,null,false,true]
+
+["MyHashSet","add","add","add","remove","add","contains","contains","add","add","add","add","contains","contains","add","contains","contains","add","remove","add","add","contains","contains","add","add","add","add","remove","contains","contains"]
+[[],[769],[1000000],[2],[769],[252438],[1000000],[4],[2],[1538],[1000000],[4],[1538],[297583],[1000000],[769],[769],[769],[1000000],[22856],[1],[0],[5],[3],[6],[1000000],[1538],[1000000],[5],[1538]]
+= [null,null,null,null,null,null,true,false,null,null,null,null,true,false,null,false,false,null,null,null,null,false,false,null,null,null,null,null,false,true]
+
+["MyHashSet","remove","add","add","contains","remove","contains","contains","contains","add","remove","remove","contains","add","add","add","contains","contains","contains","add","contains","add","contains","add","contains","add","contains","add","remove","add","add","contains"]
+[[],[0],[6],[3],[769],[736255],[4],[1000000],[3],[731760],[1538],[1000000],[1],[5],[1538],[769],[5],[1538],[0],[769],[34443],[769],[6],[1538],[2],[769],[1000000],[769],[2],[2],[3],[177762]]
+= [null,null,null,null,false,null,false,false,true,null,null,null,false,null,null,null,true,true,false,null,false,null,true,null,false,null,false,null,null,null,null,false]
+
+["MyHashSet","contains","add","add","add","contains","add","contains","contains","remove","remove","contains","add","contains","add","remove","remove","contains","add","remove","contains","add","contains","add","contains","remove","remove","contains","add","add","contains"]
+[[],[1000000],[769],[1538],[6],[3],[0],[769],[1000000],[2],[770607],[769],[769],[672834],[1538],[1],[942916],[769],[1538],[0],[1000000],[2],[0],[1538],[1000000],[926236],[769],[769],[769],[1538],[1538]]
+= [null,false,null,null,null,false,null,true,false,null,null,true,null,false,null,null,null,true,null,null,false,null,false,null,false,null,null,false,null,null,true]
+
+["MyHashSet","contains","contains","add","remove","add","add","remove","contains","contains","add","contains","contains","add","add","add","add","remove","contains","contains","remove","add","contains","contains","add","remove","contains","add","add","remove","contains"]
+[[],[1],[184003],[166642],[849618],[1538],[971625],[1],[0],[0],[0],[1000000],[818040],[482336],[769],[1000000],[1538],[769],[1000000],[2],[5],[1000000],[4],[1000000],[1000000],[4],[1538],[769],[1538],[769],[2]]
+= [null,false,false,null,null,null,null,null,false,false,null,false,false,null,null,null,null,null,true,false,null,null,false,true,null,null,true,null,null,null,false]
+
+["MyHashSet","contains","add","contains","remove","add","contains","contains","remove","add","remove","contains","remove","contains","contains","remove","contains","remove","contains","add","remove","add","add","contains","contains","contains","contains","add","contains","add","contains"]
+[[],[742187],[0],[769],[1000000],[1538],[769],[5],[240431],[1000000],[2],[6],[541441],[1000000],[2],[1000000],[769],[992263],[5],[0],[1],[1],[4],[1538],[1538],[1538],[1538],[0],[4],[0],[1000000]]
+= [null,false,null,false,null,null,false,false,null,null,null,false,null,true,false,null,false,null,false,null,null,null,null,true,true,true,true,null,true,null,false]
+
+["MyHashSet","contains","remove","contains","contains","add","add","add","contains","add","remove","contains","contains","contains","remove","add","contains","add","contains","contains","add","remove","remove","contains","remove","contains","remove","add","remove","contains","contains","add","add","contains"]
+[[],[769],[1538],[1538],[87918],[5],[892918],[1000000],[1538],[4],[600819],[4],[918242],[769],[769],[1538],[2],[6],[0],[2],[0],[1000000],[3],[175291],[4],[3],[2],[1],[291114],[1000000],[6],[1538],[769],[777483]]
+= [null,false,null,false,false,null,null,null,false,null,null,true,false,false,null,null,false,null,false,false,null,null,null,false,null,false,null,null,null,false,true,null,null,false]
+
+["MyHashSet","add","add","contains","add","add","contains","add","remove","remove","contains","remove","contains","contains","remove","add","contains","remove","remove","add","contains","remove","contains","contains","add","add","contains","contains","contains","remove","contains","contains","contains"]
+[[],[769],[979959],[769],[769],[212755],[769],[4],[300546],[3],[769],[1000000],[769],[79280],[769],[1538],[769],[1538],[1538],[4],[1000000],[1],[634222],[1538],[557721],[1538],[979025],[769],[689740],[1000000],[248639],[3],[1000000]]
+= [null,null,null,true,null,null,true,null,null,null,true,null,true,false,null,null,false,null,null,null,false,null,false,false,null,null,false,false,false,null,false,false,false]
+
+["MyHashSet","add","remove","remove","add","add","contains","contains","contains","contains","add","contains","remove","add","add","contains","remove","contains","contains","contains","add","contains","remove","add","remove","contains","add","remove","contains","remove","contains","add","add","add","contains","contains"]
+[[],[223332],[2],[769],[769],[1538],[5],[1538],[3],[2],[4],[1538],[769],[769],[509400],[0],[769],[1538],[444753],[1],[1538],[802268],[70015],[769],[2],[303440],[1538],[2],[769],[5],[769],[5],[3],[1000000],[18327],[769]]
+= [null,null,null,null,null,null,false,true,false,false,null,true,null,null,null,false,null,true,false,false,null,false,null,null,null,false,null,null,true,null,true,null,null,null,false,true]
+
+["MyHashSet","contains","remove","contains","add","add","add","remove","add","contains","contains","add","contains","add","remove","remove","remove","contains","contains","add","add","contains","remove","contains","contains","contains","add","add","remove","remove","add","remove","contains","contains"]
+[[],[769],[1000000],[0],[1000000],[1000000],[769],[209866],[1000000],[769],[972809],[1000000],[3],[1],[1000000],[1538],[1000000],[769],[5],[1538],[143704],[769],[4],[769],[4],[1000000],[769],[1538],[1000000],[6],[769],[1538],[1000000],[1000000]]
+= [null,false,null,false,null,null,null,null,null,true,false,null,false,null,null,null,null,true,false,null,null,true,null,true,false,false,null,null,null,null,null,null,false,false]
+
+["MyHashSet","remove","contains","contains","contains","add","contains","contains","contains","remove","contains","contains","contains","remove","remove","add","add","remove","contains","add","add","remove","contains","add","add","contains","contains","contains","contains","add","add","remove","contains","remove","contains"]
+[[],[1538],[3],[1538],[1000000],[1538],[4],[1000000],[5],[108976],[0],[1538],[1538],[769],[1000000],[4],[1538],[1000000],[971721],[443956],[1538],[1000000],[769],[1538],[4],[6],[2],[1538],[769],[1538],[1000000],[1000000],[1538],[573207],[769]]
+= [null,null,false,false,false,null,false,false,false,null,false,true,true,null,null,null,null,null,false,null,null,null,false,null,null,false,false,true,false,null,null,null,true,null,false]
+
+["MyHashSet","add","add","add","contains","contains","add","remove","contains","add","add","add","contains","remove","contains","contains","remove","contains","contains","add","contains","add","remove","add","add","add","add","contains","remove","add","add","add","remove","remove","contains","add","contains","remove","contains"]
+[[],[3],[561176],[1],[6],[6],[1538],[769],[449724],[0],[1538],[769],[292723],[3],[1000000],[0],[6],[3],[1538],[1000000],[4],[1538],[1000000],[1538],[3],[769],[1],[1000000],[6],[6],[1],[724508],[1538],[769],[2],[330350],[1538],[6],[1000000]]
+= [null,null,null,null,false,false,null,null,false,null,null,null,false,null,false,true,null,false,true,null,false,null,null,null,null,null,null,false,null,null,null,null,null,null,false,null,false,null,false]
+
+["MyHashSet","contains","add","add","contains","contains","add","contains","contains","add","contains","remove","contains","contains","add","contains","add","add","remove","remove","add","add","remove","contains","contains","add","contains","contains","add","add","contains","add","add","add","add","add","remove","add","remove","contains"]
+[[],[6],[42984],[13612],[1538],[2],[226428],[1538],[1000000],[1538],[5],[0],[769],[5],[6],[1538],[1000000],[4],[551522],[0],[3],[3],[3],[40312],[1538],[4],[1538],[3],[769],[2],[5],[1000000],[904050],[1],[6],[769],[1000000],[6],[4],[1]]
+= [null,false,null,null,false,false,null,false,false,null,false,null,false,false,null,true,null,null,null,null,null,null,null,false,true,null,true,false,null,null,false,null,null,null,null,null,null,null,null,true]
+
+["MyHashSet","add","add","add","remove","add","remove","add","contains","contains","contains","add","add","remove","contains","add","add","add","remove","remove","remove","contains","add","add","contains","contains","remove","remove","contains","contains","contains","contains","remove","add","contains","remove","add","add","contains"]
+[[],[1],[6],[769],[1538],[913434],[769],[769],[769],[349517],[769],[1538],[5],[1000000],[769],[1538],[1538],[1000000],[769],[769],[5],[957391],[0],[616304],[1538],[1538],[839895],[769],[3],[239009],[1000000],[1],[769],[232972],[3],[1],[6],[321947],[1538]]
+= [null,null,null,null,null,null,null,null,true,false,true,null,null,null,true,null,null,null,null,null,null,false,null,null,true,true,null,null,false,false,true,true,null,null,false,null,null,null,true]
+
+["MyHashSet","add","contains","add","remove","add","remove","add","remove","remove","contains","contains","contains","contains","contains","add","add","remove","contains","contains","add","contains","add","remove","remove","contains","contains","contains","add","add","add","add","add","add","contains","add","contains","remove","add","contains","contains"]
+[[],[1538],[3],[769],[1],[769],[3],[1538],[1538],[2],[510335],[1000000],[769],[4],[615559],[6],[1000000],[718847],[769],[1],[769],[1538],[769],[6],[1538],[5],[769],[1538],[1538],[769],[769],[1538],[1000000],[2],[5],[5],[5],[1538],[800136],[4],[1000000]]
+= [null,null,false,null,null,null,null,null,null,null,false,false,true,false,false,null,null,null,true,false,null,false,null,null,null,false,true,false,null,null,null,null,null,null,false,null,true,null,null,false,true]
+
+["MyHashSet","contains","remove","contains","remove","remove","add","contains","contains","remove","add","add","add","contains","add","remove","contains","remove","remove","contains","remove","add","remove","contains","remove","add","remove","remove","add","remove","contains","contains","add","add","remove","contains","add","contains","contains","contains"]
+[[],[1000000],[769],[467424],[6],[6],[769],[2],[2],[769],[6],[1538],[1538],[2],[1000000],[6],[1538],[1000000],[0],[6],[1000000],[2],[1000000],[1538],[837121],[5],[924574],[1],[496875],[3],[1],[1538],[6],[1538],[1],[1538],[769],[1000000],[769],[992294]]
+= [null,false,null,false,null,null,null,false,false,null,null,null,null,false,null,null,true,null,null,false,null,null,null,true,null,null,null,null,null,null,false,true,null,null,null,true,null,false,true,false]
+
+["MyHashSet","contains","add","contains","remove","remove","contains","contains","contains","add","add","contains","contains","add","add","contains","add","contains","contains","add","add","contains","contains","add","remove","add","contains","remove","add","add","contains","add","contains","remove","add","remove","add","contains","contains","contains","remove","contains"]
+[[],[6],[0],[1538],[423669],[769],[772491],[599512],[2],[1000000],[825285],[1538],[2],[474142],[3],[907945],[1000000],[769],[3],[1538],[1000000],[1],[27001],[3],[769],[769],[769],[197323],[769],[1000000],[769],[1538],[1000000],[769],[1538],[888145],[1538],[769],[769],[1000000],[5],[6]]
+= [null,false,null,false,null,null,false,false,false,null,null,false,false,null,null,false,null,false,true,null,null,false,false,null,null,null,true,null,null,null,true,null,true,null,null,null,null,false,false,true,null,false]

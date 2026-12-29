@@ -1,0 +1,660 @@
+Interleaving String
+input: s1, s2, s3
+
+class Solution {
+    public boolean isInterleave(String s1, String s2, String s3) {
+
+    }
+}
+
+cases:
+
+"aabcc"
+"dbbca"
+"aadbbcbcac"
+= true
+
+"aabcc"
+"dbbca"
+"aadbbbaccc"
+= false
+
+""
+""
+""
+= true
+
+""
+""
+"a"
+= false
+
+""
+"a"
+""
+= false
+
+""
+""
+"aa"
+= false
+
+""
+""
+"ab"
+= false
+
+""
+"a"
+"a"
+= true
+
+""
+"ab"
+""
+= false
+
+""
+"b"
+"b"
+= true
+
+""
+"z"
+"z"
+= true
+
+"a"
+""
+"a"
+= true
+
+"z"
+""
+"z"
+= true
+
+""
+"a"
+"aa"
+= false
+
+""
+"a"
+"ab"
+= false
+
+""
+"ab"
+"a"
+= false
+
+""
+"ab"
+"aa"
+= false
+
+""
+"ab"
+"ab"
+= true
+
+"a"
+"a"
+"aa"
+= true
+
+"a"
+"a"
+"ab"
+= false
+
+"a"
+"b"
+"ab"
+= true
+
+"a"
+"b"
+"ba"
+= true
+
+""
+"abc"
+"abc"
+= true
+
+""
+"def"
+"def"
+= true
+
+"abc"
+""
+"abc"
+= true
+
+"abc"
+""
+"acb"
+= false
+
+""
+"abcd"
+"abcd"
+= true
+
+"aa"
+"aa"
+"aaaa"
+= true
+
+"ab"
+"cd"
+"abcd"
+= true
+
+"ab"
+"cd"
+"cabd"
+= true
+
+"ab"
+"cd"
+"cadb"
+= true
+
+"abcd"
+""
+"abcd"
+= true
+
+""
+"abcde"
+"abcde"
+= true
+
+"aaa"
+"bb"
+"aaabb"
+= true
+
+"abcde"
+""
+"abcde"
+= true
+
+"aab"
+"bc"
+"aabbcc"
+= false
+
+"aab"
+"cdd"
+"aadbb"
+= false
+
+"aab"
+"dbb"
+"aadbb"
+= false
+
+""
+"abcdef"
+"abcdef"
+= true
+
+"aaa"
+"bbb"
+"aaabbb"
+= true
+
+"aaa"
+"bbb"
+"ababab"
+= true
+
+"abc"
+"abc"
+"aabbbc"
+= false
+
+"abc"
+"abc"
+"aabbcc"
+= true
+
+"abc"
+"abc"
+"abacbc"
+= true
+
+"abc"
+"abc"
+"abccba"
+= false
+
+"abc"
+"def"
+"abcdef"
+= true
+
+"abc"
+"def"
+"abcfde"
+= false
+
+"abc"
+"def"
+"abdecf"
+= true
+
+"abc"
+"def"
+"adbcef"
+= true
+
+"abc"
+"def"
+"cabdef"
+= false
+
+"abc"
+"def"
+"dabcef"
+= true
+
+"abc"
+"def"
+"defabc"
+= true
+
+"abcdef"
+""
+"abcdef"
+= true
+
+"xy"
+"xxyy"
+"xxxyyy"
+= true
+
+"xyz"
+"abc"
+"xyzabc"
+= true
+
+"xyz"
+"uvw"
+"xuzyvw"
+= false
+
+"zxy"
+"xzy"
+"zxzyxy"
+= true
+
+"aab"
+"acc"
+"aaabcac"
+= false
+
+"abc"
+"def"
+"abcdefg"
+= false
+
+"abcd"
+"ef"
+"aebcfed"
+= false
+
+"zzz"
+"zzz"
+"zzzzzzz"
+= false
+
+"aaa"
+"bbb"
+"aababbab"
+= false
+
+"aabb"
+"ccdd"
+"accbbd"
+= false
+
+"abc"
+"abcd"
+"abcabcd"
+= true
+
+"zzzz"
+"zzz"
+"zzzzzzz"
+= true
+
+"aab"
+"dbbc"
+"aadbbcbc"
+= false
+
+"aabb"
+"ccdd"
+"accdbdb"
+= false
+
+"abc"
+"defg"
+"adbcefeg"
+= false
+
+"xxyy"
+"aabb"
+"xaayybb"
+= false
+
+"aaaa"
+"bbbb"
+"abababab"
+= true
+
+"aabb"
+"bbcc"
+"aabbccbb"
+= true
+
+"aabb"
+"ccdd"
+"acbdcbad"
+= false
+
+"abcd"
+"aabb"
+"aabaabdc"
+= false
+
+"abcd"
+"abdc"
+"aabbbdcc"
+= false
+
+"abcd"
+"efgh"
+"abcdghfe"
+= false
+
+"abcd"
+"efgh"
+"aebcfdgh"
+= true
+
+"abcd"
+"efgh"
+"aebfcdgh"
+= true
+
+"abcd"
+"efgh"
+"aebfcgdh"
+= true
+
+"abcde"
+"xyz"
+"axbyczde"
+= true
+
+"zzzz"
+"zzzz"
+"zzzzzzzz"
+= true
+
+"abcd"
+"efgh"
+"abcdefghe"
+= false
+
+"xxxx"
+"yyyy"
+"xxyxyyxxyy"
+= false
+
+"abcde"
+"fghij"
+"afbgchdeij"
+= true
+
+"abcde"
+"fghij"
+"afbgchdije"
+= true
+
+"xxxx"
+"yyyy"
+"xyxxyxyyxyyx"
+= false
+
+"abcde"
+"fghij"
+"afbgchidiej"
+= false
+
+"a"
+"ababababab"
+"abababababa"
+= true
+
+"aaabbb"
+"aaabbb"
+"aaabbaabbb"
+= false
+
+"aabbcc"
+"ddeeff"
+"addbeeffcc"
+= false
+
+""
+"aabbccddeeff"
+"aabbccddeeff"
+= true
+
+"aaaaaa"
+"bbbbbb"
+"abababababab"
+= true
+
+"aaabbb"
+"ccdddd"
+"aaacbbbddddd"
+= false
+
+"aabbaa"
+"bbccbb"
+"aabbabbbccba"
+= false
+
+"aabbcc"
+"ddeeff"
+"aabbccddeeff"
+= true
+
+"aabbcc"
+"ddeeff"
+"aaddbbeeffcc"
+= true
+
+"aabbccddeeff"
+""
+"aabbccddeeff"
+= true
+
+"ababab"
+"bababa"
+"babababababa"
+= true
+
+"abc"
+"defghijkl"
+"adbecfghijkl"
+= true
+
+"abcabc"
+"defdef"
+"abcdefabcdef"
+= true
+
+"abcabc"
+"xyzxyz"
+"axbyczaxbycz"
+= true
+
+"abcdef"
+"ghijkl"
+"agbhicjkldfe"
+= false
+
+"abcdef"
+"ghijkl"
+"aghbidejfkfl"
+= false
+
+"aabbcc"
+"ddeeff"
+"adabdbcecefef"
+= false
+
+"abcdef"
+"ghijkl"
+"aghbciidfjkel"
+= false
+
+"aabbcc"
+"ddeeff"
+"aadddbbbeeffcc"
+= false
+
+"abcdefghij"
+"klm"
+"akbclmdefghij"
+= true
+
+"aabbcc"
+"ddeeff"
+"aaddbbccceedeff"
+= false
+
+"abcabcabc"
+"bcdbcd"
+"abcbcadbcabc"
+= false
+
+"abcdefg"
+"hijklmn"
+"ahbicdjekflgmn"
+= true
+
+"abcdexyz"
+"mnopqr"
+"ambonpdqcrxezy"
+= false
+
+"abcdefg"
+"hijklmn"
+"haijbckldemfnfg"
+= false
+
+"abababab"
+"babababa"
+"abbabababaabab"
+= false
+
+"abcdefgh"
+"ijklmnop"
+"aicfbjdhekgmlonp"
+= false
+
+"aabbccddeeff"
+"zzzxxx"
+"azzbzxcxzddeeff"
+= false
+
+"mississippi"
+"pwwkew"
+"mpiswimppwisikew"
+= false
+
+"abcdefgh"
+"hgfedcba"
+"ahbgcfeddaehbgcfecba"
+= false
+
+"abcabcabc"
+"abcabcabc"
+"aabbaabbaabbaabcabc"
+= false
+
+"abcdefghij"
+"klmnopqrst"
+"akblcfdmengoqhpristj"
+= false
+
+"abcdefghij"
+"klmnopqrst"
+"akblcmfdgnheijopqrst"
+= false
+
+"abcdefghij"
+"klmnopqrst"
+"akblcmndfoegphiqjrst"
+= false
+
+"abcdefghij"
+"klmnopqrst"
+"akblcmnodpefqgrstihj"
+= false
+
+"abcdefghij"
+"klmnopqrst"
+"akbldmconepfqgrhtisj"
+= false
+
+"abacabadabacaba"
+"cdcdcdc"
+"acbacabaacbadabacaba"
+= false
+
+"abcdefghij"
+"klmnopqrstu"
+"ackbgdenfphiojqmrstnu"
+= false
+
+"aabbaabbaabb"
+"bbccbbccbbcc"
+"aabbaabbccbaabbccbaabbccbb"
+= false
+
+"abcdefghijk"
+"lmnopqrstuvwxyz"
+"abcdefghijklmnoqrstuvwxyz"
+= false
+
+"aabbccddeeff"
+"gghhiijjkkllmm"
+"agbhchdijejfkflglhlimkmjmmnnoopp"
+= false
+
+"abcdefghijklmnopqrstuvwxyz"
+"zyxwvutsrqponmlkjihgfedcba"
+"azbycxdwevfugthvisjrkqlpmqonnpmojniklhgfeidchbegaf"
+= false
+
+""
+"aabbccddeeffgghhiijjkkllmmnnooppqqrrssttuuvvwwxxyyzz"
+"aabbccddeeffgghhiijjkkllmmnnooppqqrrssttuuvvwwxxyyzz"
+= true
+
+"aabbccddeeffgghhiijjkkllmmnnooppqqrrssttuuvvwwxxyyzz"
+""
+"aabbccddeeffgghhiijjkkllmmnnooppqqrrssttuuvvwwxxyyzz"
+= true

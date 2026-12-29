@@ -1,0 +1,350 @@
+Design HashMap
+
+class MyHashMap {
+
+    public MyHashMap() {
+
+    }
+
+    public void put(int key, int value) {
+
+    }
+
+    public int get(int key) {
+
+    }
+
+    public void remove(int key) {
+
+    }
+}
+
+/**
+ * Your MyHashMap object will be instantiated and called as such:
+ * MyHashMap obj = new MyHashMap();
+ * obj.put(key,value);
+ * int param_2 = obj.get(key);
+ * obj.remove(key);
+ */
+
+cases:
+
+["MyHashMap","put","put","get","get","put","get","remove","get"]
+[[],[1,1],[2,2],[1],[3],[2,1],[2],[2],[2]]
+= [null,null,null,1,-1,null,1,null,-1]
+
+["MyHashMap","get"]
+[[],[3]]
+= [null,-1]
+
+["MyHashMap","get"]
+[[],[769]]
+= [null,-1]
+
+["MyHashMap","get"]
+[[],[1538]]
+= [null,-1]
+
+["MyHashMap","get"]
+[[],[1000000]]
+= [null,-1]
+
+["MyHashMap","remove","get"]
+[[],[5],[0]]
+= [null,null,-1]
+
+["MyHashMap","put","get"]
+[[],[4,62],[1000000]]
+= [null,null,-1]
+
+["MyHashMap","put","get","get"]
+[[],[5,31],[1],[769]]
+= [null,null,-1,-1]
+
+["MyHashMap","remove","remove","get"]
+[[],[1538],[769],[4]]
+= [null,null,null,-1]
+
+["MyHashMap","put","put","get"]
+[[],[1000000,87],[4,56],[1]]
+= [null,null,null,-1]
+
+["MyHashMap","get","remove","get"]
+[[],[769],[1000000],[1538]]
+= [null,-1,null,-1]
+
+["MyHashMap","get","put","remove","get"]
+[[],[4],[769,53],[1000000],[769]]
+= [null,-1,null,null,53]
+
+["MyHashMap","get","put","remove","get"]
+[[],[769],[1538,42],[1538],[1538]]
+= [null,-1,null,null,-1]
+
+["MyHashMap","remove","put","remove","put","get"]
+[[],[0],[1538,33],[4],[1538,74],[3]]
+= [null,null,null,null,null,-1]
+
+["MyHashMap","get","put","put","put","get"]
+[[],[769],[769,20],[1538,69],[0,25],[1538]]
+= [null,-1,null,null,null,69]
+
+["MyHashMap","put","put","remove","remove","get"]
+[[],[3,78],[769,40],[3],[3],[1000000]]
+= [null,null,null,null,null,-1]
+
+["MyHashMap","put","put","remove","get","get","get"]
+[[],[769,27],[1,16],[1538],[2],[0],[0]]
+= [null,null,null,null,-1,-1,-1]
+
+["MyHashMap","put","put","put","get","get","get"]
+[[],[1538,49],[4,20],[3,46],[4],[1000000],[4]]
+= [null,null,null,null,20,-1,20]
+
+["MyHashMap","put","put","get","remove","get"]
+[[],[769,70],[1000000,54],[5],[1000000],[1000000]]
+= [null,null,null,-1,null,-1]
+
+["MyHashMap","put","put","put","put","get"]
+[[],[2,57],[1000000,92],[1000000,79],[5,27],[1000000]]
+= [null,null,null,null,null,79]
+
+["MyHashMap","get","put","put","get","get","get","get","get"]
+[[],[0],[1538,41],[5,60],[769],[3],[1538],[769],[3]]
+= [null,-1,null,null,-1,-1,41,-1,-1]
+
+["MyHashMap","get","get","get","remove","get","get","get","get"]
+[[],[0],[769],[1],[2],[1000000],[0],[1000000],[1]]
+= [null,-1,-1,-1,null,-1,-1,-1,-1]
+
+["MyHashMap","put","remove","get","remove","get","remove","get","get"]
+[[],[3,57],[3],[1538],[769],[769],[1538],[2],[0]]
+= [null,null,null,-1,null,-1,null,-1,-1]
+
+["MyHashMap","put","put","get","get","get","get","put","get"]
+[[],[1538,18],[769,59],[0],[4],[4],[1000000],[5,85],[1000000]]
+= [null,null,null,-1,-1,-1,-1,null,-1]
+
+["MyHashMap","put","get","put","remove","put","remove","get"]
+[[],[1000000,77],[0],[1000000,74],[1538],[1538,98],[0],[1000000]]
+= [null,null,-1,null,null,null,null,74]
+
+["MyHashMap","remove","remove","put","get","get","remove","get","get"]
+[[],[1538],[769],[2,15],[0],[1000000],[1000000],[1538],[0]]
+= [null,null,null,null,-1,-1,null,-1,-1]
+
+["MyHashMap","remove","remove","get","remove","remove","put","get","get"]
+[[],[769],[2],[4],[1000000],[1000000],[1538,60],[5],[769]]
+= [null,null,null,-1,null,null,null,-1,-1]
+
+["MyHashMap","put","get","get","get","get","get","remove","put","get"]
+[[],[1538,66],[1000000],[3],[1000000],[1538],[769],[1],[0,30],[1538]]
+= [null,null,-1,-1,-1,66,-1,null,null,66]
+
+["MyHashMap","put","put","remove","get","put","get","get","remove","get"]
+[[],[769,78],[1000000,13],[4],[1],[1,82],[1000000],[1538],[1538],[1000000]]
+= [null,null,null,null,-1,null,13,-1,null,13]
+
+["MyHashMap","remove","get","get","put","put","put","put","get","remove","put","get"]
+[[],[1000000],[1],[1538],[0,14],[0,18],[3,36],[769,1],[0],[1000000],[4,81],[0]]
+= [null,null,-1,-1,null,null,null,null,18,null,null,18]
+
+["MyHashMap","get","put","remove","remove","get","put","get","put","get","get","get"]
+[[],[1538],[1538,15],[769],[1538],[0],[769,28],[1000000],[3,27],[3],[769],[1538]]
+= [null,-1,null,null,null,-1,null,-1,null,27,28,-1]
+
+["MyHashMap","put","get","put","put","get","remove","get","put","get","remove","get"]
+[[],[3,59],[5],[1000000,1],[769,67],[4],[2],[5],[1538,56],[1],[1000000],[1000000]]
+= [null,null,-1,null,null,-1,null,-1,null,-1,null,-1]
+
+["MyHashMap","remove","get","remove","put","put","get","get","remove","get","put","get"]
+[[],[769],[1538],[769],[1000000,1],[2,86],[1538],[769],[1538],[769],[1538,70],[1]]
+= [null,null,-1,null,null,null,-1,-1,null,-1,null,-1]
+
+["MyHashMap","get","remove","remove","put","remove","get","get","get","put","remove","put","get"]
+[[],[1000000],[4],[769],[1538,73],[1538],[769],[769],[769],[1,18],[1538],[1538,67],[2]]
+= [null,-1,null,null,null,null,-1,-1,-1,null,null,null,-1]
+
+["MyHashMap","put","get","get","put","remove","get","put","remove","put","remove","remove","get"]
+[[],[3,77],[1538],[0],[1538,0],[4],[1000000],[0,3],[1],[1538,99],[1000000],[1538],[1538]]
+= [null,null,-1,-1,null,null,-1,null,null,null,null,null,-1]
+
+["MyHashMap","put","get","remove","put","put","get","get","get","put","put","get","get"]
+[[],[1538,35],[1538],[1538],[0,15],[1000000,54],[0],[1538],[769],[769,86],[1000000,85],[1],[1000000]]
+= [null,null,35,null,null,null,15,-1,-1,null,null,-1,85]
+
+["MyHashMap","put","put","get","get","remove","remove","remove","get","get","get","get","get"]
+[[],[1000000,10],[1538,0],[769],[769],[1538],[1000000],[2],[1538],[769],[1538],[1538],[1000000]]
+= [null,null,null,-1,-1,null,null,null,-1,-1,-1,-1,-1]
+
+["MyHashMap","remove","put","put","remove","remove","put","get","remove","get","remove","get"]
+[[],[1000000],[1000000,1],[1000000,34],[1000000],[5],[1000000,20],[769],[769],[1000000],[1538],[5]]
+= [null,null,null,null,null,null,null,-1,null,20,null,-1]
+
+["MyHashMap","get","get","remove","remove","remove","put","put","get","remove","get","get","get","get","get"]
+[[],[0],[1],[0],[4],[769],[769,32],[2,12],[1000000],[769],[2],[769],[1000000],[2],[769]]
+= [null,-1,-1,null,null,null,null,null,-1,null,12,-1,-1,12,-1]
+
+["MyHashMap","put","get","get","remove","remove","put","get","put","put","get","put","put","get"]
+[[],[4,8],[2],[1538],[3],[1538],[1000000,94],[1538],[1000000,55],[1000000,23],[1538],[5,96],[769,3],[4]]
+= [null,null,-1,-1,null,null,null,-1,null,null,-1,null,null,8]
+
+["MyHashMap","get","put","get","get","remove","remove","get","get","get","put","put","get","put","get"]
+[[],[3],[5,46],[769],[1000000],[1538],[769],[1538],[769],[769],[1,14],[1,37],[0],[1000000,33],[1538]]
+= [null,-1,null,-1,-1,null,null,-1,-1,-1,null,null,-1,null,-1]
+
+["MyHashMap","put","put","get","put","put","get","put","get","get","get","put","get","put","get"]
+[[],[769,4],[1000000,73],[1538],[4,22],[1538,42],[1000000],[1,70],[3],[3],[769],[769,47],[4],[4,50],[1538]]
+= [null,null,null,-1,null,null,73,null,-1,-1,4,null,22,null,42]
+
+["MyHashMap","put","get","get","remove","put","put","remove","put","put","get","put","get","get"]
+[[],[1000000,96],[769],[2],[1000000],[769,56],[1000000,7],[1],[1000000,63],[769,57],[769],[2,70],[5],[1000000]]
+= [null,null,-1,-1,null,null,null,null,null,null,57,null,-1,63]
+
+["MyHashMap","remove","get","put","get","get","put","remove","get","put","put","put","remove","remove","put","get"]
+[[],[1538],[1000000],[1538,96],[769],[2],[1,13],[769],[3],[4,38],[1,18],[4,0],[1000000],[1538],[4,17],[3]]
+= [null,null,-1,null,-1,-1,null,null,-1,null,null,null,null,null,null,-1]
+
+["MyHashMap","put","put","remove","get","put","get","get","get","put","remove","put","remove","put","remove","get"]
+[[],[1538,16],[769,12],[769],[1],[2,81],[1538],[5],[3],[5,71],[1000000],[1538,18],[3],[1538,46],[4],[1000000]]
+= [null,null,null,null,-1,null,16,-1,-1,null,null,null,null,null,null,-1]
+
+["MyHashMap","remove","get","get","get","remove","remove","remove","get","get","remove","put","remove","put","get","get"]
+[[],[5],[1000000],[1000000],[769],[0],[1000000],[1538],[769],[5],[4],[769,81],[3],[769,72],[1000000],[0]]
+= [null,null,-1,-1,-1,null,null,null,-1,-1,null,null,null,null,-1,-1]
+
+["MyHashMap","get","remove","get","put","put","get","remove","get","remove","get","get","put","get","get","get","get"]
+[[],[2],[0],[1538],[2,15],[2,12],[769],[1],[1000000],[769],[1538],[1538],[0,38],[769],[1000000],[1000000],[3]]
+= [null,-1,null,-1,null,null,-1,null,-1,null,-1,-1,null,-1,-1,-1,-1]
+
+["MyHashMap","get","get","get","put","remove","put","remove","remove","put","put","put","put","get","get","put","get"]
+[[],[1538],[1000000],[769],[5,68],[1538],[5,33],[1538],[1000000],[1000000,53],[1000000,60],[2,78],[1538,88],[0],[1000000],[0,91],[1000000]]
+= [null,-1,-1,-1,null,null,null,null,null,null,null,null,null,-1,60,null,60]
+
+["MyHashMap","get","remove","put","get","put","put","get","put","put","remove","get","get","get","put","put","get","get"]
+[[],[0],[769],[1000000,65],[1538],[1538,51],[1000000,66],[769],[1538,83],[769,88],[2],[1538],[4],[1000000],[769,58],[769,23],[769],[769]]
+= [null,-1,null,null,-1,null,null,-1,null,null,null,83,-1,66,null,null,23,23]
+
+["MyHashMap","get","put","put","put","get","put","put","get","get","get","get","get","get","get","remove","put","put","remove","get","get"]
+[[],[3],[0,51],[1538,25],[4,68],[4],[3,59],[0,24],[1538],[1],[4],[769],[0],[1000000],[1],[5],[0,63],[1,15],[1538],[1],[2]]
+= [null,-1,null,null,null,68,null,null,25,-1,68,-1,24,-1,-1,null,null,null,null,15,-1]
+
+["MyHashMap","get","put","get","get","put","remove","put","put","remove","remove","put","remove","put","put","remove","get","get"]
+[[],[1538],[769,36],[769],[1000000],[3,69],[2],[0,21],[1538,66],[1538],[1000000],[4,28],[1538],[1538,50],[1538,85],[4],[1538],[769]]
+= [null,-1,null,36,-1,null,null,null,null,null,null,null,null,null,null,null,85,36]
+
+["MyHashMap","remove","remove","get","get","get","put","get","put","get","put","get","get","put","remove","get","get","put","get"]
+[[],[1000000],[3],[1],[769],[2],[1000000,69],[5],[1538,14],[769],[1538,19],[769],[769],[1538,7],[1],[1000000],[1538],[0,95],[1000000]]
+= [null,null,null,-1,-1,-1,null,-1,null,-1,null,-1,-1,null,null,69,7,null,69]
+
+["MyHashMap","put","get","put","get","put","put","get","get","get","get","get","remove","get","get","put","put","get","get","get"]
+[[],[1538,49],[1],[1000000,90],[1000000],[1,4],[1538,7],[0],[1000000],[1000000],[769],[3],[3],[2],[4],[769,74],[3,7],[1538],[2],[1538]]
+= [null,null,-1,null,90,null,null,-1,90,90,-1,-1,null,-1,-1,null,null,7,-1,7]
+
+["MyHashMap","put","get","put","remove","put","get","get","get","get","get","put","put","get","put","remove","put","remove","get"]
+[[],[1000000,76],[769],[1538,61],[769],[1538,2],[1538],[1000000],[5],[1538],[1000000],[769,23],[2,75],[1],[5,88],[1000000],[1,75],[1538],[1000000]]
+= [null,null,-1,null,null,null,2,76,-1,2,76,null,null,-1,null,null,null,null,-1]
+
+["MyHashMap","get","put","remove","put","put","remove","get","put","remove","get","get","put","remove","get","remove","remove","put","remove","get"]
+[[],[769],[3,55],[769],[769,76],[1,44],[769],[769],[4,90],[1538],[1000000],[1000000],[1538,77],[4],[769],[1000000],[1],[769,7],[4],[1538]]
+= [null,-1,null,null,null,null,null,-1,null,null,-1,-1,null,null,-1,null,null,null,null,77]
+
+["MyHashMap","get","put","remove","get","put","put","get","put","put","get","put","get","get","put","remove","get","get","get","get"]
+[[],[1538],[769,33],[0],[1000000],[769,73],[769,74],[1000000],[769,39],[1000000,29],[769],[1538,33],[1538],[4],[1538,14],[1000000],[1000000],[769],[1538],[1]]
+= [null,-1,null,null,-1,null,null,-1,null,null,39,null,33,-1,null,null,-1,39,14,-1]
+
+["MyHashMap","get","remove","put","get","get","remove","put","get","put","get","remove","put","get","put","remove","get","get","get","get","get"]
+[[],[2],[3],[0,28],[1],[1000000],[4],[3,61],[1538],[1538,42],[1000000],[3],[1,15],[769],[769,59],[769],[1538],[1000000],[1000000],[1000000],[1000000]]
+= [null,-1,null,null,-1,-1,null,null,-1,null,-1,null,null,-1,null,null,42,-1,-1,-1,-1]
+
+["MyHashMap","get","put","get","get","remove","put","get","get","get","remove","put","remove","put","get","put","get","remove","put","put","put","put","put","get"]
+[[],[1538],[2,30],[769],[769],[1000000],[1000000,85],[769],[4],[769],[1],[3,82],[5],[5,34],[4],[1000000,20],[0],[4],[5,5],[4,49],[1000000,17],[2,18],[4,14],[1000000]]
+= [null,-1,null,-1,-1,null,null,-1,-1,-1,null,null,null,null,-1,null,-1,null,null,null,null,null,null,17]
+
+["MyHashMap","put","put","get","remove","remove","put","remove","get","put","remove","put","remove","put","get","get","get","put","put","put","put","remove","get"]
+[[],[0,10],[769,36],[769],[769],[769],[3,92],[3],[769],[5,29],[1000000],[769,63],[769],[1000000,53],[769],[1000000],[1538],[1,58],[1000000,82],[1538,50],[769,65],[769],[769]]
+= [null,null,null,36,null,null,null,null,-1,null,null,null,null,null,-1,53,-1,null,null,null,null,null,-1]
+
+["MyHashMap","remove","get","put","get","put","put","remove","get","remove","put","get","remove","remove","remove","remove","remove","get","remove","put","put","remove","get","remove","get","get"]
+[[],[3],[4],[769,16],[1000000],[1000000,98],[1,60],[1538],[0],[1000000],[0,91],[1],[5],[4],[0],[1538],[1],[769],[4],[1000000,56],[769,49],[0],[1000000],[769],[0],[5]]
+= [null,null,-1,null,-1,null,null,null,-1,null,null,60,null,null,null,null,null,16,null,null,null,null,56,null,-1,-1]
+
+["MyHashMap","remove","remove","get","get","get","put","get","get","put","get","remove","remove","remove","put","remove","get","put","remove","get","get","put","put","get","put","get","get"]
+[[],[5],[769],[4],[1538],[769],[769,5],[1538],[769],[1000000,14],[1538],[0],[1000000],[3],[5,1],[1],[769],[3,56],[1538],[1000000],[4],[1000000,9],[1538,63],[1000000],[1000000,29],[5],[1538]]
+= [null,null,null,-1,-1,-1,null,-1,5,null,-1,null,null,null,null,null,5,null,null,-1,-1,null,null,9,null,1,63]
+
+["MyHashMap","put","put","get","get","put","remove","put","get","remove","get","get","get","get","remove","get","remove","remove","remove","put","remove","get","get","put","remove","put","put","remove","get","get"]
+[[],[769,22],[769,20],[1000000],[769],[769,86],[1000000],[4,87],[1],[3],[0],[769],[1000000],[2],[769],[1538],[1538],[1],[1],[0,50],[1538],[1538],[1538],[1,42],[1],[1,83],[769,99],[1000000],[1538],[2]]
+= [null,null,null,-1,20,null,null,null,-1,null,-1,86,-1,-1,null,-1,null,null,null,null,null,-1,-1,null,null,null,null,null,-1,-1]
+
+["MyHashMap","remove","put","get","remove","put","get","remove","put","put","put","get","remove","put","put","put","put","remove","put","get","remove","get","remove","remove","remove","get","put","put","get"]
+[[],[1000000],[4,67],[3],[4],[0,3],[1538],[1538],[0,28],[1538,95],[769,93],[5],[1],[1000000,80],[1000000,37],[1538,98],[1000000,15],[1538],[1538,1],[1],[769],[4],[769],[0],[1538],[2],[1000000,32],[4,25],[5]]
+= [null,null,null,-1,null,null,-1,null,null,null,null,-1,null,null,null,null,null,null,null,-1,null,-1,null,null,null,-1,null,null,-1]
+
+["MyHashMap","remove","remove","put","remove","put","get","remove","get","get","put","put","get","put","get","get","get","put","put","get","get","put","remove","put","put","put","put","put","get","get"]
+[[],[5],[1538],[1,69],[1538],[769,80],[1000000],[0],[3],[4],[1000000,40],[1000000,65],[4],[769,91],[1538],[4],[769],[1,92],[769,19],[1538],[769],[1538,14],[1538],[1000000,75],[1,52],[1538,88],[769,34],[5,92],[4],[1538]]
+= [null,null,null,null,null,null,-1,null,-1,-1,null,null,-1,null,-1,-1,91,null,null,-1,19,null,null,null,null,null,null,null,-1,88]
+
+["MyHashMap","put","put","get","get","get","put","get","get","put","get","remove","put","get","remove","put","get","get","remove","get","get","get","put","put","put","put","get","get","put","remove","get"]
+[[],[1538,54],[1000000,37],[1538],[1],[4],[0,73],[1000000],[1],[769,45],[1538],[4],[769,64],[1000000],[1538],[3,38],[769],[5],[1],[3],[3],[769],[769,58],[1000000,84],[769,63],[1538,21],[769],[1538],[769,25],[0],[1000000]]
+= [null,null,null,54,-1,-1,null,37,-1,null,54,null,null,37,null,null,64,-1,null,38,38,64,null,null,null,null,63,21,null,null,84]
+
+["MyHashMap","remove","remove","remove","get","get","get","get","get","put","put","put","remove","put","remove","get","get","get","get","get","put","get","get","put","put","put","put","put","remove","put","get","get"]
+[[],[1000000],[1000000],[3],[1000000],[1538],[0],[1538],[1538],[1538,29],[1000000,94],[769,12],[2],[1000000,3],[1538],[5],[769],[769],[1538],[1538],[769,32],[1538],[1538],[5,98],[1538,77],[4,36],[769,36],[4,33],[5],[769,39],[5],[1000000]]
+= [null,null,null,null,-1,-1,-1,-1,-1,null,null,null,null,null,null,-1,12,12,-1,-1,null,-1,-1,null,null,null,null,null,null,null,-1,3]
+
+["MyHashMap","put","get","get","get","remove","get","get","put","get","get","put","put","get","put","put","remove","get","put","remove","put","put","get","get","put","put","get","put","remove","put","get","get"]
+[[],[769,7],[5],[769],[2],[3],[1000000],[769],[769,56],[3],[769],[769,33],[1000000,69],[769],[1538,17],[1538,69],[1000000],[1000000],[1000000,45],[1538],[4,4],[5,0],[769],[3],[1538,9],[1000000,15],[1000000],[1000000,61],[1000000],[1538,26],[5],[1538]]
+= [null,null,-1,7,-1,null,-1,7,null,-1,56,null,null,33,null,null,null,-1,null,null,null,null,33,-1,null,null,15,null,null,null,0,26]
+
+["MyHashMap","get","put","get","put","get","remove","get","get","put","put","put","get","get","get","remove","put","get","get","remove","remove","put","get","get","put","remove","remove","put","put","remove","put","put","put","get"]
+[[],[1538],[4,63],[1538],[5,95],[0],[769],[1],[1000000],[1000000,18],[1,66],[4,96],[1],[4],[1000000],[1000000],[4,29],[769],[5],[1538],[1],[0,11],[1538],[769],[769,73],[769],[1538],[5,77],[5,41],[2],[1,35],[1000000,90],[1538,49],[4]]
+= [null,-1,null,-1,null,-1,null,-1,-1,null,null,null,66,96,18,null,null,-1,95,null,null,null,-1,-1,null,null,null,null,null,null,null,null,null,29]
+
+["MyHashMap","put","get","remove","put","put","put","put","remove","remove","get","put","get","get","get","put","get","get","get","put","put","remove","put","put","put","get","put","get","remove","get","put","get","get"]
+[[],[769,30],[769],[1000000],[769,80],[1000000,82],[4,91],[3,20],[1538],[4],[1000000],[1000000,70],[5],[2],[1538],[1538,34],[1000000],[1000000],[5],[0,27],[5,26],[4],[4,68],[1000000,15],[0,10],[1538],[1538,87],[5],[1538],[5],[1538,17],[769],[2]]
+= [null,null,30,null,null,null,null,null,null,null,82,null,-1,-1,-1,null,70,70,-1,null,null,null,null,null,null,34,null,26,null,26,null,80,-1]
+
+["MyHashMap","remove","get","remove","get","put","get","get","get","remove","get","get","get","get","put","put","get","remove","remove","remove","remove","get","put","get","get","put","get","put","put","get","put","put","put","get"]
+[[],[1000000],[1538],[5],[0],[1538,40],[4],[769],[1000000],[1],[1],[1538],[769],[1538],[769,80],[0,65],[1538],[769],[1],[1000000],[1000000],[1000000],[769,35],[1000000],[769],[1538,30],[1538],[1000000,52],[1000000,75],[769],[1000000,13],[0,44],[5,5],[5]]
+= [null,null,-1,null,-1,null,-1,-1,-1,null,-1,40,-1,40,null,null,40,null,null,null,null,-1,null,-1,35,null,30,null,null,35,null,null,null,5]
+
+["MyHashMap","put","get","get","put","get","get","put","get","get","get","put","get","get","put","put","put","put","get","remove","remove","put","put","put","put","put","get","get","put","get","get","get","put","put","put","get","get"]
+[[],[769,64],[0],[1000000],[2,40],[5],[3],[1000000,14],[769],[0],[769],[4,29],[3],[2],[5,28],[1538,78],[1538,11],[769,24],[1538],[1000000],[4],[769,94],[2,37],[1538,64],[5,35],[1538,92],[769],[0],[1000000,3],[2],[1000000],[5],[1538,52],[1000000,18],[1538,78],[3],[1]]
+= [null,null,-1,-1,null,-1,-1,null,64,-1,64,null,-1,40,null,null,null,null,11,null,null,null,null,null,null,null,94,-1,null,37,3,35,null,null,null,-1,-1]
+
+["MyHashMap","put","get","remove","put","put","get","put","get","get","get","get","put","get","remove","put","remove","put","remove","remove","put","get","put","get","get","remove","put","put","remove","put","put","get","put","get","get"]
+[[],[1000000,6],[5],[1000000],[1000000,27],[1538,36],[5],[1000000,37],[5],[1000000],[1538],[0],[3,94],[1538],[1],[1000000,88],[769],[1000000,99],[1538],[3],[3,25],[2],[1000000,33],[1],[1000000],[5],[769,96],[769,55],[3],[1538,66],[1000000,24],[0],[1000000,82],[769],[2]]
+= [null,null,-1,null,null,null,-1,null,-1,37,36,-1,null,36,null,null,null,null,null,null,null,-1,null,-1,33,null,null,null,null,null,null,-1,null,55,-1]
+
+["MyHashMap","get","remove","put","put","remove","put","get","put","remove","get","remove","get","get","get","put","get","get","get","remove","remove","get","get","remove","get","remove","put","get","remove","remove","get","put","put","get","get","get","remove","put","get"]
+[[],[1538],[1538],[4,96],[769,6],[1538],[1538,63],[2],[1,66],[1538],[1538],[769],[1538],[1000000],[1],[5,11],[5],[1000000],[2],[3],[3],[4],[769],[1538],[3],[769],[0,53],[0],[2],[1538],[1538],[4,71],[1538,65],[1538],[2],[5],[1538],[1,83],[5]]
+= [null,-1,null,null,null,null,null,-1,null,null,-1,null,-1,-1,66,null,11,-1,-1,null,null,96,-1,null,-1,null,null,53,null,null,-1,null,null,65,-1,11,null,null,11]
+
+["MyHashMap","put","get","put","get","get","get","get","put","put","remove","put","get","put","remove","get","remove","remove","put","get","remove","get","get","get","get","get","get","put","put","put","get","remove","get","get","get","put","get","put","get"]
+[[],[1538,81],[5],[1538,26],[769],[769],[1538],[1000000],[2,6],[1538,70],[769],[1538,50],[1538],[1538,54],[1538],[0],[0],[1538],[769,48],[1000000],[769],[0],[1],[0],[1000000],[1000000],[769],[1538,40],[2,52],[1538,36],[1000000],[769],[1000000],[0],[769],[769,91],[4],[5,6],[1538]]
+= [null,null,-1,null,-1,-1,26,-1,null,null,null,null,50,null,null,-1,null,null,null,-1,null,-1,-1,-1,-1,-1,-1,null,null,null,-1,null,-1,-1,-1,null,-1,null,36]
+
+["MyHashMap","remove","get","get","get","get","get","remove","get","get","put","get","remove","put","get","put","put","put","put","get","put","remove","get","remove","remove","remove","put","put","put","remove","put","get","get","put","remove","put","remove","get","get","put","get"]
+[[],[769],[769],[0],[1538],[769],[1000000],[1000000],[0],[2],[1538,42],[769],[1538],[1000000,33],[0],[769,38],[1538,71],[1000000,3],[1538,25],[1000000],[3,61],[1],[0],[1538],[1538],[2],[4,42],[0,30],[3,29],[1000000],[1538,41],[4],[1000000],[1,78],[1000000],[1538,92],[4],[1000000],[0],[4,51],[4]]
+= [null,null,-1,-1,-1,-1,-1,null,-1,-1,null,-1,null,null,-1,null,null,null,null,3,null,null,-1,null,null,null,null,null,null,null,null,42,-1,null,null,null,null,-1,30,null,51]
+
+["MyHashMap","get","get","get","get","get","get","get","put","put","remove","get","remove","get","put","remove","put","get","remove","put","remove","get","remove","get","get","get","put","get","remove","put","put","get","get","put","put","get","get","get","put","get","get","remove","get"]
+[[],[1000000],[0],[0],[1538],[1000000],[1538],[3],[769,53],[769,76],[1538],[769],[1538],[1000000],[3,51],[3],[1538,34],[1538],[5],[5,39],[1538],[3],[5],[1000000],[3],[769],[3,71],[5],[1538],[1,53],[769,30],[2],[1538],[0,51],[769,9],[769],[1],[1000000],[4,77],[769],[1000000],[1000000],[1000000]]
+= [null,-1,-1,-1,-1,-1,-1,-1,null,null,null,76,null,-1,null,null,null,34,null,null,null,-1,null,-1,-1,76,null,-1,null,null,null,-1,-1,null,null,9,53,-1,null,9,-1,null,-1]
+
+["MyHashMap","get","remove","put","put","put","put","get","get","remove","get","put","put","put","put","put","get","remove","get","put","put","remove","get","get","get","put","get","put","put","get","get","get","get","put","put","get","get","put","get","get","get","remove","get"]
+[[],[769],[4],[1538,82],[769,81],[1,52],[1000000,5],[769],[1000000],[1000000],[1538],[1538,12],[769,78],[4,55],[0,79],[1538,64],[0],[1],[5],[1538,64],[4,67],[0],[769],[769],[1538],[2,48],[5],[1538,85],[5,4],[1000000],[0],[1538],[769],[1538,18],[1000000,22],[3],[1538],[1538,15],[1000000],[1538],[769],[1000000],[1000000]]
+= [null,-1,null,null,null,null,null,81,5,null,82,null,null,null,null,null,79,null,-1,null,null,null,78,78,64,null,-1,null,null,-1,-1,85,78,null,null,-1,18,null,22,15,78,null,-1]
+
+["MyHashMap","put","put","get","get","get","put","put","put","remove","put","put","put","get","get","get","get","put","get","put","remove","put","put","get","remove","put","put","put","get","put","get","put","get","remove","put","put","put","put","get","put","put","remove","get"]
+[[],[1538,34],[1538,94],[3],[1538],[2],[1,8],[769,90],[3,98],[4],[1538,5],[1000000,49],[1538,28],[769],[5],[769],[0],[0,44],[1000000],[3,93],[1538],[0,53],[5,63],[1000000],[0],[1000000,89],[1000000,47],[1000000,65],[5],[5,23],[1538],[3,0],[1538],[1538],[0,30],[769,81],[1538,67],[1000000,46],[1538],[769,87],[3,9],[0],[1000000]]
+= [null,null,null,-1,94,-1,null,null,null,null,null,null,null,90,-1,90,-1,null,49,null,null,null,null,49,null,null,null,null,63,null,-1,null,-1,null,null,null,null,null,67,null,null,null,46]
+
+["MyHashMap","put","put","get","remove","remove","put","remove","get","get","put","put","put","remove","put","put","put","put","put","put","put","put","get","get","put","get","put","put","remove","get","get","get","put","get","get","get","get","get","get","get","put","remove","get","get"]
+[[],[2,2],[769,94],[1538],[1000000],[1000000],[769,71],[4],[5],[0],[1,44],[769,65],[1000000,2],[769],[1,25],[1000000,56],[2,99],[1538,26],[769,75],[1000000,97],[0,68],[769,22],[0],[1538],[0,56],[1538],[1000000,9],[769,71],[1000000],[1000000],[4],[769],[4,44],[769],[0],[1],[769],[1],[1538],[1538],[1538,42],[3],[4],[4]]
+= [null,null,null,-1,null,null,null,null,-1,-1,null,null,null,null,null,null,null,null,null,null,null,null,68,26,null,26,null,null,null,-1,-1,71,null,71,56,25,71,25,26,26,null,null,44,44]
+
+["MyHashMap","get","remove","get","get","get","put","put","get","get","put","get","put","get","get","remove","get","get","get","put","put","put","remove","put","put","get","get","put","get","get","get","get","put","get","put","get","put","put","put","remove","put","put","put","get"]
+[[],[1000000],[769],[1000000],[1],[4],[4,12],[1000000,78],[769],[5],[769,16],[1538],[1000000,15],[1000000],[769],[1538],[4],[0],[1538],[2,40],[1000000,0],[4,83],[1000000],[4,36],[1538,95],[1538],[5],[1538,22],[1538],[3],[1538],[1538],[1,25],[1538],[769,10],[1000000],[1,90],[1538,96],[5,94],[1000000],[769,74],[4,45],[769,94],[4]]
+= [null,-1,null,-1,-1,-1,null,null,-1,-1,null,-1,null,15,16,null,12,-1,-1,null,null,null,null,null,null,95,-1,null,22,-1,22,22,null,22,null,-1,null,null,null,null,null,null,null,45]

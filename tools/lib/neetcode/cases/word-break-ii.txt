@@ -1,0 +1,383 @@
+Word Break II
+input: s, wordDict
+answer: any order
+
+class Solution {
+    public List<String> wordBreak(String s, List<String> wordDict) {
+
+    }
+}
+
+cases:
+
+"catsanddog"
+["cat","cats","and","sand","dog"]
+= ["cats and dog","cat sand dog"]
+
+"pineapplepenapple"
+["apple","pen","applepen","pine","pineapple"]
+= ["pine apple pen apple","pineapple pen apple","pine applepen apple"]
+
+"catsandog"
+["cats","dog","sand","and","cat"]
+= []
+
+"a"
+["a"]
+= ["a"]
+
+"aa"
+["a"]
+= ["a a"]
+
+"ab"
+["a"]
+= []
+
+"bb"
+["b"]
+= ["b b"]
+
+"bbb"
+["b"]
+= ["b b b"]
+
+"bbc"
+["b"]
+= []
+
+"cc"
+["cc"]
+= ["cc"]
+
+"bbbb"
+["b"]
+= ["b b b b"]
+
+"bbbc"
+["b"]
+= []
+
+"cccc"
+["c"]
+= ["c c c c"]
+
+"a"
+["b","a"]
+= ["a"]
+
+"bbbbb"
+["b"]
+= ["b b b b b"]
+
+"c"
+["c","b"]
+= ["c"]
+
+"aa"
+["b","a"]
+= ["a a"]
+
+"ab"
+["b","a"]
+= ["a b"]
+
+"ababc"
+["ab"]
+= []
+
+"acbc"
+["acb"]
+= []
+
+"cccccc"
+["cc"]
+= ["cc cc cc"]
+
+"accacc"
+["acc"]
+= ["acc acc"]
+
+"bb"
+["aaa","b"]
+= ["b b"]
+
+"cccccc"
+["ccc"]
+= ["ccc ccc"]
+
+"babababa"
+["ba"]
+= ["ba ba ba ba"]
+
+"babbb"
+["a","b"]
+= ["b a b b b"]
+
+"bacbacc"
+["bac"]
+= []
+
+"bbbbbbbb"
+["bb"]
+= ["bb bb bb bb"]
+
+"ccba"
+["cba","c"]
+= ["c cba"]
+
+"cababab"
+["c","ab"]
+= ["c ab ab ab"]
+
+"cabbc"
+["bc","cab"]
+= ["cab bc"]
+
+"cbbcbcb"
+["b","cb"]
+= ["cb b cb cb"]
+
+"aaaaaaa"
+["aa","aaa"]
+= ["aa aa aaa","aa aaa aa","aaa aa aa"]
+
+"cbcbbbcb"
+["cb","bb"]
+= ["cb cb bb cb"]
+
+"abc"
+["ab","acb","bb"]
+= []
+
+"acacca"
+["c","ca","a"]
+= ["a c a c c a","a c a c ca","a ca c c a","a ca c ca"]
+
+"acbaa"
+["c","cba","a"]
+= ["a cba a"]
+
+"bcac"
+["a","aca","bc"]
+= []
+
+"bccb"
+["b","cc","bcc"]
+= ["b cc b","bcc b"]
+
+"cc"
+["c","bc","a","b"]
+= ["c c"]
+
+"acaccc"
+["cac","c","a"]
+= ["a c a c c c","a cac c c"]
+
+"aabaabaabaabaab"
+["aab"]
+= ["aab aab aab aab aab"]
+
+"ababcbbcbb"
+["ab","cbb"]
+= ["ab ab cbb cbb"]
+
+"cacaabaab"
+["cac","aab"]
+= ["cac aab aab"]
+
+"cc"
+["b","c","cc","abb"]
+= ["c c","cc"]
+
+"aabcbbcbbcb"
+["bcb","aa"]
+= ["aa bcb bcb bcb"]
+
+"aca"
+["a","ab","b","aca"]
+= ["aca"]
+
+"acaacabcac"
+["bca","aca"]
+= []
+
+"cabaac"
+["a","bab","cab"]
+= []
+
+"aaaacaac"
+["caa","a","aa"]
+= []
+
+"abcd"
+["a","abc","b","cd"]
+= ["a b cd"]
+
+"accaccaccaccb"
+["acc","b"]
+= ["acc acc acc acc b"]
+
+"ba"
+["aac","ba","c","cac"]
+= ["ba"]
+
+"babb"
+["a","b","ab","abb"]
+= ["b a b b","b ab b","b abb"]
+
+"ca"
+["cba","abb","a","ca"]
+= ["ca"]
+
+"bcc"
+["bcc","cab","b","cb"]
+= ["bcc"]
+
+"bac"
+["a","bac","bba","cab"]
+= ["bac"]
+
+"cbcbc"
+["ba","cac","cb","c"]
+= ["cb cb c"]
+
+"abccc"
+["bcc","ab","a","aba"]
+= []
+
+"bbcbbbbb"
+["bb","a","cb","b"]
+= ["b b cb b b b b","b b cb b b bb","b b cb b bb b","b b cb bb b b","b b cb bb bb","bb cb b b b b","bb cb b b bb","bb cb b bb b","bb cb bb b b","bb cb bb bb"]
+
+"cbcbbcbcbcb"
+["cb","a","cbb"]
+= ["cb cbb cb cb cb"]
+
+"leetcodeleet"
+["leet","code"]
+= ["leet code leet"]
+
+"ab"
+["bc","c","aab","ab","cb"]
+= ["ab"]
+
+"aca"
+["ca","bba","bc","a","c"]
+= ["a c a","a ca"]
+
+"acccacbaccc"
+["ccc","acb","a"]
+= ["a ccc acb a ccc"]
+
+"ccbaabcb"
+["b","cc","cb","aa"]
+= ["cc b aa b cb"]
+
+"bbcaaaa"
+["baa","c","bbc","aa"]
+= ["bbc aa aa"]
+
+"bccbbcbc"
+["cac","bc","cc","b"]
+= ["b cc b bc bc"]
+
+"cbacccb"
+["a","acc","cb","caa"]
+= ["cb acc cb"]
+
+"cabbabbc"
+["aac","acc","abb","c"]
+= ["c abb abb c"]
+
+"abbbbbbcac"
+["bb","bab","a","cac"]
+= ["a bb bb bb cac"]
+
+"ccbac"
+["c","bb","ba","abb","cab"]
+= ["c c ba c"]
+
+"abcbba"
+["ba","abc","bc","b","aca"]
+= ["abc b ba"]
+
+"ccccabccccccab"
+["c","ab","ccc","cab"]
+= ["c c c c ab c c c c c c ab","c c c c ab c c c c c cab","c c c c ab c c c ccc ab","c c c c ab c c ccc c ab","c c c c ab c c ccc cab","c c c c ab c ccc c c ab","c c c c ab c ccc c cab","c c c c ab ccc c c c ab","c c c c ab ccc c c cab","c c c c ab ccc ccc ab","c c c cab c c c c c c ab","c c c cab c c c c c cab","c c c cab c c c ccc ab","c c c cab c c ccc c ab","c c c cab c c ccc cab","c c c cab c ccc c c ab","c c c cab c ccc c cab","c c c cab ccc c c c ab","c c c cab ccc c c cab","c c c cab ccc ccc ab","c ccc ab c c c c c c ab","c ccc ab c c c c c cab","c ccc ab c c c ccc ab","c ccc ab c c ccc c ab","c ccc ab c c ccc cab","c ccc ab c ccc c c ab","c ccc ab c ccc c cab","c ccc ab ccc c c c ab","c ccc ab ccc c c cab","c ccc ab ccc ccc ab","ccc c ab c c c c c c ab","ccc c ab c c c c c cab","ccc c ab c c c ccc ab","ccc c ab c c ccc c ab","ccc c ab c c ccc cab","ccc c ab c ccc c c ab","ccc c ab c ccc c cab","ccc c ab ccc c c c ab","ccc c ab ccc c c cab","ccc c ab ccc ccc ab","ccc cab c c c c c c ab","ccc cab c c c c c cab","ccc cab c c c ccc ab","ccc cab c c ccc c ab","ccc cab c c ccc cab","ccc cab c ccc c c ab","ccc cab c ccc c cab","ccc cab ccc c c c ab","ccc cab ccc c c cab","ccc cab ccc ccc ab"]
+
+"bbacbb"
+["cbb","a","aaa","bba","ab","cc"]
+= ["bba cbb"]
+
+"ccaababa"
+["ac","ba","aba","bbb","b","cca"]
+= ["cca aba ba"]
+
+"abcd"
+["a","b","c","d","ab","bc","cd","abcd"]
+= ["a b c d","a b cd","a bc d","ab c d","ab cd","abcd"]
+
+"cbcccbba"
+["bba","cb","bbb","cc","ccc","cba"]
+= ["cb ccc bba"]
+
+"canadaday"
+["can","ada","day","canada","anada","aday"]
+= ["can ada day","canada day"]
+
+"abcd"
+["a","ab","abc","abcd","b","bc","bcd","c","cd","d"]
+= ["a b c d","a b cd","a bc d","a bcd","ab c d","ab cd","abc d","abcd"]
+
+"thisisatest"
+["this","is","a","test","thisis","ate","st"]
+= ["this is a test","this is ate st","thisis a test","thisis ate st"]
+
+"thethreefishes"
+["the","three","threefish","fish","fishes"]
+= ["the three fishes"]
+
+"amazingrace"
+["amazing","race","amaz","ing","zing","ace","rac"]
+= ["amaz ing race","amazing race"]
+
+"abcdefgh"
+["ab","abc","abcd","abcde","abcdef","abcdefg","abcdefgh"]
+= ["abcdefgh"]
+
+"aquickbrownfox"
+["a","quick","brown","fox","quickbrown","brownfox"]
+= ["a quick brown fox","a quick brownfox","a quickbrown fox"]
+
+"wordbreakproblem"
+["word","break","problem","wordbreak","pro","blem"]
+= ["word break pro blem","word break problem","wordbreak pro blem","wordbreak problem"]
+
+"wordbreakproblem"
+["word","break","problem","wordbreak","prob","lem"]
+= ["word break prob lem","word break problem","wordbreak prob lem","wordbreak problem"]
+
+"mississippi"
+["mis","is","sip","issi","ppi","ippi","pi","pippi","miss","sipi"]
+= ["miss is sip pi","miss issi ppi"]
+
+"optimization"
+["opt","im","iza","tio","n","on","optim","optimiz","optimiza","ization"]
+= ["opt im iza tio n","opt im ization","optim iza tio n","optim ization","optimiza tio n"]
+
+"amazingrace"
+["amazing","race","amazingr","acer","age","maze","rang","racer","ace","zing"]
+= ["amazing race","amazingr ace"]
+
+"solvetheproblem"
+["solve","the","problem","sol","ve","prob","lem","othe","probem","solvethe","heproblem"]
+= ["sol ve the prob lem","sol ve the problem","solve the prob lem","solve the problem","solvethe prob lem","solvethe problem"]
+
+"exampleofquestion"
+["example","of","question","ex","ample","que","stion","exam","ple","quest","uest","ion"]
+= ["ex ample of que stion","ex ample of quest ion","ex ample of question","exam ple of que stion","exam ple of quest ion","exam ple of question","example of que stion","example of quest ion","example of question"]
+
+"sololeveltwo"
+["sol","olev","el","elv","ello","lev","leve","vel","velt","velto","veltwo","o","l","v","t","w","two","to","level","levelt","levelto","leveltwo"]
+= ["sol o lev el t w o","sol o lev el two","sol o leve l t w o","sol o leve l two","sol o level t w o","sol o level two","sol o levelt w o","sol o leveltwo","sol olev el t w o","sol olev el two"]

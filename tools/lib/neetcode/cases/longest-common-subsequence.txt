@@ -1,0 +1,530 @@
+Longest Common Subsequence
+input: text1, text2
+
+class Solution {
+    public int longestCommonSubsequence(String text1, String text2) {
+
+    }
+}
+
+cases:
+
+"abcde"
+"ace"
+= 3
+
+"abc"
+"abc"
+= 3
+
+"abc"
+"def"
+= 0
+
+"a"
+"a"
+= 1
+
+"a"
+"b"
+= 0
+
+"a"
+"aa"
+= 1
+
+"a"
+"ab"
+= 1
+
+"aa"
+"a"
+= 1
+
+"ab"
+"a"
+= 1
+
+"aa"
+"aa"
+= 2
+
+"aa"
+"ab"
+= 1
+
+"ab"
+"aa"
+= 1
+
+"ab"
+"ab"
+= 2
+
+"ab"
+"ba"
+= 1
+
+"aaaa"
+"aa"
+= 2
+
+"abc"
+"cba"
+= 1
+
+"pqr"
+"stu"
+= 0
+
+"xyz"
+"abc"
+= 0
+
+"xyz"
+"zyx"
+= 1
+
+"abcdef"
+"z"
+= 0
+
+"aaaa"
+"bbbb"
+= 0
+
+"lclcl"
+"clcl"
+= 4
+
+"xyzzaz"
+"yza"
+= 3
+
+"aabcc"
+"dbbca"
+= 2
+
+"abcde"
+"edcba"
+= 1
+
+"pwwkew"
+"wkep"
+= 3
+
+"abcdef"
+"zabcf"
+= 4
+
+"aaaaaa"
+"aaaaaa"
+= 6
+
+"abcdefg"
+"abdfg"
+= 5
+
+"abcdgh"
+"aedfhr"
+= 3
+
+"abcxyz"
+"xyzabc"
+= 3
+
+"acbdefgh"
+"bdfg"
+= 4
+
+"aggtab"
+"gxtxayb"
+= 4
+
+"ezupkr"
+"ubmrapg"
+= 2
+
+"aaaabbbb"
+"bbaaaa"
+= 4
+
+"aabccbb"
+"dbbcbab"
+= 4
+
+"abcdefg"
+"hijklmn"
+= 0
+
+"abcdxyz"
+"xyzabcd"
+= 4
+
+"pwwkew"
+"wkepwkew"
+= 5
+
+"abcdabcdabcd"
+"ddd"
+= 3
+
+"abcdexyz"
+"xyzabcd"
+= 4
+
+"aaaaaaab"
+"bbbbbaaa"
+= 3
+
+"aabccba"
+"abcabcabc"
+= 5
+
+"abcdefghij"
+"acegik"
+= 5
+
+"abcdexyz"
+"zyxeabcd"
+= 4
+
+"abcdpqrs"
+"efghijkl"
+= 0
+
+"mississippi"
+"issipi"
+= 6
+
+"programming"
+"gaming"
+= 6
+
+"abcxyzabc"
+"xyzabcxyz"
+= 6
+
+"hofubmnyg"
+"hvmpywxck"
+= 3
+
+"papiermuh"
+"leidermuz"
+= 5
+
+"xyzxyzxyz"
+"zyxzyxzyx"
+= 5
+
+"aaaaabbbb"
+"ababababab"
+= 6
+
+"aaaaaaaaaa"
+"aaaaaaaaaa"
+= 10
+
+"ababcabcabc"
+"abcabcabc"
+= 9
+
+"abcdabcdabcd"
+"dcbaabcd"
+= 6
+
+"abcdefghij"
+"acegikmopq"
+= 5
+
+"longerstringone"
+"short"
+= 3
+
+"mhunuzqrkz"
+"dhlmfpnqjk"
+= 4
+
+"ylqpfxxqy"
+"wxqxalnnsow"
+= 2
+
+"mississippi"
+"ississippi"
+= 10
+
+"oxcpqrsvwf"
+"shmtulqrypy"
+= 2
+
+"psnw"
+"vozbbmloqjbpbprqs"
+= 2
+
+"mississippi"
+"pississippi"
+= 10
+
+"randomsequence"
+"sequence"
+= 8
+
+"abcdeabcdeabcde"
+"deabcdea"
+= 8
+
+"abcdpqrsabcd"
+"dcbapqrscba"
+= 6
+
+"abracadabra"
+"avadakedavra"
+= 7
+
+"xyxzyxyxzyx"
+"zyxzyxzyxzyx"
+= 10
+
+"aabbccddeeff"
+"abcdefabcdef"
+= 7
+
+"abacdfgdcaba"
+"abacdgfdcaba"
+= 11
+
+"abcabcabcabc"
+"cbacbacbacba"
+= 7
+
+"commonsubstring"
+"substring"
+= 9
+
+"interpersonal"
+"personality"
+= 8
+
+"repeatedrepeated"
+"repeated"
+= 8
+
+"xyzxyzxyzxyz"
+"zyxzyxzyxzyx"
+= 7
+
+"aaaabbbbcccc"
+"bbcccaabbbccc"
+= 8
+
+"abcdefghijk"
+"lmnopqrstuvwxyz"
+= 0
+
+"abcdeabcdeabcde"
+"cdecdecdecde"
+= 9
+
+"aaaaaaabaaaaaa"
+"bbbbbbbbaaaaaa"
+= 7
+
+"abacabadabacaba"
+"abacabadabacab"
+= 14
+
+"abacabadabacaba"
+"abacabadabacaba"
+= 15
+
+"xyxzyzyxyzyx"
+"zyzyxzyxzyzyxzyzyx"
+= 12
+
+"aaaaaaabbbbbbbccccccdddddd"
+"abcde"
+= 4
+
+"abcdeabcdeabcde"
+"deabcdeabcdeabcdeab"
+= 15
+
+"dynamicprogramming"
+"rhythmprogramming"
+= 13
+
+"longestcommonsubsequence"
+"shortestsub"
+= 7
+
+"aaaaaaabbbbbbbcccccc"
+"bbbbbbccccccdddddd"
+= 12
+
+"aaaaabaaaabaaaabaaaa"
+"bbbaabbaabbaabbaab"
+= 11
+
+"abracadabraabracadabra"
+"alacazamalacazam"
+= 10
+
+"abcabcabcabcabcabcabcabcabcabc"
+"abcabcabc"
+= 9
+
+"aaaaabaaaacaaaaadaaaaa"
+"aaabaaaaaaacaaaaaa"
+= 17
+
+"aabbccddeeffgghhiijj"
+"jjiihhggffeeddccbbaa"
+= 2
+
+"aquickbrownfoxjumpsoverthelazydog"
+"lazydog"
+= 7
+
+"longestcommonsubsequence"
+"commonsubsequences"
+= 17
+
+"thisisaverylongstring"
+"shisivaverylongstring"
+= 19
+
+"longestcommonsubsequence"
+"shortcommonsequence"
+= 16
+
+"longestcommonsubsequence"
+"shortestsubsequence"
+= 15
+
+"aaaabbbbccccddddeeeeffffgggghhhhiiii"
+"abcdefghi"
+= 9
+
+"abcabcabcabcabcabcabcabcabcabcabc"
+"abcabcabcabc"
+= 12
+
+"abcdeabcdeabcdeabcdeabcdeabcdeabcde"
+"abcdeabcde"
+= 10
+
+"findlongestcommonsubsequence"
+"longestsubsequence"
+= 18
+
+"qwertypasdfghjklzxcvbnm"
+"qwertyuiopasdfghjklzxcvbnm"
+= 23
+
+"abcdefghijabcdefghijabcdefghij"
+"abcdefghijabcdefghij"
+= 20
+
+"supercalifragilisticexpialidocious"
+"superfragilistic"
+= 16
+
+"aaaaaaaaaaaaaaaaaaaaaaaaaa"
+"aaaaaaaaaaaaaaaaaaaaaaaaaa"
+= 26
+
+"abcdefghijklmnopqrstuvwxyz"
+"zyxwvutsrqponmlkjihgfedcba"
+= 1
+
+"abcdefghijlkmnopqrstuvwxyz"
+"zxywvutsrqponmlkjihgfedcba"
+= 2
+
+"pqrstuvwxyzabcdefghijklmno"
+"mnopqrstuvwxyzabcdefghijkl"
+= 23
+
+"zyxwvutsrqponmlkjihgfedcba"
+"abcdefghijklmnopqrstuvwxyz"
+= 1
+
+"longestcommonsubsequenceproblem"
+"programmingproblemsolving"
+= 12
+
+"aabaaaabaaaaabaaaabaaabaaa"
+"abaababaabaaaaabaaabaaaaabaaaab"
+= 24
+
+"abcdabcdabcdabcdabcdabcdabcdabcd"
+"zyxwvutsrqponmlkjihgfedcba"
+= 4
+
+"abcxyzdefghijklmnopqrstuvwxyz"
+"xyzabcghijklmnopqrstuvwxyzdef"
+= 23
+
+"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+"aaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+= 29
+
+"abababababababababababababababab"
+"babababababababababababababababa"
+= 31
+
+"thisisaverylongstringthatshouldtestthelimits"
+"stringthatshouldtest"
+= 20
+
+"abcdabcdabcdabcdabcdabcdabcdabcd"
+"cdabcdabcdabcdabcdabcdabcdabcdabc"
+= 31
+
+"pneumonoultramicroscopicsilicovolcanoconiosis"
+"ultramicroscopically"
+= 18
+
+"aabbccddeeffgghhiijjkkllmmnnooppqqrrssttuuvvwwxxyyzz"
+"mnopqrstuvwxyz"
+= 14
+
+"thequickbrownfoxjumpsoverthelazydog"
+"quickbrownfoxjumpsoverthelazydo"
+= 31
+
+"aaaaabbbbbbccccccdddddeeeeeeeeeffffff"
+"dddddeeeeeeeeeccccccbbbbaaaaaa"
+= 14
+
+"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+= 0
+
+"longstringwithnocommonsubsequence"
+"anotherlongstringwithoutcommonsubsequence"
+= 32
+
+"abcdefghigklmnopqrstuvwxyz"
+"aabbccddeeffgghhiijjkkllmmnnooppqqrrssttuuvvwwxxyyzz"
+= 25
+
+"abcdefghijklnmopqrstuvwxyz"
+"aabbccddeeffgghhiijjkkllmmnnooppqqrrssttuuvvwwxxyyzz"
+= 25
+
+"pneumonoultramicroscopicsilicovolcanoconiosis"
+"supercalifragilisticexpialidocious"
+= 17
+
+"abcdefghigklmnopqrstuvwxyz"
+"zzzyyxxwwvvuuttrrqqppoonnmmllkkjjiihhggeeffddeeccbbbaa"
+= 2
+
+"aabbaabbccddeeffgghhiijjkkllmmnnooppqqrrssttuuvvwwxxyyzz"
+"ababababcabcacacacaddaddaeaeaeafaafagagahaiai"
+= 20
+
+"aabbccddeeffgghhiijjkkllmmnnooppqqrrssttuuvvwwxxyyzz"
+"azbycxdwevfugthsirjqkplohnmgpfnoreqmtpslknjihgfedcba"
+= 17

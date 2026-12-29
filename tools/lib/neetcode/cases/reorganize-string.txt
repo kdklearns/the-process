@@ -1,0 +1,179 @@
+Reorganize String
+input: s
+answer: any without equal neighbours
+
+class Solution {
+    public String reorganizeString(String s) {
+
+    }
+}
+
+cases:
+
+"aab"
+= "aba"
+
+"aaab"
+= ""
+
+"a"
+= "a"
+
+"aa"
+= ""
+
+"abc"
+= "acb"
+
+"aabb"
+= "abab"
+
+"aaabc"
+= "abaca"
+
+"aabac"
+= "abaca"
+
+"aabbc"
+= "abacb"
+
+"bfrbs"
+= "brbsf"
+
+"vvvlo"
+= "vlvov"
+
+"zzzza"
+= ""
+
+"zzzzz"
+= ""
+
+"aaaabc"
+= ""
+
+"aabbaa"
+= ""
+
+"aabbbb"
+= ""
+
+"aabbcc"
+= "abacbc"
+
+"ababab"
+= "ababab"
+
+"abcabc"
+= "abacbc"
+
+"aaaaabc"
+= ""
+
+"aaabbcc"
+= "abacacb"
+
+"aaabcbb"
+= "ababacb"
+
+"aabbccc"
+= "cacbcba"
+
+"abacaba"
+= "ababaca"
+
+"abcdefg"
+= "aebfcgd"
+
+"zzzzzzz"
+= ""
+
+"abababab"
+= "abababab"
+
+"zzzzzzzz"
+= ""
+
+"aaabbbccc"
+= "abacacbcb"
+
+"aabbbcccc"
+= "cbcbcacab"
+
+"abbabbaaa"
+= "ababababa"
+
+"aaabbbcccd"
+= "abacacbcbd"
+
+"zmrlllllll"
+= ""
+
+"mississippi"
+= "isisipipsms"
+
+"programming"
+= "rprogagimnm"
+
+"zzzzzaabbcc"
+= "zazbzbzczca"
+
+"geeksforgeeks"
+= "ekesesefgogrk"
+
+"aabbccddeeffgg"
+= "adaebebfcfcgdg"
+
+"aabbccddeeffgghh"
+= "aeaebfbfcgcgdhdh"
+
+"aabbccddeeffgghhi"
+= "aeafbfbgcgchdhdie"
+
+"aabbccddeeffgghhij"
+= "aeafbfbgcgchdhdiej"
+
+"aabbccddeeffgghhijkl"
+= "afafbgbgchchdidjekel"
+
+"aabbccddeeffgghhijklm"
+= "afagbgbhchcidjdkelemf"
+
+"aabbccddeeffgghhijklmnop"
+= "agagbhbhcicjdkdlemenfofp"
+
+"aabbccddeeffgghhijklmnopq"
+= "agahbhbicjckdldmeneofpfqg"
+
+"aabbccddeeffgghhijklmnopqr"
+= "agahbhbicjckdldmeneofpfqgr"
+
+"abcdefghijklmnopqrstuvwxyz"
+= "anbocpdqerfsgthuivjwkxlymz"
+
+"aabbccddeeffgghhijklmnopqrs"
+= "ahahbibjckcldmdneoepfqfrgsg"
+
+"aabbccddeeffgghhijklmnopqrst"
+= "ahahbibjckcldmdneoepfqfrgsgt"
+
+"aabbccddeeffgghhijklmnopqrstu"
+= "ahaibjbkclcmdndoepeqfrfsgtguh"
+
+"aabbccddeeffgghhijklmnopqrstuv"
+= "ahaibjbkclcmdndoepeqfrfsgtguhv"
+
+"aabbccddeeffgghhijklmnopqrstuvw"
+= "aiajbkblcmcndodpeqerfsftgugvhwh"
+
+"aabbccddeeffgghhijklmnopqrstuvwx"
+= "aiajbkblcmcndodpeqerfsftgugvhwhx"
+
+"aabbccddeeffgghhijklmnopqrstuvwxy"
+= "ajakblbmcncodpdqeresftfugvgwhxhyi"
+
+"aabbccddeeffgghhijklmnopqrstuvwxyz"
+= "ajakblbmcncodpdqeresftfugvgwhxhyiz"
+
+"aabbccddeeffgghhiijjkkllmmnnooppqqrrssttuuvvwwxxyyzz"
+= "ananbobocpcpdqdqererfsfsgtgthuhuivivjwjwkxkxlylymzmz"

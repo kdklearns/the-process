@@ -1,0 +1,530 @@
+Regular Expression Matching
+input: s, p
+
+class Solution {
+    public boolean isMatch(String s, String p) {
+
+    }
+}
+
+cases:
+
+"aa"
+"a"
+= false
+
+"aa"
+"a*"
+= true
+
+"ab"
+".*"
+= true
+
+"a"
+"."
+= true
+
+"a"
+"a"
+= true
+
+"a"
+"aa"
+= false
+
+"a"
+"ab"
+= false
+
+"ab"
+"a"
+= false
+
+"aa"
+"aa"
+= true
+
+"aa"
+"ab"
+= false
+
+"ab"
+"aa"
+= false
+
+"ab"
+"ab"
+= true
+
+"a"
+"ab*a"
+= false
+
+"aaa"
+"a*a"
+= true
+
+"abc"
+"a.c"
+= true
+
+"abcd"
+"d*"
+= false
+
+"zzzz"
+"z*"
+= true
+
+"aaa"
+"a*a*"
+= true
+
+"abbb"
+"ab*"
+= true
+
+"abc"
+"abc."
+= false
+
+"abcd"
+"a.d"
+= false
+
+"abcde"
+".*"
+= true
+
+"zzzzz"
+"z*"
+= true
+
+"aab"
+"c*a*b"
+= true
+
+"abc"
+"a.b.c"
+= false
+
+"abcd"
+"a.*d"
+= true
+
+"a"
+"a*a*a*a*"
+= true
+
+"aaaab"
+"a*b*"
+= true
+
+"abc"
+"a*b*c*"
+= true
+
+"abcde"
+"a.*e"
+= true
+
+"abcde"
+"a.*f"
+= false
+
+"hello"
+"he.*"
+= true
+
+"xaymz"
+"x.*z"
+= true
+
+"xyx"
+"x*y*x*"
+= true
+
+"xyz"
+"x*y*z*"
+= true
+
+"xyzzy"
+"x*zy"
+= false
+
+"aabb"
+"aab*b*"
+= true
+
+"aabbb"
+"a*b*b"
+= true
+
+"abcabc"
+"abc*"
+= false
+
+"abcde"
+"a*.*e"
+= true
+
+"abcde"
+"a*c*e"
+= false
+
+"abcde"
+"a.*de"
+= true
+
+"abcde"
+"a..de"
+= true
+
+"abcdefgh"
+".*"
+= true
+
+"bbbac"
+"ba*ac"
+= false
+
+"hello"
+"h.l.o"
+= true
+
+"hello"
+"he.*o"
+= true
+
+"aaa"
+"ab*a*c*a"
+= true
+
+"aaaa"
+"a*a*a*a"
+= true
+
+"aabb"
+"ab*a*b*"
+= true
+
+"abbbba"
+"ab*ba"
+= true
+
+"abcd"
+"a.b*c.d"
+= false
+
+"abcd"
+"a.b.c.d"
+= false
+
+"abcdefgh"
+"a.h"
+= false
+
+"aaaab"
+"a*a*a*a"
+= false
+
+"aabb"
+"a*b*b*a*"
+= true
+
+"aabbbbc"
+"a*b*c"
+= true
+
+"aabbcc"
+"a*b*c*"
+= true
+
+"abbabb"
+"a*b*b*"
+= false
+
+"abcd"
+"a*b*c*d*"
+= true
+
+"abcde"
+"a*bc*de"
+= true
+
+"abcde"
+"a*bc.e*"
+= true
+
+"abcdef"
+"abc.*f"
+= true
+
+"abcdefg"
+".*f.*"
+= true
+
+"abcdefgh"
+"a.*g"
+= false
+
+"abcdefgh"
+"a.*h"
+= true
+
+"hello"
+"he*ll*o"
+= true
+
+"hello"
+"he*llo*"
+= true
+
+"xxyyzz"
+"x*y*z*"
+= true
+
+"aabbcc"
+"a*b*c*c"
+= true
+
+"ababcd"
+"a.*a.*d"
+= true
+
+"abccde"
+"abc*d*e"
+= true
+
+"abcdabcd"
+"abcd*"
+= false
+
+"abcde"
+"a*b*c*de"
+= true
+
+"abcdef"
+"a*bcdef"
+= true
+
+"abcdef"
+"abc.def"
+= false
+
+"xaybz"
+"xa*y*b*z"
+= true
+
+"aaaaaa"
+"a*a*a*a*"
+= true
+
+"aaaaabbb"
+"a*b*.*"
+= true
+
+"aaaabbbb"
+"a*b*b*"
+= true
+
+"aabbbccc"
+"a*b*c*"
+= true
+
+"ab"
+"a*b*c*d*.*e*"
+= true
+
+"abcd"
+"a*b*c*d*.*"
+= true
+
+"abcde"
+"a*.b*c*e*"
+= false
+
+"abcde"
+"a*b*c*d.e"
+= false
+
+"abcdefgh"
+"a*d*fh"
+= false
+
+"foobar"
+"fo*oba*r"
+= true
+
+"xyzzaz"
+"x*y*.*z*"
+= true
+
+"zzzzzzzzzzzz"
+"z*"
+= true
+
+"abcde"
+"a*b*c*d*e*"
+= true
+
+"abcde"
+"a*b.c*d*e*"
+= true
+
+"regex"
+"r.e*g*e*x*"
+= true
+
+"aabbcc"
+"a*b*b*c*c*"
+= true
+
+"abcdabcd"
+"a*b*c*d*"
+= false
+
+"abcdefgh"
+"abcdefgh"
+= true
+
+"abcdexyz"
+"abc.*xyz"
+= true
+
+"abxyzbcd"
+"ab.*bc*d"
+= true
+
+"aaaaaa"
+"a*a*a*a*a*a"
+= true
+
+"abcdedef"
+"abcd*e*f*"
+= false
+
+"abcdefg"
+"a*bc.d*efg"
+= true
+
+"abcdefgh"
+"abcdefgh."
+= false
+
+"zabczabcz"
+"z*abc*z*"
+= false
+
+"abcdef"
+"a*b*c*d*e*f*"
+= true
+
+"aabbbcccddd"
+"a*b*c*d*"
+= true
+
+"abcccccaaaa"
+"ab*c*a*.*"
+= true
+
+"leetcode"
+"le.*e.*tcode"
+= true
+
+"mississippi"
+"mi.*.pi.*"
+= true
+
+"complex"
+"c*o*m*p*l*e*x*"
+= true
+
+"mississippi"
+"mis*is*p*."
+= false
+
+"xylophone"
+"x.l*o.h.p*ne"
+= true
+
+"aabbbccdd"
+"aa*bbb*cc*dd*"
+= true
+
+"mississippi"
+"mi.*is.*p*i"
+= true
+
+"teststring"
+"te*t*st*ring"
+= false
+
+"aaaaaaab"
+"a*a*a*a*a*a*a*b"
+= true
+
+"abababab"
+"a*b*a*b*a*b*a*b"
+= true
+
+"abcdefgh"
+"a*b*c*d*e*f*g*h"
+= true
+
+"abcdefgh"
+"a.b.c.d.e.f.g.h"
+= false
+
+"teststring"
+"t.*st.*r.*ing"
+= true
+
+"aabbccddeeff"
+"a*b*c*d*e*f*"
+= true
+
+"abcdeabcde"
+"abc*de*abc*de*"
+= true
+
+"abcdefgh"
+"a*b*c*d*e*f*g*h*"
+= true
+
+"mississippi"
+"m*i*ss*i*p*i*"
+= false
+
+"sequence"
+"s.e*q*u*e*n*c*e*"
+= true
+
+"mississippi"
+"m*is*i*s*i*p*i"
+= true
+
+"mississippi"
+"m.*s*is*p*i*.*"
+= true
+
+"aabbccddeeff"
+"a*b*c*d*e*f*f*"
+= true
+
+"mississippi"
+"mi*ss*is*si*p*i*"
+= true
+
+"aabbccddeeffgg"
+"a*b*c*d*e*f*g*"
+= true
+
+"aabbccddeeffgghh"
+"a*b*c*d*e*f*g*h*"
+= true
+
+"patternmatching"
+"pat*tern*m*atching*"
+= true

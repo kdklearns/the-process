@@ -1,0 +1,355 @@
+Implement Stack using Queues
+
+class MyStack {
+
+    public MyStack() {
+
+    }
+
+    public void push(int x) {
+
+    }
+
+    public int pop() {
+
+    }
+
+    public int top() {
+
+    }
+
+    public boolean empty() {
+
+    }
+}
+
+/**
+ * Your MyStack object will be instantiated and called as such:
+ * MyStack obj = new MyStack();
+ * obj.push(x);
+ * int param_2 = obj.pop();
+ * int param_3 = obj.top();
+ * boolean param_4 = obj.empty();
+ */
+
+cases:
+
+["MyStack","push","push","top","pop","empty"]
+[[],[1],[2],[],[],[]]
+= [null,null,null,2,2,false]
+
+["MyStack","push","pop"]
+[[],[1],[]]
+= [null,null,1]
+
+["MyStack","push","pop"]
+[[],[8],[]]
+= [null,null,8]
+
+["MyStack","push","top","pop"]
+[[],[9],[],[]]
+= [null,null,9,9]
+
+["MyStack","empty","push","pop"]
+[[],[],[1],[]]
+= [null,true,null,1]
+
+["MyStack","empty","push","pop"]
+[[],[],[7],[]]
+= [null,true,null,7]
+
+["MyStack","push","pop","empty"]
+[[],[5],[],[]]
+= [null,null,5,true]
+
+["MyStack","empty","empty","empty"]
+[[],[],[],[]]
+= [null,true,true,true]
+
+["MyStack","push","empty","empty"]
+[[],[1],[],[]]
+= [null,null,false,false]
+
+["MyStack","push","empty","empty"]
+[[],[2],[],[]]
+= [null,null,false,false]
+
+["MyStack","push","pop","push","pop"]
+[[],[4],[],[5],[]]
+= [null,null,4,null,5]
+
+["MyStack","push","push","push","top"]
+[[],[5],[2],[1],[]]
+= [null,null,null,null,1]
+
+["MyStack","empty","push","push","pop","pop"]
+[[],[],[8],[1],[],[]]
+= [null,true,null,null,1,8]
+
+["MyStack","push","top","push","push","empty"]
+[[],[3],[],[5],[9],[]]
+= [null,null,3,null,null,false]
+
+["MyStack","empty","empty","empty","push","empty"]
+[[],[],[],[],[6],[]]
+= [null,true,true,true,null,false]
+
+["MyStack","empty","push","push","empty","empty"]
+[[],[],[3],[2],[],[]]
+= [null,true,null,null,false,false]
+
+["MyStack","empty","push","push","push","top","pop"]
+[[],[],[8],[8],[9],[],[]]
+= [null,true,null,null,null,9,9]
+
+["MyStack","push","pop","empty","empty","push","top"]
+[[],[3],[],[],[],[2],[]]
+= [null,null,3,true,true,null,2]
+
+["MyStack","push","top","push","empty","pop","empty"]
+[[],[2],[],[6],[],[],[]]
+= [null,null,2,null,false,6,false]
+
+["MyStack","push","push","push","push","top","top","pop","pop"]
+[[],[7],[1],[7],[6],[],[],[],[]]
+= [null,null,null,null,null,6,6,6,7]
+
+["MyStack","push","pop","empty","empty","push","push","pop","pop"]
+[[],[5],[],[],[],[4],[1],[],[]]
+= [null,null,5,true,true,null,null,1,4]
+
+["MyStack","push","push","empty","pop","pop","push","push","pop"]
+[[],[2],[5],[],[],[],[5],[7],[]]
+= [null,null,null,false,5,2,null,null,7]
+
+["MyStack","push","empty","empty","pop","empty","push","empty","pop"]
+[[],[1],[],[],[],[],[4],[],[]]
+= [null,null,false,false,1,true,null,false,4]
+
+["MyStack","empty","empty","empty","push","empty","push","empty","pop"]
+[[],[],[],[],[8],[],[4],[],[]]
+= [null,true,true,true,null,false,null,false,4]
+
+["MyStack","push","empty","top","push","empty","pop","top","push","empty","empty"]
+[[],[7],[],[],[2],[],[],[],[6],[],[]]
+= [null,null,false,7,null,false,2,7,null,false,false]
+
+["MyStack","push","top","push","push","empty","empty","push","push","top","empty"]
+[[],[4],[],[7],[5],[],[],[6],[2],[],[]]
+= [null,null,4,null,null,false,false,null,null,2,false]
+
+["MyStack","empty","push","push","top","empty","push","push","push","push","empty"]
+[[],[],[8],[5],[],[],[9],[5],[4],[3],[]]
+= [null,true,null,null,5,false,null,null,null,null,false]
+
+["MyStack","empty","push","pop","empty","push","push","push","empty","pop","pop","pop"]
+[[],[],[7],[],[],[7],[4],[5],[],[],[],[]]
+= [null,true,null,7,true,null,null,null,false,5,4,7]
+
+["MyStack","empty","push","pop","push","push","push","top","empty","push","pop","top"]
+[[],[],[5],[],[3],[1],[5],[],[],[3],[],[]]
+= [null,true,null,5,null,null,null,5,false,null,3,5]
+
+["MyStack","push","pop","push","top","empty","push","push","push","top","empty","pop"]
+[[],[6],[],[9],[],[],[4],[3],[2],[],[],[]]
+= [null,null,6,null,9,false,null,null,null,2,false,2]
+
+["MyStack","push","push","top","push","push","pop","push","top","push","empty","pop"]
+[[],[5],[6],[],[1],[6],[],[9],[],[9],[],[]]
+= [null,null,null,6,null,null,6,null,9,null,false,9]
+
+["MyStack","push","top","pop","push","push","push","push","push","pop","push","top"]
+[[],[2],[],[],[2],[9],[6],[4],[9],[],[3],[]]
+= [null,null,2,2,null,null,null,null,null,9,null,3]
+
+["MyStack","push","pop","push","push","pop","push","top","push","push","pop","pop","pop"]
+[[],[3],[],[1],[4],[],[7],[],[4],[6],[],[],[]]
+= [null,null,3,null,null,4,null,7,null,null,6,4,7]
+
+["MyStack","push","push","push","top","push","top","push","pop","empty","top","push","pop"]
+[[],[6],[8],[4],[],[5],[],[6],[],[],[],[8],[]]
+= [null,null,null,null,4,null,5,null,6,false,5,null,8]
+
+["MyStack","push","pop","push","pop","push","pop","push","push","pop","push","top","push","top"]
+[[],[6],[],[2],[],[8],[],[3],[8],[],[3],[],[7],[]]
+= [null,null,6,null,2,null,8,null,null,8,null,3,null,7]
+
+["MyStack","push","top","push","empty","push","top","top","pop","push","push","pop","top","empty"]
+[[],[4],[],[8],[],[2],[],[],[],[7],[6],[],[],[]]
+= [null,null,4,null,false,null,2,2,2,null,null,6,7,false]
+
+["MyStack","push","top","push","top","push","top","top","push","empty","pop","push","empty","top"]
+[[],[2],[],[1],[],[3],[],[],[7],[],[],[1],[],[]]
+= [null,null,2,null,1,null,3,3,null,false,7,null,false,1]
+
+["MyStack","push","pop","push","pop","empty","empty","push","push","pop","pop","empty","empty","empty"]
+[[],[3],[],[6],[],[],[],[9],[9],[],[],[],[],[]]
+= [null,null,3,null,6,true,true,null,null,9,9,true,true,true]
+
+["MyStack","push","top","pop","empty","push","top","push","push","top","pop","top","push","push","empty"]
+[[],[8],[],[],[],[7],[],[6],[1],[],[],[],[5],[3],[]]
+= [null,null,8,8,true,null,7,null,null,1,1,6,null,null,false]
+
+["MyStack","empty","empty","push","push","top","push","empty","top","top","push","pop","empty","empty","empty"]
+[[],[],[],[2],[7],[],[9],[],[],[],[7],[],[],[],[]]
+= [null,true,true,null,null,7,null,false,9,9,null,7,false,false,false]
+
+["MyStack","push","empty","empty","push","pop","push","top","push","push","top","push","push","push","top"]
+[[],[9],[],[],[4],[],[4],[],[6],[1],[],[1],[4],[2],[]]
+= [null,null,false,false,null,4,null,4,null,null,1,null,null,null,2]
+
+["MyStack","push","push","push","push","push","pop","pop","top","push","push","push","pop","pop","top","empty"]
+[[],[9],[2],[2],[3],[8],[],[],[],[5],[5],[6],[],[],[],[]]
+= [null,null,null,null,null,null,8,3,2,null,null,null,6,5,5,false]
+
+["MyStack","push","empty","pop","empty","push","pop","push","push","top","push","empty","top","empty","empty","top"]
+[[],[6],[],[],[],[3],[],[5],[2],[],[2],[],[],[],[],[]]
+= [null,null,false,6,true,null,3,null,null,2,null,false,2,false,false,2]
+
+["MyStack","empty","empty","push","push","pop","top","empty","push","push","empty","push","pop","push","push","top"]
+[[],[],[],[1],[5],[],[],[],[3],[5],[],[9],[],[2],[9],[]]
+= [null,true,true,null,null,5,1,false,null,null,false,null,9,null,null,9]
+
+["MyStack","push","pop","push","push","empty","push","pop","push","push","push","pop","push","push","empty","pop"]
+[[],[8],[],[7],[4],[],[3],[],[2],[1],[5],[],[7],[2],[],[]]
+= [null,null,8,null,null,false,null,3,null,null,null,5,null,null,false,2]
+
+["MyStack","push","top","push","pop","top","empty","pop","push","pop","empty","empty","push","top","top","empty","top"]
+[[],[6],[],[9],[],[],[],[],[4],[],[],[],[6],[],[],[],[]]
+= [null,null,6,null,9,6,false,6,null,4,true,true,null,6,6,false,6]
+
+["MyStack","empty","push","top","push","pop","empty","top","empty","push","top","empty","push","push","pop","empty","pop"]
+[[],[],[7],[],[9],[],[],[],[],[6],[],[],[4],[2],[],[],[]]
+= [null,true,null,7,null,9,false,7,false,null,6,false,null,null,2,false,4]
+
+["MyStack","push","pop","empty","push","pop","empty","push","top","top","pop","empty","empty","push","empty","push","top"]
+[[],[4],[],[],[1],[],[],[1],[],[],[],[],[],[1],[],[2],[]]
+= [null,null,4,true,null,1,true,null,1,1,1,true,true,null,false,null,2]
+
+["MyStack","push","empty","push","push","pop","push","pop","push","pop","push","pop","push","empty","push","empty","pop"]
+[[],[4],[],[4],[6],[],[9],[],[5],[],[1],[],[4],[],[4],[],[]]
+= [null,null,false,null,null,6,null,9,null,5,null,1,null,false,null,false,4]
+
+["MyStack","push","empty","empty","push","empty","push","push","top","push","pop","empty","top","push","push","push","top"]
+[[],[1],[],[],[3],[],[2],[6],[],[5],[],[],[],[3],[2],[4],[]]
+= [null,null,false,false,null,false,null,null,6,null,5,false,6,null,null,null,4]
+
+["MyStack","empty","push","top","push","push","push","top","pop","push","push","push","push","push","top","top","top","empty"]
+[[],[],[7],[],[9],[2],[7],[],[],[1],[3],[7],[6],[5],[],[],[],[]]
+= [null,true,null,7,null,null,null,7,7,null,null,null,null,null,5,5,5,false]
+
+["MyStack","push","push","pop","top","empty","push","top","pop","empty","push","push","empty","push","empty","empty","top","pop"]
+[[],[6],[6],[],[],[],[2],[],[],[],[8],[7],[],[5],[],[],[],[]]
+= [null,null,null,6,6,false,null,2,2,false,null,null,false,null,false,false,5,5]
+
+["MyStack","push","push","pop","pop","push","pop","empty","empty","push","top","push","push","push","push","empty","push","pop"]
+[[],[7],[3],[],[],[1],[],[],[],[7],[],[3],[5],[2],[6],[],[2],[]]
+= [null,null,null,3,7,null,1,true,true,null,7,null,null,null,null,false,null,2]
+
+["MyStack","empty","push","push","empty","empty","top","pop","top","top","top","push","pop","empty","pop","push","pop","push","empty"]
+[[],[],[1],[7],[],[],[],[],[],[],[],[5],[],[],[],[2],[],[1],[]]
+= [null,true,null,null,false,false,7,7,1,1,1,null,5,false,1,null,2,null,false]
+
+["MyStack","push","empty","push","pop","top","push","push","empty","push","push","top","empty","top","pop","top","top","pop","push","top"]
+[[],[3],[],[9],[],[],[9],[2],[],[7],[6],[],[],[],[],[],[],[],[7],[]]
+= [null,null,false,null,9,3,null,null,false,null,null,6,false,6,6,7,7,7,null,7]
+
+["MyStack","push","top","pop","push","top","push","empty","push","top","top","push","top","empty","push","push","push","push","top","top","pop"]
+[[],[2],[],[],[2],[],[7],[],[5],[],[],[4],[],[],[3],[1],[1],[5],[],[],[]]
+= [null,null,2,2,null,2,null,false,null,5,5,null,4,false,null,null,null,null,5,5,5]
+
+["MyStack","empty","push","push","empty","push","push","pop","push","push","push","push","empty","top","empty","pop","pop","pop","pop","empty","push","empty"]
+[[],[],[3],[3],[],[1],[6],[],[5],[8],[1],[5],[],[],[],[],[],[],[],[],[6],[]]
+= [null,true,null,null,false,null,null,6,null,null,null,null,false,5,false,5,1,8,5,false,null,false]
+
+["MyStack","empty","empty","push","empty","empty","push","empty","empty","push","empty","top","top","empty","push","top","push","push","pop","push","push","top","pop"]
+[[],[],[],[7],[],[],[5],[],[],[3],[],[],[],[],[8],[],[8],[2],[],[1],[2],[],[]]
+= [null,true,true,null,false,false,null,false,false,null,false,3,3,false,null,8,null,null,2,null,null,2,2]
+
+["MyStack","empty","push","top","push","top","top","push","pop","empty","pop","push","empty","top","top","push","pop","pop","top","empty","empty","pop","push","push","empty","push","push","pop"]
+[[],[],[5],[],[9],[],[],[1],[],[],[],[5],[],[],[],[7],[],[],[],[],[],[],[2],[7],[],[8],[3],[]]
+= [null,true,null,5,null,9,9,null,1,false,9,null,false,5,5,null,7,5,5,false,false,5,null,null,false,null,null,3]
+
+["MyStack","push","push","top","push","push","top","push","push","empty","push","pop","empty","empty","top","push","empty","empty","push","push","top","push","push","pop","push","push","push","pop","top","pop"]
+[[],[4],[7],[],[7],[6],[],[4],[9],[],[5],[],[],[],[],[3],[],[],[2],[1],[],[7],[4],[],[2],[7],[6],[],[],[]]
+= [null,null,null,7,null,null,6,null,null,false,null,5,false,false,9,null,false,false,null,null,1,null,null,4,null,null,null,6,7,7]
+
+["MyStack","empty","push","top","pop","push","push","empty","push","push","top","push","push","empty","empty","push","empty","top","push","push","top","top","pop","empty","top","push","push","pop","push","push","pop"]
+[[],[],[1],[],[],[5],[3],[],[5],[8],[],[6],[2],[],[],[7],[],[],[6],[7],[],[],[],[],[],[3],[4],[],[1],[9],[]]
+= [null,true,null,1,1,null,null,false,null,null,8,null,null,false,false,null,false,7,null,null,7,7,7,false,6,null,null,4,null,null,9]
+
+["MyStack","push","empty","push","pop","push","top","empty","pop","top","pop","push","top","push","pop","push","push","top","push","push","top","top","push","pop","top","top","push","top","push","push","top","empty"]
+[[],[5],[],[7],[],[1],[],[],[],[],[],[4],[],[4],[],[8],[7],[],[6],[4],[],[],[5],[],[],[],[5],[],[6],[1],[],[]]
+= [null,null,false,null,7,null,1,false,1,5,5,null,4,null,4,null,null,7,null,null,4,4,null,5,4,4,null,5,null,null,1,false]
+
+["MyStack","push","push","top","pop","push","top","pop","top","empty","push","top","top","push","push","push","top","top","top","push","top","top","push","pop","push","empty","empty","empty","top","push","push","pop","top"]
+[[],[9],[6],[],[],[7],[],[],[],[],[6],[],[],[4],[4],[4],[],[],[],[9],[],[],[7],[],[9],[],[],[],[],[3],[7],[],[]]
+= [null,null,null,6,6,null,7,7,9,false,null,6,6,null,null,null,4,4,4,null,9,9,null,7,null,false,false,false,9,null,null,7,3]
+
+["MyStack","push","top","top","push","push","push","push","pop","empty","pop","push","pop","push","push","push","empty","push","push","empty","top","pop","empty","push","pop","push","empty","push","empty","push","top","pop"]
+[[],[3],[],[],[6],[1],[7],[4],[],[],[],[5],[],[1],[6],[7],[],[7],[9],[],[],[],[],[3],[],[4],[],[5],[],[8],[],[]]
+= [null,null,3,3,null,null,null,null,4,false,7,null,5,null,null,null,false,null,null,false,9,9,false,null,3,null,false,null,false,null,8,8]
+
+["MyStack","empty","push","top","empty","empty","top","pop","empty","push","top","push","empty","pop","push","empty","push","empty","push","push","push","pop","top","pop","pop","push","push","push","push","top","top","empty","pop"]
+[[],[],[4],[],[],[],[],[],[],[3],[],[6],[],[],[8],[],[9],[],[5],[4],[6],[],[],[],[],[2],[1],[5],[3],[],[],[],[]]
+= [null,true,null,4,false,false,4,4,true,null,3,null,false,6,null,false,null,false,null,null,null,6,4,4,5,null,null,null,null,3,3,false,3]
+
+["MyStack","push","pop","push","top","push","pop","push","push","push","pop","push","top","empty","push","empty","push","empty","push","empty","pop","top","push","pop","push","push","pop","empty","push","empty","empty","push","top"]
+[[],[2],[],[6],[],[9],[],[1],[5],[6],[],[5],[],[],[8],[],[9],[],[5],[],[],[],[4],[],[1],[2],[],[],[4],[],[],[7],[]]
+= [null,null,2,null,6,null,9,null,null,null,6,null,5,false,null,false,null,false,null,false,5,9,null,4,null,null,2,false,null,false,false,null,7]
+
+["MyStack","empty","push","push","top","empty","push","empty","pop","pop","top","push","empty","pop","push","push","top","top","empty","empty","pop","push","top","empty","push","top","empty","top","top","push","push","top","top","empty"]
+[[],[],[6],[3],[],[],[2],[],[],[],[],[2],[],[],[8],[5],[],[],[],[],[],[2],[],[],[7],[],[],[],[],[1],[2],[],[],[]]
+= [null,true,null,null,3,false,null,false,2,3,6,null,false,2,null,null,5,5,false,false,5,null,2,false,null,7,false,7,7,null,null,2,2,false]
+
+["MyStack","empty","empty","push","pop","push","top","empty","empty","top","push","push","empty","push","top","top","pop","top","empty","empty","top","empty","pop","push","pop","push","push","empty","empty","push","top","top","push","empty"]
+[[],[],[],[8],[],[6],[],[],[],[],[1],[3],[],[5],[],[],[],[],[],[],[],[],[],[3],[],[4],[7],[],[],[7],[],[],[5],[]]
+= [null,true,true,null,8,null,6,false,false,6,null,null,false,null,5,5,5,3,false,false,3,false,3,null,3,null,null,false,false,null,7,7,null,false]
+
+["MyStack","empty","push","push","empty","push","push","push","top","top","push","push","pop","pop","push","top","empty","pop","push","push","empty","pop","push","pop","top","top","empty","top","push","push","pop","top","push","empty","pop","top"]
+[[],[],[7],[8],[],[6],[4],[1],[],[],[2],[3],[],[],[6],[],[],[],[7],[4],[],[],[3],[],[],[],[],[],[6],[7],[],[],[3],[],[],[]]
+= [null,true,null,null,false,null,null,null,1,1,null,null,3,2,null,6,false,6,null,null,false,4,null,3,7,7,false,7,null,null,7,6,null,false,3,6]
+
+["MyStack","push","empty","pop","empty","push","top","pop","push","push","pop","pop","empty","push","push","push","top","push","empty","pop","push","push","empty","pop","push","pop","push","empty","pop","pop","pop","push","push","top","pop","top"]
+[[],[2],[],[],[],[2],[],[],[7],[5],[],[],[],[1],[4],[2],[],[6],[],[],[9],[4],[],[],[1],[],[3],[],[],[],[],[3],[3],[],[],[]]
+= [null,null,false,2,true,null,2,2,null,null,5,7,true,null,null,null,2,null,false,6,null,null,false,4,null,1,null,false,3,9,2,null,null,3,3,3]
+
+["MyStack","push","pop","empty","push","pop","push","top","push","empty","empty","pop","top","pop","push","empty","push","top","push","push","push","push","top","push","push","pop","push","pop","push","push","push","push","pop","empty","pop","top","empty","top","pop"]
+[[],[8],[],[],[1],[],[1],[],[3],[],[],[],[],[],[7],[],[5],[],[5],[8],[9],[1],[],[7],[4],[],[2],[],[3],[1],[8],[7],[],[],[],[],[],[],[]]
+= [null,null,8,true,null,1,null,1,null,false,false,3,1,1,null,false,null,5,null,null,null,null,1,null,null,4,null,2,null,null,null,null,7,false,8,1,false,1,1]
+
+["MyStack","empty","push","top","empty","empty","pop","empty","empty","empty","push","empty","top","empty","pop","empty","push","push","empty","empty","empty","pop","push","pop","top","pop","push","push","push","push","push","empty","empty","push","push","empty","empty","top","pop"]
+[[],[],[1],[],[],[],[],[],[],[],[2],[],[],[],[],[],[1],[3],[],[],[],[],[4],[],[],[],[2],[5],[7],[1],[7],[],[],[5],[3],[],[],[],[]]
+= [null,true,null,1,false,false,1,true,true,true,null,false,2,false,2,true,null,null,false,false,false,3,null,4,1,1,null,null,null,null,null,false,false,null,null,false,false,3,3]
+
+["MyStack","push","push","empty","push","push","empty","push","top","push","pop","push","top","push","empty","push","push","pop","push","push","push","push","empty","pop","top","pop","pop","top","pop","push","empty","push","pop","pop","pop","pop","push","push","push","pop"]
+[[],[5],[2],[],[4],[7],[],[2],[],[3],[],[3],[],[6],[],[2],[6],[],[6],[9],[3],[2],[],[],[],[],[],[],[],[1],[],[2],[],[],[],[],[5],[6],[6],[]]
+= [null,null,null,false,null,null,false,null,2,null,3,null,3,null,false,null,null,6,null,null,null,null,false,2,3,3,9,6,6,null,false,null,2,1,2,6,null,null,null,6]
+
+["MyStack","empty","push","push","pop","top","push","push","pop","top","top","pop","top","push","pop","empty","empty","push","pop","pop","push","top","empty","push","push","empty","top","empty","push","push","empty","top","pop","empty","top","push","empty","top","pop","pop","empty"]
+[[],[],[5],[3],[],[],[4],[7],[],[],[],[],[],[6],[],[],[],[9],[],[],[1],[],[],[9],[6],[],[],[],[2],[2],[],[],[],[],[],[4],[],[],[],[],[]]
+= [null,true,null,null,3,5,null,null,7,4,4,4,5,null,6,false,false,null,9,5,null,1,false,null,null,false,6,false,null,null,false,2,2,false,2,null,false,4,4,2,false]
+
+["MyStack","push","empty","push","push","push","top","push","push","pop","push","top","push","top","empty","push","push","empty","push","push","pop","push","pop","top","top","push","pop","top","pop","push","top","push","pop","push","empty","empty","push","push","pop","empty","top"]
+[[],[6],[],[1],[2],[4],[],[7],[4],[],[9],[],[2],[],[],[1],[3],[],[5],[1],[],[9],[],[],[],[5],[],[],[],[8],[],[7],[],[2],[],[],[7],[4],[],[],[]]
+= [null,null,false,null,null,null,4,null,null,4,null,9,null,2,false,null,null,false,null,null,1,null,9,5,5,null,5,5,5,null,8,null,7,null,false,false,null,null,4,false,7]
+
+["MyStack","empty","empty","push","push","push","push","push","top","push","empty","pop","empty","empty","push","pop","push","pop","pop","empty","pop","top","top","push","empty","empty","pop","pop","pop","empty","push","empty","top","push","push","empty","push","push","pop","empty","top","push","empty"]
+[[],[],[],[7],[1],[5],[8],[4],[],[1],[],[],[],[],[3],[],[4],[],[],[],[],[],[],[5],[],[],[],[],[],[],[2],[],[],[1],[5],[],[2],[2],[],[],[],[2],[]]
+= [null,true,true,null,null,null,null,null,4,null,false,1,false,false,null,3,null,4,4,false,8,5,5,null,false,false,5,5,1,false,null,false,2,null,null,false,null,null,2,false,2,null,false]
+
+["MyStack","empty","empty","push","push","empty","top","push","empty","empty","empty","push","pop","push","top","empty","push","push","empty","push","top","push","pop","pop","empty","pop","empty","top","push","push","empty","top","push","pop","push","top","pop","empty","empty","push","empty","push","top"]
+[[],[],[],[5],[6],[],[],[4],[],[],[],[3],[],[3],[],[],[7],[5],[],[4],[],[7],[],[],[],[],[],[],[8],[7],[],[],[9],[],[6],[],[],[],[],[3],[],[7],[]]
+= [null,true,true,null,null,false,6,null,false,false,false,null,3,null,3,false,null,null,false,null,4,null,7,4,false,5,false,7,null,null,false,7,null,9,null,6,6,false,false,null,false,null,7]
+
+["MyStack","push","empty","empty","top","push","empty","top","push","push","push","push","empty","push","push","empty","push","empty","empty","push","empty","push","push","empty","pop","top","top","pop","pop","top","top","pop","pop","top","pop","empty","pop","pop","push","push","push","top","empty","pop"]
+[[],[7],[],[],[],[9],[],[],[4],[1],[2],[1],[],[5],[5],[],[9],[],[],[8],[],[6],[3],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[1],[7],[6],[],[],[]]
+= [null,null,false,false,7,null,false,9,null,null,null,null,false,null,null,false,null,false,false,null,false,null,null,false,3,6,6,6,8,9,9,9,5,5,5,false,1,2,null,null,null,6,false,6]
+
+["MyStack","empty","push","pop","push","push","top","pop","push","empty","empty","empty","push","pop","pop","empty","empty","pop","push","pop","empty","push","push","push","empty","push","empty","pop","empty","push","pop","top","pop","push","pop","pop","push","push","push","pop","push","push","empty","empty"]
+[[],[],[2],[],[4],[4],[],[],[2],[],[],[],[4],[],[],[],[],[],[3],[],[],[6],[8],[9],[],[5],[],[],[],[5],[],[],[],[5],[],[],[1],[5],[2],[],[7],[3],[],[]]
+= [null,true,null,2,null,null,4,4,null,false,false,false,null,4,2,false,false,4,null,3,true,null,null,null,false,null,false,5,false,null,5,9,9,null,5,8,null,null,null,2,null,null,false,false]
+
+["MyStack","empty","push","empty","pop","push","push","push","push","push","push","pop","push","push","push","empty","empty","push","empty","push","push","pop","push","empty","empty","push","empty","push","push","pop","top","push","push","push","push","push","empty","empty","push","top","push","push","push","empty","empty"]
+[[],[],[9],[],[],[2],[1],[3],[5],[7],[8],[],[1],[1],[6],[],[],[3],[],[6],[1],[],[4],[],[],[2],[],[6],[7],[],[],[3],[7],[2],[7],[3],[],[],[4],[],[5],[7],[9],[],[]]
+= [null,true,null,false,9,null,null,null,null,null,null,8,null,null,null,false,false,null,false,null,null,1,null,false,false,null,false,null,null,7,6,null,null,null,null,null,false,false,null,4,null,null,null,false,false]

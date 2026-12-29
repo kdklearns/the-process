@@ -1,0 +1,124 @@
+Excel Sheet Column Title
+input: columnNumber
+
+class Solution {
+    public String convertToTitle(int columnNumber) {
+
+    }
+}
+
+cases:
+
+1
+= "A"
+
+28
+= "AB"
+
+701
+= "ZY"
+
+26
+= "Z"
+
+27
+= "AA"
+
+52
+= "AZ"
+
+255
+= "IU"
+
+351
+= "MM"
+
+676
+= "YZ"
+
+702
+= "ZZ"
+
+703
+= "AAA"
+
+728
+= "AAZ"
+
+1000
+= "ALL"
+
+1045
+= "ANE"
+
+1047
+= "ANG"
+
+1378
+= "AZZ"
+
+1379
+= "BAA"
+
+2702
+= "CYX"
+
+2704
+= "CYZ"
+
+4095
+= "FAM"
+
+16384
+= "XFD"
+
+18278
+= "ZZZ"
+
+123456
+= "FZPH"
+
+140625
+= "GYZQ"
+
+456976
+= "YYYZ"
+
+466527
+= "ZNCI"
+
+1046527
+= "BGNCA"
+
+1048575
+= "BGQCU"
+
+1048576
+= "BGQCV"
+
+1234567
+= "BRFGI"
+
+4194304
+= "IDPOJ"
+
+10000000
+= "UVXWJ"
+
+11829215
+= "YVZUU"
+
+14776336
+= "AFHRLP"
+
+99999999
+= "HJUNYU"
+
+134217728
+= "KGRJXH"
+
+234567890
+= "SSGWWX"
+
+2147483647
+= "FXSHRXW"

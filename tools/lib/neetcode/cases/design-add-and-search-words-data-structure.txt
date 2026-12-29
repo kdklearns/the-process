@@ -1,0 +1,345 @@
+Design Add and Search Words Data Structure
+
+class WordDictionary {
+
+    public WordDictionary() {
+
+    }
+
+    public void addWord(String word) {
+
+    }
+
+    public boolean search(String word) {
+
+    }
+}
+
+/**
+ * Your WordDictionary object will be instantiated and called as such:
+ * WordDictionary obj = new WordDictionary();
+ * obj.addWord(word);
+ * boolean param_2 = obj.search(word);
+ */
+
+cases:
+
+["WordDictionary","addWord","addWord","addWord","search","search","search","search"]
+[[],["bad"],["dad"],["mad"],["pad"],["bad"],[".ad"],["b.."]]
+= [null,null,null,null,false,true,true,true]
+
+["WordDictionary","search"]
+[[],[".a"]]
+= [null,false]
+
+["WordDictionary","search"]
+[[],["bab"]]
+= [null,false]
+
+["WordDictionary","addWord","search"]
+[[],["ab"],[".."]]
+= [null,null,true]
+
+["WordDictionary","search","search"]
+[[],["aaa."],["aa"]]
+= [null,false,false]
+
+["WordDictionary","search","addWord","search"]
+[[],["aa"],["b"],["a."]]
+= [null,false,null,false]
+
+["WordDictionary","addWord","search","search"]
+[[],["a"],["abba"],[".bb"]]
+= [null,null,false,false]
+
+["WordDictionary","addWord","addWord","search"]
+[[],["bba"],["a"],["bbaa"]]
+= [null,null,null,false]
+
+["WordDictionary","addWord","addWord","search"]
+[[],["bbb"],["abba"],["."]]
+= [null,null,null,false]
+
+["WordDictionary","addWord","addWord","search","search"]
+[[],["baba"],["b"],["a"],["aa"]]
+= [null,null,null,false,false]
+
+["WordDictionary","addWord","search","addWord","search"]
+[[],["bab"],["b.."],["b"],["bb"]]
+= [null,null,true,null,false]
+
+["WordDictionary","addWord","search","addWord","search"]
+[[],["aaa"],[".bb."],["bbb"],["."]]
+= [null,null,false,null,false]
+
+["WordDictionary","addWord","search","addWord","search"]
+[[],["abbb"],["b."],["aba"],["aaab"]]
+= [null,null,false,null,false]
+
+["WordDictionary","search","search","addWord","addWord","search"]
+[[],[".b.b"],[".."],["bb"],["aab"],["aa."]]
+= [null,false,false,null,null,true]
+
+["WordDictionary","addWord","addWord","addWord","search","search"]
+[[],["aab"],["abb"],["bb"],["b.ba"],["ab.b"]]
+= [null,null,null,null,false,false]
+
+["WordDictionary","search","search","addWord","addWord","search"]
+[[],["aa.b"],["baa"],["ba"],["abaa"],["babb"]]
+= [null,false,false,null,null,false]
+
+["WordDictionary","addWord","addWord","search","addWord","search","search","search"]
+[[],["baa"],["aaa"],[".abb"],["ba"],["ba.b"],["aa"],["b"]]
+= [null,null,null,false,null,false,false,false]
+
+["WordDictionary","addWord","search","addWord","search","addWord","addWord","search"]
+[[],["aab"],["."],["bba"],[".ba"],["aaa"],["babb"],[".b."]]
+= [null,null,false,null,true,null,null,true]
+
+["WordDictionary","addWord","addWord","addWord","search","search","search","search","search"]
+[[],["a"],["a"],["ba"],["a.."],["b.b"],["a"],["."],["."]]
+= [null,null,null,null,false,false,true,true,true]
+
+["WordDictionary","search","search","search","addWord","addWord","search","addWord","search"]
+[[],["."],["."],["aa"],["baaa"],["ab"],[".aa"],["b"],["bb"]]
+= [null,false,false,false,null,null,false,null,false]
+
+["WordDictionary","search","search","search","search","search","addWord","addWord","search"]
+[[],["b"],["a."],["ab"],["aa"],["ba"],["aab"],["ba"],["..b"]]
+= [null,false,false,false,false,false,null,null,true]
+
+["WordDictionary","search","search","addWord","search","search","addWord","addWord","search"]
+[[],["."],["a."],["ba"],[".b"],["aaa"],["baba"],["ba"],["."]]
+= [null,false,false,null,false,false,null,null,false]
+
+["WordDictionary","addWord","search","addWord","addWord","addWord","search","addWord","search"]
+[[],["bab"],["."],["b"],["ab"],["baaa"],[".b."],["a"],["."]]
+= [null,null,false,null,null,null,false,null,true]
+
+["WordDictionary","search","addWord","search","search","addWord","search","addWord","search"]
+[[],["bbab"],["bab"],[".a"],["baa"],["aa"],[".."],["a"],[".ba"]]
+= [null,false,null,false,false,null,true,null,false]
+
+["WordDictionary","addWord","addWord","addWord","addWord","addWord","search","addWord","search"]
+[[],["bbb"],["bb"],["a"],["bbbb"],["ab"],[".."],["aa"],[".b"]]
+= [null,null,null,null,null,null,true,null,true]
+
+["WordDictionary","search","addWord","search","search","addWord","addWord","search","search"]
+[[],["b.a."],["baa"],["."],["."],["aabb"],["aba"],["a"],[".bbb"]]
+= [null,false,null,false,false,null,null,false,false]
+
+["WordDictionary","addWord","search","addWord","addWord","addWord","search","search","search"]
+[[],["bb"],["b.b"],["aabb"],["aab"],["bab"],["bb."],["bb"],[".."]]
+= [null,null,false,null,null,null,false,true,true]
+
+["WordDictionary","search","search","addWord","search","search","addWord","addWord","search"]
+[[],[".."],["..b"],["aba"],["baa."],[".b.b"],["ab"],["bb"],[".a."]]
+= [null,false,false,null,false,false,null,null,false]
+
+["WordDictionary","search","search","search","addWord","addWord","addWord","addWord","search"]
+[[],["aa.."],["b.b"],["baba"],["aba"],["aaa"],["abb"],["bab"],["baba"]]
+= [null,false,false,false,null,null,null,null,false]
+
+["WordDictionary","addWord","search","addWord","search","search","search","addWord","search","search"]
+[[],["a"],["bb"],["ba"],[".ab."],["aa.a"],["abba"],["abaa"],["ba"],["ab"]]
+= [null,null,false,null,false,false,false,null,true,false]
+
+["WordDictionary","addWord","search","search","addWord","search","search","search","search","search","search"]
+[[],["aa"],["bab."],["ab"],["bab"],[".."],["b..b"],["."],["ab"],["aa"],["aa"]]
+= [null,null,false,false,null,true,false,false,false,true,true]
+
+["WordDictionary","addWord","addWord","addWord","search","search","search","addWord","search","search","search"]
+[[],["bba"],["aaab"],["bba"],[".ab"],["ab"],["abb"],["aaaa"],["..aa"],["."],[".b."]]
+= [null,null,null,null,false,false,false,null,true,false,true]
+
+["WordDictionary","search","addWord","search","addWord","addWord","search","search","search","addWord","search","search"]
+[[],["bb.b"],["aba"],[".."],["ab"],["b"],[".."],["bb"],["."],["bab"],[".b"],["."]]
+= [null,false,null,false,null,null,true,false,true,null,true,true]
+
+["WordDictionary","addWord","addWord","addWord","search","search","search","addWord","addWord","addWord","addWord","search"]
+[[],["b"],["aaa"],["baa"],[".."],["..ba"],["b"],["bbba"],["b"],["ab"],["a"],["a.aa"]]
+= [null,null,null,null,false,false,true,null,null,null,null,false]
+
+["WordDictionary","addWord","search","addWord","addWord","search","search","addWord","addWord","search","addWord","search"]
+[[],["bbb"],[".."],["aaa"],["bb"],["a.."],["."],["aa"],["baa"],["a.a"],["b"],["bbba"]]
+= [null,null,false,null,null,true,false,null,null,true,null,false]
+
+["WordDictionary","addWord","search","addWord","addWord","addWord","search","addWord","addWord","search","addWord","search"]
+[[],["ab"],["aa"],["bbb"],["a"],["bba"],[".b.a"],["a"],["aba"],[".aaa"],["baab"],[".bb"]]
+= [null,null,false,null,null,null,false,null,null,false,null,true]
+
+["WordDictionary","search","addWord","search","addWord","addWord","addWord","search","addWord","search","search","addWord","search"]
+[[],["a.ab"],["abab"],["baa"],["ab"],["b"],["bb"],["bb.."],["a"],["."],["a.ba"],["bb"],["b.."]]
+= [null,false,null,false,null,null,null,false,null,true,false,null,false]
+
+["WordDictionary","addWord","search","search","addWord","addWord","addWord","addWord","addWord","search","search","addWord","search"]
+[[],["bb"],["aaa"],[".b."],["baa"],["bab"],["ba"],["bb"],["aa"],["a.a"],["b."],["bbb"],["a.a"]]
+= [null,null,false,false,null,null,null,null,null,false,true,null,false]
+
+["WordDictionary","search","search","addWord","addWord","search","addWord","addWord","search","addWord","addWord","search","search"]
+[[],[".."],["."],["ab"],["aaa"],["aaaa"],["bbab"],["ab"],["b.."],["aa"],["ab"],[".ba"],["aaba"]]
+= [null,false,false,null,null,false,null,null,false,null,null,false,false]
+
+["WordDictionary","search","search","addWord","search","search","search","search","addWord","addWord","search","search","search","search"]
+[[],[".bb."],["..ab"],["bbb"],["ba"],[".a."],["abb"],["a"],["b"],["ba"],["b"],["."],["."],["a.a"]]
+= [null,false,false,null,false,false,false,false,null,null,true,true,true,false]
+
+["WordDictionary","search","search","search","search","addWord","search","search","addWord","addWord","search","search","addWord","search"]
+[[],[".."],[".b"],["a"],[".."],["ba"],["..ba"],["bb.."],["b"],["bb"],["."],["b"],["aa"],["baaa"]]
+= [null,false,false,false,false,null,false,false,null,null,true,true,null,false]
+
+["WordDictionary","addWord","search","search","addWord","search","addWord","search","search","addWord","search","addWord","search","search"]
+[[],["aaab"],["b."],["."],["a"],["a"],["b"],[".aba"],["aaab"],["bbb"],["."],["bbaa"],["a.ba"],["."]]
+= [null,null,false,false,null,true,null,false,true,null,true,null,false,true]
+
+["WordDictionary","search","search","addWord","addWord","search","search","addWord","search","search","search","addWord","search","search"]
+[[],["aa."],[".."],["b"],["baab"],["aaa"],["."],["aba"],["aa."],["a..a"],[".a."],["bbab"],["bab"],[".."]]
+= [null,false,false,null,null,false,true,null,false,false,false,null,false,false]
+
+["WordDictionary","addWord","addWord","addWord","search","search","search","addWord","addWord","addWord","search","addWord","addWord","search"]
+[[],["baaa"],["a"],["a"],["a"],[".b"],[".."],["aaba"],["aaba"],["bb"],["b.b."],["abb"],["aabb"],["aba"]]
+= [null,null,null,null,true,false,false,null,null,null,false,null,null,false]
+
+["WordDictionary","search","search","search","addWord","search","addWord","search","addWord","addWord","addWord","addWord","addWord","search","search"]
+[[],["..ba"],["b"],["..a"],["baa"],["."],["ba"],["."],["aaab"],["bab"],["a"],["ba"],["ab"],["."],["bbab"]]
+= [null,false,false,false,null,false,null,false,null,null,null,null,null,true,false]
+
+["WordDictionary","addWord","search","search","addWord","search","addWord","addWord","addWord","addWord","search","addWord","addWord","search","addWord","search"]
+[[],["ba"],["."],["."],["aaa"],["a"],["ba"],["aaaa"],["babb"],["a"],[".."],["aa"],["bba"],["b"],["ba"],[".bb"]]
+= [null,null,false,false,null,false,null,null,null,null,true,null,null,false,null,false]
+
+["WordDictionary","addWord","search","addWord","addWord","search","addWord","addWord","search","addWord","search","search","addWord","addWord","search","search","search"]
+[[],["ab"],["."],["bbaa"],["aa"],[".."],["aa"],["a"],["b"],["ab"],["bba"],["b"],["a"],["a"],["b"],["."],["a."]]
+= [null,null,false,null,null,true,null,null,false,null,false,false,null,null,false,true,true]
+
+["WordDictionary","addWord","search","addWord","addWord","addWord","addWord","addWord","addWord","addWord","addWord","search","search","search","addWord","search"]
+[[],["bbb"],["."],["baaa"],["b"],["baa"],["abb"],["abaa"],["b"],["bba"],["bb"],["ab."],["abb"],["b."],["bba"],["aa.a"]]
+= [null,null,false,null,null,null,null,null,null,null,null,true,true,true,null,false]
+
+["WordDictionary","search","search","search","search","search","addWord","addWord","search","search","addWord","addWord","search","search","search","addWord","search"]
+[[],["b.a"],["ab"],[".."],[".."],["b"],["ab"],["bbaa"],["ab"],[".b.b"],["bba"],["aba"],[".b"],[".a."],["ba.b"],["ab"],["aa"]]
+= [null,false,false,false,false,false,null,null,true,false,null,null,true,false,false,null,false]
+
+["WordDictionary","addWord","addWord","addWord","search","search","search","search","search","search","search","addWord","addWord","search","addWord","search","search"]
+[[],["aabb"],["aabb"],["babb"],[".a."],["b.b."],["a."],["bbb"],["b"],["a"],["ab"],["b"],["bba"],["abb"],["ab"],[".."],["bb"]]
+= [null,null,null,null,false,true,false,false,false,false,false,null,null,false,null,true,false]
+
+["WordDictionary","addWord","addWord","addWord","addWord","addWord","search","addWord","search","search","addWord","search","addWord","search","search","addWord","search"]
+[[],["bb"],["bba"],["abab"],["ab"],["bbb"],["b.."],["bbbb"],["."],[".b"],["bbba"],["a"],["abba"],["baab"],["bb"],["a"],["a.."]]
+= [null,null,null,null,null,null,true,null,false,true,null,false,null,false,true,null,false]
+
+["WordDictionary","addWord","addWord","addWord","search","addWord","addWord","search","search","addWord","search","search","addWord","addWord","addWord","addWord","search"]
+[[],["b"],["ba"],["bba"],["baa."],["abbb"],["baab"],[".."],[".."],["baab"],["baa"],[".a"],["bb"],["bba"],["bba"],["aa"],[".."]]
+= [null,null,null,null,false,null,null,true,true,null,false,true,null,null,null,null,true]
+
+["WordDictionary","search","search","addWord","addWord","search","search","search","addWord","addWord","search","search","search","addWord","search","search","search","search"]
+[[],["b..a"],[".aa."],["b"],["b"],["."],["a.a"],["."],["b"],["bbb"],["bb.b"],["a."],["b"],["b"],["bba"],["bb"],["b.a"],["baa"]]
+= [null,false,false,null,null,true,false,true,null,null,false,false,true,null,false,false,false,false]
+
+["WordDictionary","addWord","addWord","addWord","search","addWord","addWord","addWord","addWord","addWord","search","search","search","search","search","search","addWord","search"]
+[[],["aa"],["baa"],["bbb"],[".aa"],["a"],["aab"],["baa"],["abb"],["ba"],["aa.a"],["bab."],[".."],[".bbb"],["b.b"],["ab.."],["aba"],["."]]
+= [null,null,null,null,true,null,null,null,null,null,false,false,true,false,true,false,null,true]
+
+["WordDictionary","addWord","addWord","addWord","search","search","search","search","addWord","search","search","search","addWord","addWord","addWord","addWord","search","search","search"]
+[[],["a"],["babb"],["ab"],[".."],["b"],["."],["."],["abba"],["."],["ab.a"],["b.."],["ab"],["aa"],["a"],["bbb"],["a."],["bab"],["aa"]]
+= [null,null,null,null,true,false,true,true,null,true,true,false,null,null,null,null,true,false,true]
+
+["WordDictionary","addWord","addWord","search","addWord","addWord","addWord","addWord","search","search","search","addWord","search","search","addWord","addWord","addWord","addWord","addWord","search","search"]
+[[],["baa"],["b"],["aa"],["baba"],["aaa"],["bb"],["abab"],["a"],["b.."],["."],["aba"],["b"],["a.b"],["aba"],["b"],["bab"],["ab"],["aaa"],["."],["a."]]
+= [null,null,null,false,null,null,null,null,false,true,true,null,true,false,null,null,null,null,null,true,true]
+
+["WordDictionary","addWord","addWord","search","search","addWord","search","search","search","addWord","search","search","addWord","search","search","search","search","search","search","addWord","search","search"]
+[[],["bbaa"],["ba"],[".b."],[".a.b"],["aa"],["abba"],["b."],["b."],["bb"],["."],["aaaa"],["b"],["bb."],["a.."],["."],["ab"],["b"],["..ab"],["bb"],["baa"],["ba."]]
+= [null,null,null,false,false,null,false,true,true,null,false,false,null,false,false,true,false,true,false,null,false,false]
+
+["WordDictionary","search","addWord","search","addWord","addWord","search","addWord","search","addWord","addWord","addWord","addWord","search","search","addWord","addWord","addWord","addWord","addWord","addWord","search"]
+[[],["b."],["bab"],["b.bb"],["a"],["abab"],["a.."],["baa"],["."],["baba"],["abb"],["a"],["bb"],[".bb"],["a"],["bbba"],["a"],["aaba"],["aa"],["a"],["bbab"],["bba."]]
+= [null,false,null,false,null,null,false,null,true,null,null,null,null,true,true,null,null,null,null,null,null,true]
+
+["WordDictionary","search","addWord","search","search","search","addWord","addWord","addWord","addWord","addWord","addWord","search","search","addWord","search","addWord","search","search","search","addWord","search"]
+[[],["..aa"],["ab"],["."],["abb."],["abb"],["bba"],["abaa"],["b"],["bbab"],["aaab"],["bb"],[".b"],["a.b"],["baaa"],["ba.a"],["bba"],["a"],[".."],[".ab"],["ba"],["aaba"]]
+= [null,false,null,false,false,false,null,null,null,null,null,null,true,false,null,true,null,false,true,false,null,false]
+
+["WordDictionary","addWord","search","search","search","addWord","addWord","search","addWord","addWord","search","addWord","search","addWord","search","addWord","addWord","search","search","addWord","addWord","search","search"]
+[[],["bb"],["a."],["aa"],[".a."],["a"],["aaab"],["b.."],["aaaa"],["abb"],[".b.a"],["bbbb"],["aaaa"],["abb"],[".."],["ba"],["bab"],["b.aa"],["b.."],["bb"],["baaa"],["a.a"],[".baa"]]
+= [null,null,false,false,false,null,null,false,null,null,false,null,true,null,true,null,null,false,true,null,null,false,false]
+
+["WordDictionary","search","addWord","addWord","search","addWord","addWord","search","search","search","search","addWord","addWord","search","search","search","addWord","search","search","search","addWord","search","search","search","addWord","search","search"]
+[[],["abaa"],["abbb"],["bbb"],["ab"],["aba"],["aba"],[".."],["."],["a.."],["bab"],["aba"],["a"],[".aa"],["ab"],["bba"],["bba"],["bb"],["b."],["a.b"],["aa"],[".aa"],["ab"],["a"],["a"],["aaa"],["ba"]]
+= [null,false,null,null,false,null,null,false,false,true,false,null,null,false,false,false,null,false,false,false,null,false,false,true,null,false,false]
+
+["WordDictionary","search","search","search","search","search","search","search","addWord","addWord","search","addWord","search","addWord","search","search","search","search","addWord","search","search","addWord","addWord","search","search","search","search","addWord","search"]
+[[],["b.a"],["aabb"],["b.ba"],["a.a"],["aaa"],["aab"],["baab"],["a"],["b"],["abb"],["bbbb"],["."],["aaba"],["."],["."],["a.a."],["."],["bbbb"],[".baa"],[".."],["b"],["aabb"],["a"],["a.a"],["."],[".."],["abb"],[".."]]
+= [null,false,false,false,false,false,false,false,null,null,false,null,true,null,true,true,false,true,null,false,false,null,null,true,false,true,false,null,false]
+
+["WordDictionary","search","search","search","search","search","search","search","search","addWord","addWord","search","addWord","search","search","addWord","search","search","search","addWord","search","addWord","search","search","addWord","search","addWord","search","addWord","search"]
+[[],["aa"],["ba"],["."],["a"],["a.."],["b"],["b"],["."],["baba"],["babb"],["abab"],["aab"],["bb"],[".."],["bb"],["ba.a"],["b"],["aabb"],["aabb"],[".."],["bbaa"],["aa."],["b.a."],["ba"],["..a"],["baba"],["b."],["ab"],["aa"]]
+= [null,false,false,false,false,false,false,false,false,null,null,false,null,false,false,null,true,false,false,null,true,null,true,true,null,false,null,true,null,false]
+
+["WordDictionary","addWord","addWord","addWord","addWord","addWord","search","addWord","search","search","addWord","search","addWord","search","addWord","search","search","search","search","search","addWord","addWord","search","search","search","search","search","search","search","search"]
+[[],["bbb"],["ab"],["aaa"],["bbbb"],["b"],["aab."],["b"],["a"],["ba"],["aaaa"],["."],["baba"],["bbba"],["baaa"],["b"],["ba"],["bb."],["ba"],["b"],["ba"],["aa"],["ba"],["abaa"],["a.b"],["b..a"],["a"],["aa.."],["."],["b..a"]]
+= [null,null,null,null,null,null,false,null,false,false,null,true,null,false,null,true,false,true,false,true,null,null,true,false,false,true,false,true,true,true]
+
+["WordDictionary","addWord","addWord","search","addWord","search","addWord","search","search","search","addWord","search","addWord","addWord","addWord","addWord","addWord","addWord","search","addWord","search","addWord","addWord","search","search","addWord","addWord","addWord","search","search"]
+[[],["aab"],["a"],["..bb"],["abb"],["a.."],["bbab"],["..bb"],[".ba."],["aabb"],["bbab"],["..ba"],["aaaa"],["bba"],["bbbb"],["baab"],["a"],["bb"],["b."],["ba"],["aaaa"],["baa"],["b"],["a.."],["babb"],["ba"],["ba"],["aab"],["bb"],["."]]
+= [null,null,null,false,null,true,null,false,true,false,null,false,null,null,null,null,null,null,true,null,true,null,null,true,false,null,null,null,true,true]
+
+["WordDictionary","search","addWord","search","search","addWord","search","search","addWord","search","search","addWord","addWord","search","addWord","search","search","search","addWord","search","addWord","search","search","search","addWord","addWord","search","search","search","search","search"]
+[[],["aa.b"],["bbb"],["a..b"],[".a."],["ab"],["abaa"],["ba."],["abb"],[".aba"],["a"],["aa"],["a"],["..ab"],["b"],["ab"],["b."],["ab"],["ab"],["a.."],["aa"],[".ab"],["baaa"],["a"],["bab"],["aab"],[".."],[".a.b"],[".aa."],["a.b."],["a"]]
+= [null,false,null,false,false,null,false,false,null,false,false,null,null,false,null,true,false,true,null,true,null,false,false,true,null,null,true,false,false,false,true]
+
+["WordDictionary","addWord","addWord","addWord","search","search","addWord","addWord","search","search","search","search","addWord","addWord","search","search","addWord","search","addWord","addWord","addWord","search","search","addWord","addWord","addWord","search","addWord","addWord","search","search","search"]
+[[],["ab"],["bb"],["aaba"],["bb.b"],[".a"],["babb"],["ab"],["baa"],["abb"],["."],["bbba"],["bbab"],["b"],[".b.b"],["b."],["b"],[".a"],["baab"],["ab"],["bb"],["a"],["aa"],["bb"],["bb"],["aab"],["b.b."],["bb"],["abba"],[".ba."],["ab"],["b"]]
+= [null,null,null,null,false,false,null,null,false,false,false,false,null,null,true,true,null,false,null,null,null,false,false,null,null,null,true,null,null,true,true,true]
+
+["WordDictionary","search","search","search","search","search","addWord","search","addWord","search","search","addWord","search","search","addWord","addWord","search","addWord","search","search","addWord","search","addWord","search","search","search","search","addWord","search","addWord","search","addWord","search"]
+[[],[".."],["."],["b"],["ab."],["abbb"],["b"],["."],["baab"],["bb.a"],["abb"],["aaba"],["."],["bba."],["b"],["a"],[".."],["bbb"],["."],["aba"],["b"],[".b."],["bb"],["..b"],[".."],["aaa"],["aa"],["b"],[".b"],["abaa"],["aaa."],["baa"],["babb"]]
+= [null,false,false,false,false,false,null,true,null,false,false,null,true,false,null,null,false,null,true,false,null,true,null,true,true,false,false,null,true,null,false,null,false]
+
+["WordDictionary","addWord","addWord","addWord","search","addWord","addWord","addWord","search","addWord","addWord","search","search","addWord","search","addWord","addWord","search","addWord","search","addWord","addWord","search","addWord","addWord","addWord","addWord","addWord","search","search","addWord","addWord","search"]
+[[],["bbb"],["aba"],["bbbb"],["abb"],["a"],["bb"],["abb"],["aaa"],["abaa"],["baa"],["."],["."],["aba"],["a.b."],["abbb"],["aba"],["abb"],["abb"],["..a"],["bab"],["b"],["."],["a"],["a"],["aaaa"],["b"],["aa"],["."],[".aa"],["b"],["b"],["b.."]]
+= [null,null,null,null,false,null,null,null,false,null,null,true,true,null,false,null,null,true,null,true,null,null,true,null,null,null,null,null,true,true,null,null,true]
+
+["WordDictionary","addWord","search","search","search","addWord","addWord","search","search","addWord","addWord","addWord","search","addWord","search","search","addWord","addWord","addWord","search","addWord","search","addWord","search","search","addWord","addWord","addWord","search","search","search","search","search"]
+[[],["b"],["..b"],[".ba."],["b.a"],["b"],["baba"],["b.aa"],["a"],["bbaa"],["bbba"],["abab"],["bbb"],["aaaa"],["."],[".ab"],["aa"],["bb"],["bab"],["a.a."],["bbab"],["."],["bab"],["a.."],["aab."],["bb"],["a"],["a"],["aa.b"],["bb."],[".."],["aa"],["bb."]]
+= [null,null,false,false,false,null,null,false,false,null,null,null,false,null,true,false,null,null,null,true,null,true,null,false,false,null,null,null,false,false,true,true,false]
+
+["WordDictionary","search","search","search","search","addWord","search","search","addWord","addWord","search","search","search","addWord","addWord","search","search","search","addWord","search","addWord","search","search","addWord","addWord","addWord","search","search","search","addWord","search","search","search","search","search"]
+[[],["bba."],[".."],["baa"],["..a"],["aaba"],["a"],["b.a."],["b"],["aba"],["."],[".b."],[".b"],["b"],["ba"],["a"],["a."],["aa"],["baa"],["bb.a"],["bbaa"],["b.a"],[".."],["aaa"],["aaa"],["aba"],[".b"],["baba"],["b."],["ab"],["."],[".aa"],[".."],["."],[".b."]]
+= [null,false,false,false,false,null,false,false,null,null,true,true,false,null,null,false,false,false,null,false,null,true,true,null,null,null,false,false,true,null,true,true,true,true,true]
+
+["WordDictionary","search","search","search","addWord","addWord","addWord","addWord","search","search","addWord","addWord","search","search","search","addWord","search","addWord","addWord","search","addWord","addWord","addWord","search","addWord","search","search","addWord","addWord","addWord","addWord","search","search","search","search"]
+[[],["a.bb"],["."],["a.."],["b"],["a"],["baba"],["bbab"],["aaaa"],[".aa."],["b"],["aaab"],["aa"],["b.ab"],[".."],["bb"],[".a"],["bb"],["bbbb"],["ba"],["abba"],["bb"],["a"],["."],["aa"],["."],["b.."],["a"],["bb"],["aabb"],["bb"],["aa"],["a"],[".bb"],["bb"]]
+= [null,false,false,false,null,null,null,null,false,false,null,null,false,true,false,null,false,null,null,false,null,null,null,true,null,true,false,null,null,null,null,true,true,false,true]
+
+["WordDictionary","search","search","addWord","search","addWord","search","search","addWord","search","addWord","addWord","addWord","addWord","addWord","search","search","addWord","addWord","addWord","search","addWord","addWord","search","search","addWord","addWord","addWord","addWord","search","search","addWord","search","addWord","search"]
+[[],[".abb"],["bbbb"],["bbba"],[".bab"],["aab"],["ba."],[".."],["abb"],["."],["aa"],["ba"],["abb"],["bbb"],["bb"],["bab"],["abbb"],["baab"],["a"],["ba"],["a."],["bab"],["aaa"],[".ba."],[".a"],["aab"],["aa"],["b"],["bb"],[".b.b"],["ab"],["ab"],[".."],["b"],["a.."]]
+= [null,false,false,null,false,null,false,false,null,false,null,null,null,null,null,false,false,null,null,null,true,null,null,false,true,null,null,null,null,false,false,null,true,null,true]
+
+["WordDictionary","addWord","search","search","addWord","search","addWord","addWord","search","addWord","addWord","addWord","search","search","addWord","search","search","search","addWord","search","search","search","addWord","search","addWord","search","search","addWord","addWord","addWord","search","addWord","search","search","addWord","search","search","search"]
+[[],["abab"],["a"],["a."],["bbba"],["b.a."],["baa"],["aaba"],["b"],["aaaa"],["ab"],["bbb"],["."],["ba."],["ba"],[".a"],["ba"],["bba"],["b"],[".ab"],[".a"],["b.aa"],["bab"],["b.b"],["aa"],["bb."],["a.."],["baa"],["ba"],["baba"],["ba"],["ba"],["abaa"],["b.bb"],["baa"],["..a"],[".b"],["b"]]
+= [null,null,false,false,null,false,null,null,false,null,null,null,false,true,null,true,true,false,null,false,true,false,null,true,null,true,false,null,null,null,true,null,false,false,null,true,true,true]
+
+["WordDictionary","addWord","search","search","search","search","search","addWord","addWord","addWord","addWord","search","search","search","addWord","search","addWord","addWord","addWord","search","search","search","search","search","search","search","search","addWord","search","search","search","search","addWord","addWord","search","search","search","addWord","search"]
+[[],["b"],[".ab"],["ba"],["."],[".a"],["a"],["b"],["ba"],["aa"],["aaab"],[".a"],["b.b."],["."],["b"],["b"],["aaa"],["aaba"],["baaa"],[".b."],["aba"],["."],[".b."],["bbb"],["a.bb"],["."],["b."],["abba"],["bbbb"],["."],["babb"],["bb.b"],["abb"],["ab"],[".."],[".."],["ba"],["baba"],["b"]]
+= [null,null,false,false,true,false,false,null,null,null,null,true,false,true,null,true,null,null,null,false,false,true,false,false,false,true,true,null,false,true,false,false,null,null,true,true,true,null,true]
+
+["WordDictionary","search","addWord","addWord","search","search","search","search","search","search","search","search","addWord","addWord","addWord","addWord","search","search","addWord","search","addWord","search","search","addWord","search","search","search","addWord","addWord","search","addWord","search","addWord","addWord","addWord","addWord","search","addWord","addWord","search"]
+[[],["."],["b"],["a"],["."],["a"],["a"],["b"],["baab"],[".."],["."],[".."],["abaa"],["aaa"],["b"],["ba"],[".a."],["."],["b"],["."],["abba"],["."],["bb.a"],["aaa"],["b"],["b..b"],[".."],["ba"],["bb"],["bb"],["bab"],[".ab"],["abba"],["b"],["abab"],["bba"],["b."],["aa"],["b"],["."]]
+= [null,false,null,null,true,true,true,true,false,false,true,false,null,null,null,null,true,true,null,true,null,true,false,null,true,false,true,null,null,true,null,true,null,null,null,null,true,null,null,true]
+
+["WordDictionary","search","addWord","search","addWord","addWord","addWord","addWord","addWord","addWord","search","search","addWord","addWord","search","search","search","addWord","search","search","search","addWord","addWord","search","addWord","addWord","addWord","addWord","search","addWord","search","addWord","addWord","addWord","addWord","search","search","addWord","search"]
+[[],["..b"],["a"],[".b."],["ba"],["ab"],["abab"],["bba"],["abab"],["aaba"],["b"],["..ba"],["aaa"],["b"],[".b"],["..a"],["ba.b"],["bb"],["bbb"],["ba"],[".bb"],["bba"],["bab"],[".b"],["aa"],["ba"],["aaab"],["bbb"],["..b"],["bb"],["b."],["b"],["a"],["abab"],["baba"],[".a."],["abab"],["aaaa"],[".."]]
+= [null,false,null,false,null,null,null,null,null,null,false,true,null,null,true,true,false,null,false,true,false,null,null,true,null,null,null,null,true,null,true,null,null,null,null,true,true,null,true]
+
+["WordDictionary","search","addWord","addWord","search","search","addWord","addWord","addWord","search","search","addWord","addWord","search","search","addWord","addWord","addWord","search","addWord","search","search","addWord","search","addWord","addWord","addWord","search","addWord","search","search","addWord","search","addWord","search","search","search","search","addWord","addWord","search"]
+[[],["bbaa"],["abba"],["ab"],[".."],[".."],["a"],["a"],["b"],["aab"],["a."],["b"],["bb"],["a."],["a"],["aaba"],["a"],["a"],["b."],["baab"],["."],[".."],["ba"],["ba"],["b"],["aa"],["aa"],["b.b."],["bbb"],["bab"],["aa"],["bbb"],["."],["baaa"],["..b"],["ba"],[".."],[".b."],["ba"],["ab"],["bb"]]
+= [null,false,null,null,true,true,null,null,null,false,true,null,null,true,true,null,null,null,true,null,true,true,null,true,null,null,null,false,null,false,true,null,true,null,true,true,true,true,null,null,true]
+
+["WordDictionary","search","search","search","addWord","search","addWord","addWord","addWord","addWord","search","addWord","search","search","search","addWord","addWord","addWord","search","addWord","search","addWord","search","search","addWord","addWord","addWord","search","addWord","addWord","search","addWord","addWord","search","addWord","addWord","search","search","search","search"]
+[[],[".b."],["aba."],["."],["ba"],["abab"],["b"],["bbbb"],["aab"],["ab"],["."],["bb"],["a.."],["baa"],["a.."],["baba"],["baba"],["ba"],[".a."],["b"],[".."],["bba"],[".a."],["."],["a"],["a"],["aba"],["b.."],["bb"],["abab"],["ba.a"],["bbab"],["aab"],["."],["aaa"],["b"],["b.."],[".b."],["bba"],["aabb"]]
+= [null,false,false,false,null,false,null,null,null,null,true,null,true,false,true,null,null,null,true,null,true,null,true,true,null,null,null,true,null,null,true,null,null,true,null,null,true,true,true,false]
+
+["WordDictionary","addWord","addWord","addWord","addWord","addWord","search","addWord","addWord","search","search","addWord","search","addWord","addWord","search","search","search","search","addWord","addWord","addWord","search","search","search","search","search","addWord","addWord","addWord","search","search","search","search","search","addWord","addWord","search","search","search","search"]
+[[],["ba"],["baa"],["aaaa"],["a"],["aa"],["b.ba"],["ab"],["baba"],["babb"],[".b.a"],["bbaa"],["a."],["baa"],["baab"],["b"],["aaa."],["baa"],["..b"],["ba"],["a"],["a"],[".a."],["a.."],["b.ba"],["aa.."],[".b.b"],["bb"],["a"],["bba"],["."],["a.b."],["bba"],["b."],["aaba"],["bb"],["aab"],["a.ba"],[".a"],["..bb"],[".ba"]]
+= [null,null,null,null,null,null,false,null,null,false,false,null,true,null,null,false,true,true,false,null,null,null,true,false,true,true,false,null,null,null,true,false,true,true,false,null,null,false,true,false,true]

@@ -1,0 +1,350 @@
+Implement Trie (Prefix Tree)
+
+class Trie {
+
+    public Trie() {
+
+    }
+
+    public void insert(String word) {
+
+    }
+
+    public boolean search(String word) {
+
+    }
+
+    public boolean startsWith(String prefix) {
+
+    }
+}
+
+/**
+ * Your Trie object will be instantiated and called as such:
+ * Trie obj = new Trie();
+ * obj.insert(word);
+ * boolean param_2 = obj.search(word);
+ * boolean param_3 = obj.startsWith(prefix);
+ */
+
+cases:
+
+["Trie","insert","search","search","startsWith","insert","search"]
+[[],["apple"],["apple"],["app"],["app"],["app"],["app"]]
+= [null,null,true,false,true,null,true]
+
+["Trie","search"]
+[[],["bb"]]
+= [null,false]
+
+["Trie","startsWith","search"]
+[[],["a"],["c"]]
+= [null,false,false]
+
+["Trie","search","search","search"]
+[[],["acc"],["ac"],["cb"]]
+= [null,false,false,false]
+
+["Trie","search","search","search"]
+[[],["bbbb"],["ccaa"],["a"]]
+= [null,false,false,false]
+
+["Trie","insert","insert","startsWith"]
+[[],["aaa"],["caa"],["a"]]
+= [null,null,null,true]
+
+["Trie","startsWith","search","search"]
+[[],["a"],["ap"],["apple"]]
+= [null,false,false,false]
+
+["Trie","startsWith","startsWith","search"]
+[[],["ca"],["bba"],["a"]]
+= [null,false,false,false]
+
+["Trie","insert","search","insert","startsWith"]
+[[],["abab"],["abc"],["aaa"],["bbc"]]
+= [null,null,false,null,false]
+
+["Trie","insert","startsWith","startsWith","search"]
+[[],["apple"],["beer"],["a"],["a"]]
+= [null,null,false,true,false]
+
+["Trie","search","search","insert","insert","search"]
+[[],["b"],["a"],["a"],["ca"],["b"]]
+= [null,false,false,null,null,false]
+
+["Trie","search","search","search","insert","startsWith"]
+[[],["bb"],["aa"],["b"],["c"],["c"]]
+= [null,false,false,false,null,true]
+
+["Trie","search","search","search","insert","startsWith"]
+[[],["acc"],["a"],["abbb"],["bca"],["aa"]]
+= [null,false,false,false,null,false]
+
+["Trie","insert","search","insert","startsWith","startsWith"]
+[[],["a"],["a"],["abca"],["bc"],["bc"]]
+= [null,null,true,null,false,false]
+
+["Trie","insert","insert","startsWith","search","startsWith"]
+[[],["abc"],["bcac"],["b"],["acb"],["cc"]]
+= [null,null,null,true,false,false]
+
+["Trie","startsWith","startsWith","startsWith","insert","startsWith"]
+[[],["c"],["bcba"],["bba"],["c"],["b"]]
+= [null,false,false,false,null,false]
+
+["Trie","startsWith","insert","search","insert","search","insert","startsWith"]
+[[],["baca"],["ba"],["cba"],["aca"],["ccca"],["bbb"],["b"]]
+= [null,false,null,false,null,false,null,true]
+
+["Trie","startsWith","startsWith","insert","search","insert","startsWith","search"]
+[[],["ap"],["apple"],["a"],["apple"],["a"],["beer"],["apple"]]
+= [null,false,false,null,false,null,false,false]
+
+["Trie","insert","insert","search","insert","search","insert","search","startsWith"]
+[[],["app"],["ap"],["apple"],["a"],["beer"],["app"],["a"],["beer"]]
+= [null,null,null,false,null,false,null,true,false]
+
+["Trie","search","startsWith","search","search","startsWith","search","insert","startsWith"]
+[[],["ab"],["acb"],["aa"],["b"],["c"],["cba"],["a"],["aab"]]
+= [null,false,false,false,false,false,false,null,false]
+
+["Trie","search","search","startsWith","startsWith","insert","search","insert","startsWith"]
+[[],["c"],["aab"],["aac"],["b"],["ba"],["ca"],["cbb"],["bac"]]
+= [null,false,false,false,false,null,false,null,false]
+
+["Trie","search","insert","startsWith","startsWith","search","startsWith","insert","search"]
+[[],["ba"],["ba"],["ac"],["abb"],["c"],["baba"],["baa"],["aa"]]
+= [null,false,null,false,false,false,false,null,false]
+
+["Trie","search","search","insert","search","startsWith","search","startsWith","startsWith"]
+[[],["apple"],["beer"],["ap"],["a"],["a"],["app"],["beer"],["a"]]
+= [null,false,false,null,false,true,false,false,true]
+
+["Trie","insert","search","insert","insert","startsWith","startsWith","startsWith","startsWith"]
+[[],["ab"],["a"],["aacc"],["bbc"],["cb"],["ab"],["aac"],["bc"]]
+= [null,null,false,null,null,false,true,true,false]
+
+["Trie","startsWith","search","search","search","startsWith","startsWith","startsWith","search"]
+[[],["app"],["beer"],["apple"],["ap"],["ap"],["ap"],["beer"],["ap"]]
+= [null,false,false,false,false,false,false,false,false]
+
+["Trie","search","insert","startsWith","search","search","startsWith","insert","startsWith","search"]
+[[],["ca"],["ba"],["baa"],["ca"],["b"],["abb"],["c"],["ba"],["b"]]
+= [null,false,null,false,false,false,false,null,true,false]
+
+["Trie","insert","startsWith","startsWith","search","insert","startsWith","search","startsWith"]
+[[],["a"],["beer"],["beer"],["apple"],["apple"],["apple"],["ap"],["ap"]]
+= [null,null,false,false,false,null,true,false,true]
+
+["Trie","startsWith","search","search","startsWith","search","insert","startsWith","insert","startsWith"]
+[[],["bbaa"],["c"],["b"],["aa"],["aba"],["b"],["a"],["c"],["cab"]]
+= [null,false,false,false,false,false,null,false,null,false]
+
+["Trie","search","insert","insert","search","startsWith","insert","startsWith","search","search","startsWith"]
+[[],["b"],["bbbb"],["cba"],["bbac"],["b"],["bb"],["aab"],["cc"],["ac"],["aac"]]
+= [null,false,null,null,false,true,null,false,false,false,false]
+
+["Trie","insert","startsWith","search","startsWith","startsWith","startsWith","insert","startsWith","insert","insert","startsWith"]
+[[],["app"],["a"],["a"],["a"],["app"],["apple"],["ap"],["apple"],["beer"],["beer"],["app"]]
+= [null,null,true,false,true,true,false,null,false,null,null,true]
+
+["Trie","search","startsWith","search","insert","search","startsWith","search","startsWith","startsWith","search","insert","startsWith"]
+[[],["bca"],["abcb"],["c"],["cbba"],["aca"],["b"],["a"],["bbaa"],["c"],["ba"],["ccc"],["cac"]]
+= [null,false,false,false,null,false,false,false,false,true,false,null,false]
+
+["Trie","search","startsWith","search","startsWith","insert","startsWith","search","startsWith","insert","insert","search","startsWith"]
+[[],["a"],["cbaa"],["cacc"],["bc"],["cab"],["b"],["cc"],["caac"],["b"],["ac"],["cb"],["aabc"]]
+= [null,false,false,false,false,null,false,false,false,null,null,false,false]
+
+["Trie","insert","insert","startsWith","insert","insert","startsWith","startsWith","insert","insert","startsWith","insert","startsWith","search"]
+[[],["b"],["acaa"],["a"],["ca"],["cab"],["b"],["c"],["caa"],["b"],["ab"],["bc"],["c"],["b"]]
+= [null,null,null,true,null,null,true,true,null,null,false,null,true,true]
+
+["Trie","search","search","startsWith","startsWith","search","search","insert","search","search","insert","startsWith","search","startsWith"]
+[[],["acab"],["abcc"],["cac"],["abcc"],["ab"],["a"],["bb"],["aa"],["caa"],["aa"],["ccbb"],["bab"],["aa"]]
+= [null,false,false,false,false,false,false,null,false,false,null,false,false,true]
+
+["Trie","startsWith","startsWith","startsWith","insert","insert","startsWith","insert","startsWith","startsWith","search","insert","insert","startsWith"]
+[[],["aca"],["a"],["ab"],["ca"],["cc"],["aaa"],["ac"],["aa"],["c"],["b"],["a"],["a"],["ccba"]]
+= [null,false,false,false,null,null,false,null,false,true,false,null,null,false]
+
+["Trie","search","search","startsWith","search","startsWith","insert","search","insert","startsWith","startsWith","startsWith","insert","search"]
+[[],["a"],["caa"],["caa"],["aacc"],["cc"],["ccc"],["caa"],["bc"],["ab"],["a"],["bbcb"],["caab"],["caab"]]
+= [null,false,false,false,false,false,null,false,null,false,false,false,null,true]
+
+["Trie","search","startsWith","insert","insert","insert","search","insert","startsWith","insert","startsWith","startsWith","insert","search","search"]
+[[],["b"],["ac"],["cbba"],["ba"],["ca"],["aca"],["bcaa"],["bab"],["bbcc"],["a"],["bbc"],["baa"],["cbb"],["bcca"]]
+= [null,false,false,null,null,null,false,null,false,null,false,true,null,false,false]
+
+["Trie","search","startsWith","startsWith","startsWith","startsWith","insert","search","startsWith","startsWith","search","search","startsWith","search","startsWith"]
+[[],["bbb"],["aaa"],["a"],["c"],["a"],["bb"],["abba"],["c"],["baa"],["aa"],["ccca"],["bc"],["abac"],["c"]]
+= [null,false,false,false,false,false,null,false,false,false,false,false,false,false,false]
+
+["Trie","search","search","insert","search","search","insert","insert","startsWith","insert","insert","startsWith","insert","startsWith","search","startsWith"]
+[[],["cba"],["b"],["caa"],["ca"],["cac"],["aa"],["bc"],["bba"],["cb"],["babc"],["ba"],["aab"],["cbb"],["acc"],["acb"]]
+= [null,false,false,null,false,false,null,null,false,null,null,true,null,false,false,false]
+
+["Trie","insert","search","startsWith","search","insert","insert","startsWith","search","startsWith","insert","search","insert","insert","search","startsWith"]
+[[],["apple"],["a"],["apple"],["app"],["beer"],["app"],["app"],["app"],["app"],["beer"],["a"],["a"],["ap"],["a"],["ap"]]
+= [null,null,false,true,false,null,null,true,true,true,null,false,null,null,true,true]
+
+["Trie","insert","search","startsWith","search","insert","search","startsWith","startsWith","search","startsWith","search","startsWith","insert","startsWith","search"]
+[[],["bcba"],["b"],["bbcc"],["cc"],["c"],["b"],["aab"],["accb"],["ccb"],["a"],["bcab"],["bbcb"],["ccab"],["ca"],["cabb"]]
+= [null,null,false,false,false,null,false,false,false,false,false,false,false,null,false,false]
+
+["Trie","startsWith","search","search","startsWith","insert","insert","startsWith","startsWith","search","startsWith","insert","search","search","startsWith","startsWith"]
+[[],["aaa"],["cc"],["caba"],["accb"],["caac"],["ac"],["c"],["b"],["cab"],["aa"],["a"],["cc"],["cbcc"],["abc"],["bac"]]
+= [null,false,false,false,false,null,null,true,false,false,false,null,false,false,false,false]
+
+["Trie","search","insert","startsWith","startsWith","search","search","insert","search","search","insert","startsWith","search","startsWith","search","search","startsWith"]
+[[],["cccb"],["bacb"],["bc"],["aaa"],["aabb"],["bbcc"],["b"],["caa"],["c"],["aab"],["aa"],["a"],["cbab"],["abb"],["cbb"],["cba"]]
+= [null,false,null,false,false,false,false,null,false,false,null,true,false,false,false,false,false]
+
+["Trie","insert","search","insert","insert","startsWith","startsWith","search","startsWith","search","startsWith","startsWith","search","insert","search","insert","search","startsWith"]
+[[],["a"],["a"],["apple"],["app"],["app"],["ap"],["app"],["ap"],["beer"],["ap"],["a"],["apple"],["ap"],["a"],["a"],["app"],["apple"]]
+= [null,null,true,null,null,true,true,true,true,false,true,true,true,null,true,null,true,true]
+
+["Trie","startsWith","search","startsWith","insert","startsWith","insert","insert","insert","insert","search","insert","search","startsWith","insert","insert","insert","search"]
+[[],["apple"],["a"],["apple"],["apple"],["ap"],["ap"],["apple"],["ap"],["beer"],["ap"],["ap"],["app"],["beer"],["app"],["beer"],["beer"],["apple"]]
+= [null,false,false,false,null,true,null,null,null,null,true,null,false,true,null,null,null,true]
+
+["Trie","startsWith","insert","insert","insert","insert","search","insert","search","insert","insert","search","search","search","startsWith","search","insert","insert","startsWith"]
+[[],["apple"],["app"],["beer"],["app"],["apple"],["apple"],["app"],["app"],["ap"],["ap"],["ap"],["a"],["a"],["app"],["beer"],["app"],["apple"],["app"]]
+= [null,false,null,null,null,null,true,null,true,null,null,true,false,false,true,true,null,null,true]
+
+["Trie","insert","insert","startsWith","search","startsWith","insert","startsWith","startsWith","insert","startsWith","search","insert","search","search","startsWith","startsWith","search","search"]
+[[],["a"],["b"],["a"],["bc"],["acb"],["b"],["bca"],["bc"],["bb"],["cac"],["acb"],["aac"],["abab"],["caac"],["a"],["a"],["bbb"],["baaa"]]
+= [null,null,null,true,false,false,null,false,false,null,false,false,null,false,false,true,true,false,false]
+
+["Trie","startsWith","insert","search","insert","insert","startsWith","startsWith","startsWith","startsWith","startsWith","startsWith","search","insert","insert","startsWith","search","insert","search"]
+[[],["a"],["accc"],["aba"],["cb"],["ba"],["a"],["ccc"],["abab"],["cb"],["cbab"],["cab"],["a"],["c"],["a"],["bcca"],["b"],["ab"],["cb"]]
+= [null,false,null,false,null,null,true,false,false,true,false,false,false,null,null,false,false,null,true]
+
+["Trie","startsWith","startsWith","startsWith","startsWith","search","search","insert","search","insert","search","insert","startsWith","search","search","insert","startsWith","search","search"]
+[[],["a"],["ap"],["a"],["ap"],["beer"],["beer"],["ap"],["apple"],["ap"],["a"],["a"],["beer"],["ap"],["beer"],["apple"],["beer"],["app"],["apple"]]
+= [null,false,false,false,false,false,false,null,false,null,false,null,false,true,false,null,false,false,true]
+
+["Trie","insert","insert","startsWith","insert","insert","insert","search","insert","startsWith","startsWith","insert","search","startsWith","insert","insert","search","search","insert","startsWith"]
+[[],["b"],["cbac"],["acba"],["bb"],["bbca"],["ccbc"],["a"],["acbc"],["c"],["bcbc"],["ba"],["cb"],["bca"],["ccb"],["bba"],["acc"],["baba"],["cc"],["acba"]]
+= [null,null,null,false,null,null,null,false,null,true,false,null,false,false,null,null,false,false,null,false]
+
+["Trie","search","search","search","insert","search","startsWith","insert","insert","startsWith","startsWith","insert","insert","insert","search","startsWith","search","search","insert","startsWith"]
+[[],["apple"],["a"],["ap"],["ap"],["a"],["beer"],["beer"],["a"],["a"],["ap"],["ap"],["beer"],["apple"],["beer"],["ap"],["apple"],["beer"],["beer"],["beer"]]
+= [null,false,false,false,null,false,false,null,null,true,true,null,null,null,true,true,true,true,null,true]
+
+["Trie","search","startsWith","insert","startsWith","search","startsWith","startsWith","search","startsWith","startsWith","startsWith","startsWith","search","insert","insert","search","insert","search","search"]
+[[],["ca"],["c"],["c"],["b"],["cacb"],["aa"],["abc"],["bbbc"],["bac"],["c"],["babb"],["ab"],["bcb"],["cb"],["baa"],["cbab"],["b"],["cbb"],["aacb"]]
+= [null,false,false,null,false,false,false,false,false,false,true,false,false,false,null,null,false,null,false,false]
+
+["Trie","insert","startsWith","search","search","search","startsWith","insert","search","startsWith","startsWith","search","startsWith","startsWith","insert","startsWith","search","insert","startsWith","startsWith"]
+[[],["bbc"],["abc"],["bbb"],["a"],["bccc"],["acc"],["ac"],["ac"],["b"],["bcb"],["bca"],["ca"],["abaa"],["bcaa"],["b"],["acaa"],["b"],["aa"],["c"]]
+= [null,null,false,false,false,false,false,null,true,true,false,false,false,false,null,true,false,null,false,false]
+
+["Trie","startsWith","insert","insert","search","insert","insert","search","startsWith","startsWith","insert","search","search","insert","insert","insert","search","startsWith","startsWith","search","search"]
+[[],["ca"],["ccbb"],["bbc"],["c"],["bb"],["bbc"],["c"],["c"],["caac"],["a"],["b"],["aaca"],["b"],["c"],["caa"],["aaa"],["ccac"],["ba"],["ccba"],["acab"]]
+= [null,false,null,null,false,null,null,false,true,false,null,false,false,null,null,null,false,false,false,false,false]
+
+["Trie","startsWith","search","insert","search","insert","insert","search","insert","search","startsWith","search","search","startsWith","insert","search","search","insert","insert","insert","insert","search"]
+[[],["cbb"],["aaac"],["acba"],["cac"],["ccc"],["c"],["ca"],["cacb"],["cb"],["ca"],["c"],["b"],["a"],["bca"],["a"],["c"],["cc"],["c"],["a"],["c"],["cab"]]
+= [null,false,false,null,false,null,null,false,null,false,true,true,false,true,null,false,true,null,null,null,null,false]
+
+["Trie","startsWith","search","startsWith","search","startsWith","search","startsWith","insert","startsWith","search","search","insert","insert","startsWith","search","insert","search","startsWith","startsWith"]
+[[],["abbc"],["bbb"],["ccac"],["caaa"],["ca"],["ca"],["c"],["a"],["caa"],["cbbb"],["bbb"],["c"],["acac"],["cc"],["cbc"],["abca"],["acc"],["a"],["cac"]]
+= [null,false,false,false,false,false,false,false,null,false,false,false,null,null,false,false,null,false,true,false]
+
+["Trie","startsWith","insert","startsWith","search","insert","insert","search","insert","search","insert","insert","startsWith","startsWith","insert","startsWith","startsWith","insert","search","search"]
+[[],["ap"],["ap"],["app"],["apple"],["ap"],["ap"],["app"],["ap"],["beer"],["apple"],["ap"],["app"],["ap"],["apple"],["beer"],["app"],["app"],["apple"],["apple"]]
+= [null,false,null,false,false,null,null,false,null,false,null,null,true,true,null,false,true,null,true,true]
+
+["Trie","search","insert","insert","startsWith","startsWith","startsWith","search","startsWith","search","startsWith","startsWith","startsWith","startsWith","startsWith","insert","startsWith","search","insert","startsWith","search"]
+[[],["abb"],["cb"],["c"],["aca"],["bbc"],["aa"],["abc"],["aabc"],["bc"],["cc"],["ca"],["a"],["cb"],["ac"],["a"],["acb"],["ac"],["b"],["bca"],["ac"]]
+= [null,false,null,null,false,false,false,false,false,false,false,false,false,true,false,null,false,false,null,false,false]
+
+["Trie","startsWith","startsWith","search","insert","insert","insert","search","search","search","startsWith","search","startsWith","insert","search","insert","search","insert","search","startsWith","search","startsWith"]
+[[],["aca"],["aa"],["bc"],["aaac"],["aca"],["ccb"],["ca"],["cb"],["aa"],["aaab"],["caca"],["aa"],["babb"],["b"],["bb"],["aa"],["c"],["cabb"],["cb"],["bc"],["cc"]]
+= [null,false,false,false,null,null,null,false,false,false,false,false,true,null,false,null,false,null,false,false,false,true]
+
+["Trie","startsWith","search","startsWith","insert","startsWith","insert","insert","search","search","insert","search","insert","search","insert","startsWith","startsWith","search","search","insert","startsWith","search"]
+[[],["bca"],["aac"],["c"],["cccc"],["bb"],["bcab"],["cb"],["ca"],["bba"],["bbcc"],["a"],["ccac"],["bcb"],["aca"],["bcb"],["a"],["bb"],["baa"],["cac"],["baa"],["cc"]]
+= [null,false,false,false,null,false,null,null,false,false,null,false,null,false,null,false,true,false,false,null,false,false]
+
+["Trie","startsWith","startsWith","search","insert","insert","search","search","insert","insert","search","insert","search","insert","insert","search","insert","insert","search","search","search","insert","startsWith"]
+[[],["a"],["apple"],["app"],["ap"],["ap"],["apple"],["app"],["a"],["beer"],["ap"],["a"],["apple"],["app"],["a"],["a"],["a"],["app"],["ap"],["ap"],["beer"],["app"],["ap"]]
+= [null,false,false,false,null,null,false,false,null,null,true,null,false,null,null,true,null,null,true,true,true,null,true]
+
+["Trie","search","startsWith","startsWith","startsWith","startsWith","startsWith","startsWith","startsWith","insert","startsWith","search","insert","insert","search","startsWith","startsWith","startsWith","startsWith","search","startsWith"]
+[[],["bab"],["cb"],["bbb"],["c"],["bb"],["cab"],["a"],["cc"],["ccb"],["ba"],["c"],["accc"],["ccbb"],["cc"],["ab"],["cac"],["bab"],["ab"],["aa"],["ccbb"]]
+= [null,false,false,false,false,false,false,false,false,null,false,false,null,null,false,false,false,false,false,false,true]
+
+["Trie","search","search","search","insert","search","startsWith","search","insert","startsWith","startsWith","insert","insert","search","insert","search","search","insert","search","insert","search","insert","startsWith","search","search","startsWith"]
+[[],["aa"],["cc"],["cbc"],["cbab"],["aba"],["b"],["c"],["aa"],["b"],["aaaa"],["c"],["acbb"],["baab"],["abb"],["aaab"],["a"],["cac"],["abc"],["c"],["a"],["bbac"],["bccb"],["cccb"],["bba"],["acac"]]
+= [null,false,false,false,null,false,false,false,null,false,false,null,null,false,null,false,false,null,false,null,false,null,false,false,false,false]
+
+["Trie","insert","insert","startsWith","startsWith","insert","startsWith","insert","startsWith","startsWith","startsWith","insert","insert","insert","startsWith","startsWith","startsWith","search","startsWith","search","search","startsWith","insert","startsWith","startsWith"]
+[[],["bbb"],["ba"],["bcc"],["cc"],["babc"],["bbb"],["cbaa"],["abba"],["aa"],["ca"],["c"],["ab"],["bccc"],["bcb"],["caa"],["ccaa"],["bab"],["cb"],["bbc"],["ab"],["c"],["abb"],["b"],["c"]]
+= [null,null,null,false,false,null,true,null,false,false,false,null,null,null,false,false,false,false,true,false,true,true,null,true,true]
+
+["Trie","search","search","startsWith","search","search","startsWith","search","insert","insert","startsWith","startsWith","insert","insert","insert","search","search","startsWith","search","search","search","search","startsWith","insert","startsWith","insert","insert","insert","search"]
+[[],["b"],["cb"],["caa"],["c"],["bcca"],["b"],["cac"],["ca"],["ccbc"],["bac"],["b"],["abab"],["c"],["b"],["bbb"],["b"],["bba"],["acba"],["ab"],["ca"],["cca"],["c"],["cc"],["cbba"],["bab"],["bcb"],["aac"],["baa"]]
+= [null,false,false,false,false,false,false,false,null,null,false,false,null,null,null,false,true,false,false,false,true,false,true,null,false,null,null,null,false]
+
+["Trie","startsWith","insert","startsWith","insert","insert","search","insert","search","startsWith","search","insert","insert","insert","insert","insert","insert","startsWith","startsWith","insert","insert","insert","search","search","insert","insert","insert","insert","search","search"]
+[[],["c"],["acc"],["abca"],["acc"],["abcc"],["cb"],["bacc"],["ac"],["bac"],["ba"],["ac"],["cab"],["bbc"],["a"],["c"],["a"],["cb"],["a"],["bbc"],["a"],["cba"],["bc"],["bab"],["ab"],["ca"],["abc"],["cba"],["ccb"],["cab"]]
+= [null,false,null,false,null,null,false,null,false,true,false,null,null,null,null,null,null,false,true,null,null,null,false,false,null,null,null,null,false,true]
+
+["Trie","startsWith","search","search","insert","insert","startsWith","insert","startsWith","search","insert","insert","startsWith","insert","startsWith","insert","insert","search","search","insert","startsWith","insert","startsWith","search","insert","insert","startsWith","search","startsWith"]
+[[],["bbcc"],["bbbb"],["b"],["acab"],["caaa"],["a"],["c"],["ab"],["c"],["aba"],["ccc"],["acbb"],["acba"],["caca"],["acba"],["abb"],["cba"],["bbcb"],["bc"],["ba"],["acab"],["accb"],["bcaa"],["caba"],["cc"],["cbc"],["bb"],["caba"]]
+= [null,false,false,false,null,null,true,null,false,true,null,null,false,null,false,null,null,false,false,null,false,null,false,false,null,null,false,false,true]
+
+["Trie","startsWith","startsWith","search","insert","startsWith","startsWith","search","search","startsWith","search","search","startsWith","search","insert","search","search","insert","search","search","search","startsWith","insert","insert","search","insert","insert","insert","startsWith","search","startsWith","startsWith"]
+[[],["abca"],["ab"],["c"],["bcac"],["aa"],["bac"],["acbc"],["aa"],["c"],["bb"],["cac"],["ac"],["b"],["cac"],["b"],["abb"],["bc"],["cc"],["ab"],["babb"],["cac"],["cc"],["c"],["b"],["ac"],["cbac"],["caaa"],["abb"],["ac"],["cb"],["aba"]]
+= [null,false,false,false,null,false,false,false,false,false,false,false,false,false,null,false,false,null,false,false,false,true,null,null,false,null,null,null,false,true,true,false]
+
+["Trie","search","insert","startsWith","insert","search","startsWith","startsWith","insert","search","insert","search","startsWith","startsWith","insert","startsWith","insert","startsWith","search","insert","search","search","startsWith","insert","insert","insert","startsWith","search","startsWith","insert","search","insert","startsWith"]
+[[],["bcc"],["cb"],["bcc"],["b"],["a"],["ca"],["ac"],["b"],["abbb"],["aa"],["ab"],["baba"],["bc"],["aab"],["b"],["caa"],["ccb"],["cc"],["bcab"],["bbaa"],["ccc"],["cbaa"],["c"],["cba"],["ccc"],["bbb"],["baa"],["caa"],["abca"],["c"],["c"],["ba"]]
+= [null,false,null,false,null,false,false,false,null,false,null,false,false,false,null,true,null,false,false,null,false,false,false,null,null,null,false,false,true,null,true,null,false]
+
+["Trie","startsWith","insert","search","startsWith","insert","search","insert","startsWith","startsWith","search","insert","startsWith","search","startsWith","search","insert","search","insert","insert","search","insert","search","startsWith","startsWith","search","insert","startsWith","insert","search","search","startsWith","startsWith","search","search"]
+[[],["aac"],["aa"],["ab"],["b"],["abba"],["a"],["bb"],["a"],["ac"],["cc"],["c"],["ab"],["ab"],["c"],["ba"],["b"],["b"],["baa"],["a"],["ca"],["aacc"],["ba"],["bcc"],["b"],["aba"],["ccb"],["bab"],["cb"],["bc"],["b"],["cb"],["aa"],["ccca"],["ccbc"]]
+= [null,false,null,false,false,null,false,null,true,false,false,null,true,false,true,false,null,true,null,null,false,null,false,false,true,false,null,false,null,false,true,true,true,false,false]
+
+["Trie","startsWith","insert","search","startsWith","search","insert","search","insert","search","startsWith","search","insert","startsWith","search","startsWith","insert","search","insert","search","search","search","insert","startsWith","startsWith","insert","search","insert","insert","search","startsWith","startsWith","startsWith"]
+[[],["a"],["apple"],["apple"],["apple"],["a"],["ap"],["beer"],["beer"],["apple"],["beer"],["beer"],["apple"],["apple"],["apple"],["beer"],["a"],["apple"],["app"],["beer"],["app"],["a"],["a"],["beer"],["apple"],["app"],["ap"],["ap"],["ap"],["a"],["apple"],["beer"],["apple"]]
+= [null,false,null,true,true,false,null,false,null,true,true,true,null,true,true,true,null,true,null,true,true,true,null,true,true,null,true,null,null,true,true,true,true]
+
+["Trie","startsWith","insert","search","insert","search","search","search","insert","search","search","search","search","startsWith","insert","startsWith","startsWith","search","insert","startsWith","insert","search","insert","insert","search","startsWith","insert","insert","search","search","search","search","insert","insert","insert","search"]
+[[],["caac"],["ac"],["c"],["ba"],["ab"],["a"],["bbb"],["bab"],["a"],["a"],["cabb"],["bbb"],["cccc"],["abb"],["caa"],["abac"],["bcc"],["b"],["cc"],["a"],["accc"],["bb"],["cb"],["bb"],["caa"],["cbcb"],["aa"],["a"],["c"],["cbc"],["cacc"],["cca"],["bbcc"],["bb"],["bbaa"]]
+= [null,false,null,false,null,false,false,false,null,false,false,false,false,false,null,false,false,false,null,false,null,false,null,null,true,false,null,null,true,false,false,false,null,null,null,false]
+
+["Trie","search","insert","insert","startsWith","insert","search","insert","startsWith","insert","startsWith","insert","startsWith","startsWith","search","insert","startsWith","startsWith","search","insert","insert","search","startsWith","search","insert","search","startsWith","search","search","search","startsWith","insert","startsWith","search","search"]
+[[],["ap"],["beer"],["a"],["a"],["app"],["beer"],["beer"],["apple"],["a"],["app"],["beer"],["a"],["app"],["app"],["ap"],["app"],["ap"],["app"],["app"],["a"],["ap"],["app"],["ap"],["a"],["beer"],["ap"],["app"],["app"],["app"],["apple"],["ap"],["apple"],["app"],["a"]]
+= [null,false,null,null,true,null,true,null,false,null,true,null,true,true,true,null,true,true,true,null,null,true,true,true,null,true,true,true,true,true,false,null,false,true,true]
+
+["Trie","insert","startsWith","insert","startsWith","search","insert","startsWith","search","insert","insert","insert","insert","search","startsWith","insert","search","search","search","search","startsWith","startsWith","insert","insert","search","insert","startsWith","search","startsWith","insert","insert","search","startsWith","insert","startsWith"]
+[[],["ap"],["apple"],["apple"],["app"],["app"],["a"],["apple"],["app"],["a"],["ap"],["ap"],["apple"],["apple"],["beer"],["beer"],["a"],["app"],["app"],["beer"],["beer"],["ap"],["a"],["app"],["app"],["app"],["app"],["ap"],["ap"],["app"],["apple"],["beer"],["a"],["a"],["a"]]
+= [null,null,false,null,true,false,null,true,false,null,null,null,null,true,false,null,true,false,false,true,true,true,null,null,true,null,true,true,true,null,null,true,true,null,true]
+
+["Trie","insert","startsWith","startsWith","insert","search","insert","search","insert","startsWith","insert","startsWith","insert","insert","insert","search","insert","startsWith","search","startsWith","startsWith","startsWith","startsWith","insert","insert","insert","startsWith","insert","search","search","insert","startsWith","insert","startsWith","search","insert","startsWith","search","startsWith"]
+[[],["b"],["ba"],["bc"],["bb"],["a"],["babb"],["b"],["bbcb"],["cbc"],["cbba"],["acc"],["c"],["bac"],["aaa"],["a"],["c"],["c"],["ccb"],["a"],["acbb"],["abc"],["acab"],["ab"],["aaaa"],["bccb"],["bac"],["caba"],["bcb"],["bc"],["baba"],["cc"],["a"],["bbcb"],["bccc"],["ba"],["bbac"],["cba"],["ca"]]
+= [null,null,false,false,null,false,null,true,null,false,null,false,null,null,null,false,null,true,false,true,false,false,false,null,null,null,true,null,false,false,null,false,null,true,false,null,false,false,true]
+
+["Trie","startsWith","search","startsWith","startsWith","startsWith","insert","startsWith","insert","search","search","search","startsWith","insert","startsWith","search","insert","startsWith","search","insert","insert","search","insert","insert","startsWith","startsWith","search","startsWith","insert","search","insert","search","search","insert","search","startsWith","insert","insert","startsWith"]
+[[],["ccac"],["bbaa"],["acaa"],["ccbb"],["acb"],["ac"],["ccca"],["abcb"],["baaa"],["bacb"],["ba"],["bbc"],["ab"],["baba"],["acc"],["aab"],["a"],["b"],["ca"],["bcba"],["ca"],["ab"],["bbba"],["cba"],["a"],["ccc"],["a"],["caab"],["bc"],["cbc"],["cba"],["abb"],["b"],["ca"],["aa"],["a"],["cac"],["ba"]]
+= [null,false,false,false,false,false,null,false,null,false,false,false,false,null,false,false,null,true,false,null,null,true,null,null,false,true,false,true,null,false,null,false,false,null,true,true,null,null,false]
+
+["Trie","startsWith","insert","search","insert","insert","insert","insert","insert","insert","startsWith","startsWith","search","insert","insert","insert","search","insert","startsWith","startsWith","startsWith","insert","startsWith","search","startsWith","search","search","search","insert","search","startsWith","startsWith","insert","insert","search","startsWith","search","insert","search","startsWith","insert","startsWith"]
+[[],["ccc"],["bbac"],["c"],["cb"],["bb"],["b"],["acc"],["abac"],["bac"],["baac"],["c"],["abbb"],["bba"],["a"],["bb"],["a"],["cc"],["ca"],["ab"],["bcc"],["cbb"],["cb"],["cb"],["bbb"],["c"],["cbc"],["aac"],["aa"],["cb"],["bb"],["b"],["caa"],["a"],["bab"],["ac"],["cbca"],["c"],["a"],["bba"],["bc"],["bc"]]
+= [null,false,null,false,null,null,null,null,null,null,false,true,false,null,null,null,true,null,false,true,false,null,true,true,false,false,false,false,null,true,true,true,null,null,false,true,false,null,true,true,null,true]
+
+["Trie","insert","insert","startsWith","search","startsWith","startsWith","startsWith","insert","startsWith","startsWith","search","startsWith","startsWith","startsWith","insert","search","startsWith","search","startsWith","search","startsWith","search","insert","search","startsWith","insert","search","startsWith","startsWith","search","startsWith","insert","search","search","insert","insert","insert","insert","startsWith","startsWith"]
+[[],["c"],["b"],["accb"],["aca"],["b"],["aba"],["ab"],["bbcc"],["ca"],["a"],["a"],["ac"],["bc"],["a"],["bb"],["bcca"],["acbc"],["cacc"],["b"],["cac"],["aaab"],["cc"],["bbbb"],["ab"],["bab"],["bbab"],["bb"],["bc"],["c"],["bac"],["aba"],["baa"],["bbba"],["c"],["aaab"],["bbab"],["bca"],["a"],["ba"],["bcc"]]
+= [null,null,null,false,false,true,false,false,null,false,false,false,false,false,false,null,false,false,false,true,false,false,false,null,false,false,null,true,false,true,false,false,null,false,true,null,null,null,null,true,false]
+
+["Trie","startsWith","startsWith","insert","search","insert","startsWith","insert","search","startsWith","insert","search","startsWith","startsWith","startsWith","startsWith","insert","startsWith","search","search","insert","insert","insert","insert","startsWith","insert","insert","search","insert","search","startsWith","search","search","insert","search","startsWith","search","search","insert","search","insert","startsWith"]
+[[],["app"],["beer"],["ap"],["beer"],["ap"],["beer"],["a"],["ap"],["apple"],["apple"],["ap"],["a"],["app"],["a"],["ap"],["app"],["apple"],["app"],["ap"],["ap"],["apple"],["apple"],["apple"],["beer"],["app"],["app"],["a"],["ap"],["app"],["a"],["app"],["beer"],["app"],["a"],["a"],["apple"],["app"],["beer"],["ap"],["apple"],["app"]]
+= [null,false,false,null,false,null,false,null,true,false,null,true,true,true,true,true,null,true,true,true,null,null,null,null,false,null,null,true,null,true,true,true,false,null,true,true,true,true,null,true,null,true]
+
+["Trie","search","search","search","startsWith","search","search","startsWith","insert","search","startsWith","insert","search","search","search","insert","insert","startsWith","insert","startsWith","search","insert","startsWith","startsWith","insert","startsWith","insert","insert","startsWith","search","search","insert","search","insert","startsWith","search","startsWith","startsWith","search","search","insert","startsWith","startsWith"]
+[[],["aab"],["aacc"],["c"],["ba"],["ba"],["bab"],["abcc"],["cacc"],["c"],["bccc"],["c"],["caac"],["ac"],["ab"],["cb"],["bca"],["b"],["cac"],["acc"],["bba"],["aac"],["bb"],["c"],["aa"],["caba"],["bab"],["bac"],["bca"],["cb"],["cb"],["ccb"],["bacb"],["a"],["ca"],["ba"],["b"],["cac"],["c"],["ac"],["aaca"],["cbc"],["bc"]]
+= [null,false,false,false,false,false,false,false,null,false,false,null,false,false,false,null,null,true,null,false,false,null,false,true,null,false,null,null,true,true,true,null,false,null,true,false,true,true,true,false,null,false,true]

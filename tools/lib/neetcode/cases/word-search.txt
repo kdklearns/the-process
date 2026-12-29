@@ -1,0 +1,366 @@
+Word Search
+input: board, word
+
+class Solution {
+    public boolean exist(char[][] board, String word) {
+
+    }
+}
+
+cases:
+
+[["A","B","C","E"],["S","F","C","S"],["A","D","E","E"]]
+"ABCCED"
+= true
+
+[["A","B","C","E"],["S","F","C","S"],["A","D","E","E"]]
+"SEE"
+= true
+
+[["A","B","C","E"],["S","F","C","S"],["A","D","E","E"]]
+"ABCB"
+= false
+
+[["A"]]
+"A"
+= true
+
+[["C"]]
+"C"
+= true
+
+[["O"]]
+"A"
+= false
+
+[["O"]]
+"a"
+= false
+
+[["X"]]
+"A"
+= false
+
+[["X"]]
+"a"
+= false
+
+[["a"]]
+"a"
+= true
+
+[["O"]]
+"aa"
+= false
+
+[["O"]]
+"ab"
+= false
+
+[["X"]]
+"aa"
+= false
+
+[["X"]]
+"ab"
+= false
+
+[["a"]]
+"ab"
+= false
+
+[["A"],["C"]]
+"AC"
+= true
+
+[["A"],["b"]]
+"bA"
+= true
+
+[["B","B"]]
+"BBAB"
+= false
+
+[["b","b"]]
+"AAbA"
+= false
+
+[["A","C","B"]]
+"CAA"
+= false
+
+[["C","A","B"]]
+"CAB"
+= true
+
+[["A","C","A","A"]]
+"A"
+= true
+
+[["A","B","C","A"]]
+"CA"
+= true
+
+[["A","A","A","A"]]
+"BAA"
+= false
+
+[["A","B"],["B","A"]]
+"C"
+= false
+
+[["A","C"],["B","A"]]
+"C"
+= true
+
+[["B","B"],["B","B"]]
+"B"
+= true
+
+[["b","b","A","b"]]
+"AbA"
+= false
+
+[["A","B"],["C","D"]]
+"AB"
+= true
+
+[["A","B"],["C","D"]]
+"AC"
+= true
+
+[["A","B"],["C","D"]]
+"BD"
+= true
+
+[["A","B"],["C","D"]]
+"CD"
+= true
+
+[["C","A","C","C"]]
+"CCAC"
+= true
+
+[["A","C"],["C","A"]]
+"ACA"
+= true
+
+[["B"],["A"],["B"]]
+"ACBCB"
+= false
+
+[["C"],["A"],["C"]]
+"BBCAB"
+= false
+
+[["b","b"],["b","b"]]
+"bbA"
+= false
+
+[["C","A"],["A","C"]]
+"ACAC"
+= true
+
+[["A","B"],["A","C"]]
+"CCAAA"
+= false
+
+[["b","b"],["b","b"]]
+"bAbAb"
+= false
+
+[["A"],["A"],["A"],["A"]]
+"AA"
+= true
+
+[["B"],["C"],["B"],["C"]]
+"CCB"
+= false
+
+[["C"],["A"],["A"],["C"]]
+"AAC"
+= true
+
+[["B"],["B"],["B"],["B"]]
+"BBBB"
+= true
+
+[["B"],["C"],["B"],["B"]]
+"BBCB"
+= true
+
+[["C","C","C"],["C","A","A"]]
+"B"
+= false
+
+[["A","C","A"],["B","C","B"]]
+"BA"
+= true
+
+[["B","C"],["C","B"],["A","B"]]
+"B"
+= true
+
+[["B","C","A"],["C","B","B"]]
+"BCAB"
+= true
+
+[["C","C","B"],["B","A","C"]]
+"BCAC"
+= true
+
+[["B","C"],["A","C"],["C","C"]]
+"BCC"
+= true
+
+[["C","B","A"],["A","B","B"]]
+"AABCA"
+= false
+
+[["A","A","b"],["b","A","b"]]
+"AbAAbA"
+= false
+
+[["C","B","B"],["C","A","C"]]
+"BBCACC"
+= true
+
+[["C","C"],["A","B"],["C","C"]]
+"ACBA"
+= false
+
+[["b","b"],["b","A"],["A","b"]]
+"bbbAb"
+= true
+
+[["B","C","A","A"],["B","B","C","B"]]
+"C"
+= true
+
+[["A","A","A","A"],["b","A","b","b"]]
+"bA"
+= true
+
+[["C","B","C","A"],["B","A","C","A"]]
+"BC"
+= true
+
+[["A","A","b","b"],["A","A","A","A"]]
+"AAA"
+= true
+
+[["A","b","b","b"],["b","A","A","A"]]
+"AbAb"
+= true
+
+[["B","B","B","C"],["B","A","C","B"]]
+"CAAAB"
+= false
+
+[["C","C"],["B","A"],["C","C"],["B","B"]]
+"B"
+= true
+
+[["b","b"],["b","A"],["A","b"],["A","A"]]
+"A"
+= true
+
+[["C","C","B"],["B","B","A"],["C","B","C"]]
+"C"
+= true
+
+[["b","A"],["b","b"],["A","A"],["A","b"]]
+"bbbAb"
+= true
+
+[["B","C"],["B","A"],["A","A"],["B","C"]]
+"CBABAA"
+= true
+
+[["B","B","B"],["C","B","B"],["A","A","C"]]
+"AABCBB"
+= true
+
+[["A","B","C","E"],["S","F","C","S"],["A","D","E","E"]]
+"E"
+= true
+
+[["A","B","C","E"],["S","F","C","S"],["A","D","E","E"]]
+"Z"
+= false
+
+[["A","B","C","E"],["S","F","C","S"],["A","D","E","E"]]
+"AB"
+= true
+
+[["A","A","A"],["C","C","B"],["A","C","B"],["A","A","A"]]
+"B"
+= true
+
+[["b","A","b"],["b","A","b"],["A","b","b"],["b","A","A"]]
+"b"
+= true
+
+[["A","A","b"],["A","b","b"],["b","b","A"],["A","b","b"]]
+"bA"
+= true
+
+[["A","B","C","E"],["S","F","C","S"],["A","D","E","E"]]
+"ASAD"
+= true
+
+[["C","C","C","B"],["C","B","A","C"],["B","B","C","A"]]
+"CCCB"
+= true
+
+[["b","b","A"],["b","b","b"],["b","A","A"],["A","b","b"]]
+"bA"
+= true
+
+[["A","A","b"],["b","b","A"],["A","A","b"],["A","A","b"]]
+"bAb"
+= true
+
+[["A","B","C","E"],["S","F","C","S"],["A","D","E","E"]]
+"ASADB"
+= false
+
+[["B","B","A"],["A","A","A"],["C","C","B"],["C","B","A"]]
+"ACCC"
+= true
+
+[["B","A","B","B"],["B","B","C","C"],["B","A","B","C"]]
+"CCBABCBA"
+= true
+
+[["b","A","A"],["A","b","A"],["b","A","b"],["b","A","A"]]
+"AbAAbb"
+= true
+
+[["b","b","A","b"],["A","b","A","b"],["b","A","b","A"]]
+"bAbAAbbA"
+= true
+
+[["A","C","B"],["C","C","C"],["C","B","A"],["B","C","C"]]
+"BCBCCAA"
+= false
+
+[["A","B","C","E"],["S","F","E","S"],["A","D","E","E"]]
+"ABCESEEEFS"
+= true
+
+[["A","b","b"],["A","b","b"],["b","b","b"],["b","b","b"]]
+"bbbbbbAA"
+= true
+
+[["A","A","b"],["A","b","b"],["b","b","b"],["b","b","A"]]
+"bbAbbbAAA"
+= true
+
+[["A","b","A","A"],["b","b","A","A"],["A","b","A","A"],["A","A","b","b"]]
+"AAAA"
+= true
+
+[["b","A","A","A"],["b","A","b","A"],["b","b","b","b"],["A","b","b","A"]]
+"bAbA"
+= true

@@ -1,0 +1,291 @@
+Word Search II
+input: board, words
+answer: any order
+
+class Solution {
+    public List<String> findWords(char[][] board, String[] words) {
+
+    }
+}
+
+cases:
+
+[["o","a","a","n"],["e","t","a","e"],["i","h","k","r"],["i","f","l","v"]]
+["oath","pea","eat","rain"]
+= ["eat","oath"]
+
+[["a","b"],["c","d"]]
+["abcb"]
+= []
+
+[["a"]]
+["a"]
+= ["a"]
+
+[["a","a"]]
+["a"]
+= ["a"]
+
+[["a"]]
+["b","a"]
+= ["a"]
+
+[["a","a"]]
+["aaa"]
+= []
+
+[["a"],["a"]]
+["a"]
+= ["a"]
+
+[["a","b"],["c","f"]]
+["ab","cf","bf","ca"]
+= ["ab","bf","ca","cf"]
+
+[["a","b","c"],["a","e","d"],["a","f","g"]]
+["abc","bce","cda","gfa"]
+= ["abc","gfa"]
+
+[["a","b","c"],["a","e","d"],["e","f","g"]]
+["abc","bce","fed","def"]
+= ["abc","def","fed"]
+
+[["x","y","x"],["y","x","y"],["x","y","x"]]
+["xyx","yxy","xyy","yxx"]
+= ["xyx","yxy"]
+
+[["x","y","z"],["x","y","z"],["x","y","z"]]
+["xyz","zyx","yy","zzz","xzy"]
+= ["xyz","yy","zzz","zyx"]
+
+[["a","b","c"],["d","e","f"],["g","h","i"]]
+["abc","bfg","chi","def","geh"]
+= ["abc","def"]
+
+[["a","b","c"],["d","e","f"],["g","h","i"]]
+["abc","cfi","beh","defi","ghi"]
+= ["abc","beh","cfi","defi","ghi"]
+
+[["a","b","c"],["a","e","d"],["a","f","g"]]
+["abcdefg","bed","fad","gfedcba"]
+= ["abcdefg","bed","gfedcba"]
+
+[["a","b","c"],["a","e","d"],["a","f","g"]]
+["abcdefg","gfedcba","abcd","efg"]
+= ["abcd","abcdefg","efg","gfedcba"]
+
+[["a","b","c","e"],["s","f","c","s"],["a","d","e","e"]]
+["abcced","see","abcb"]
+= ["abcced","see"]
+
+[["a","b","c","e"],["z","f","c","s"],["a","d","e","e"]]
+["abcced","see","abce"]
+= ["abce","abcced","see"]
+
+[["a","b","c"],["a","e","d"],["a","f","g"]]
+["abcdefg","gfedcba","abcd","dcba"]
+= ["abcd","abcdefg","dcba","gfedcba"]
+
+[["a","b","c"],["d","e","f"],["g","h","i"]]
+["abc","def","ghi","bfg","hce","dih"]
+= ["abc","def","ghi"]
+
+[["d","o","g"],["d","o","g"],["d","o","g"]]
+["dog","god","dogo","dogod","dogodu"]
+= ["dog","god"]
+
+[["x","y","z"],["u","v","w"],["p","q","r"]]
+["xyz","uvw","pqr","yzw","zwp","vyu"]
+= ["xyz","yzw","uvw","pqr"]
+
+[["a","b","c"],["d","e","f"],["g","h","i"]]
+["abc","bfg","cfi","adh","beh","cei","aeg"]
+= ["abc","beh","cfi"]
+
+[["p","e","a"],["a","o","t"],["t","h","t"],["a","i","p"]]
+["peacht","poth","tophat","peat"]
+= ["peat"]
+
+[["a","b","c"],["b","c","d"],["c","d","e"]]
+["abc","bcd","cde","abcd","bcde","ab","cd","de"]
+= ["ab","abc","abcd","bcd","bcde","cd","cde","de"]
+
+[["z","z","z","z"],["z","z","z","z"],["z","z","z","z"],["z","z","z","z"]]
+["zzz","zzzz","zzzzz"]
+= ["zzz","zzzz","zzzzz"]
+
+[["a","a","a","a"],["a","a","a","a"],["a","a","a","a"],["a","a","a","a"]]
+["aaaaa","aaa","aa","a"]
+= ["a","aa","aaa","aaaaa"]
+
+[["a","a","a","a"],["a","a","a","a"],["a","a","a","a"],["a","a","a","a"]]
+["aaaaa","aaaab","aaaba"]
+= ["aaaaa"]
+
+[["a","b","c"],["d","e","f"],["g","h","i"]]
+["abc","bcd","cde","efg","fgh","ghi","adg","beh","cfi"]
+= ["abc","adg","beh","cfi","ghi"]
+
+[["a","b","c"],["d","e","f"],["g","h","i"]]
+["abc","def","ghi","bce","dfi","hcg","bdf","cei","adg"]
+= ["abc","adg","def","ghi"]
+
+[["c","c","c","c"],["c","c","c","c"],["c","c","c","c"],["c","c","c","c"]]
+["cccc","cccccc","cccccccc"]
+= ["cccc","cccccc","cccccccc"]
+
+[["a","z","a","n"],["e","t","a","e"],["i","h","k","r"],["i","f","l","v"]]
+["zath","zeat","kait","lain"]
+= []
+
+[["h","o","l","a"],["o","n","k","n"],["r","l","d","t"],["d","t","a","e"]]
+["hola","note","rode","taen"]
+= ["hola"]
+
+[["s","e","e","n"],["e","t","a","e"],["i","h","k","r"],["i","f","l","v"]]
+["seen","seat","near","tree"]
+= ["seen"]
+
+[["x","x","x","x"],["x","x","x","x"],["x","x","x","x"],["x","x","x","x"]]
+["xxxx","xxxy","xyxx","xxyx"]
+= ["xxxx"]
+
+[["w","o","r","l"],["o","n","k","n"],["r","l","d","t"],["d","t","a","e"]]
+["world","note","rate","tare"]
+= ["world"]
+
+[["o","a","b","n"],["o","t","a","e"],["a","h","k","r"],["a","f","l","v"]]
+["oath","path","parent","enact"]
+= ["oath"]
+
+[["x","y","z"],["w","v","u"],["t","s","r"],["q","p","o"]]
+["xyz","uvw","rst","qpo","xuw","ytv","zsr","wpo"]
+= ["xyz","uvw","rst","qpo"]
+
+[["a","b","c"],["a","b","c"],["a","b","c"]]
+["abc","bca","cab","cba","bac","acb","aabc","abca","bcab","cbac"]
+= ["abc","aabc","cba"]
+
+[["s","e","e","n"],["e","t","e","e"],["e","e","s","n"],["n","s","t","e"]]
+["seen","nees","tees","test","east"]
+= ["seen","nees","test"]
+
+[["p","e","a","f"],["t","h","o","w"],["o","r","a","g"],["n","l","e","d"]]
+["pear","flow","tow","orange","lead"]
+= []
+
+[["a","a","a","a"],["a","a","a","a"],["a","a","a","a"],["a","a","a","a"]]
+["aaaaaaaaaa","aaaaaaaab","aaaaaaaac"]
+= ["aaaaaaaaaa"]
+
+[["p","e","r","f"],["e","t","e","r"],["r","e","d","o"],["f","o","x","o"]]
+["perfect","robot","redo","fire","fore"]
+= ["redo"]
+
+[["o","a","a","n"],["e","t","a","e"],["i","h","k","r"],["i","f","l","v"]]
+["oath","pea","eat","rain","oate","hoaf"]
+= ["oath","oate","eat"]
+
+[["p","z","a","n"],["e","t","a","e"],["i","h","k","r"],["i","f","l","v"]]
+["oath","pea","eat","rain","zeta","pani"]
+= ["eat"]
+
+[["a","b","c","d"],["e","f","g","h"],["i","j","k","l"],["m","n","o","p"]]
+["abcf","bceg","cfil","ghjo","klon","mnop"]
+= ["mnop"]
+
+[["s","e","e","n"],["e","t","a","e"],["i","h","k","r"],["i","f","l","v"]]
+["seen","seat","heat","pear","rate","feat"]
+= ["seen"]
+
+[["s","e","e","n"],["e","t","a","e"],["i","h","k","r"],["i","f","l","v"]]
+["seen","tear","heap","inter","neat","kite"]
+= ["seen","neat"]
+
+[["o","a","b","n"],["o","t","a","e"],["a","h","k","r"],["a","f","l","v"]]
+["oath","pea","eat","rain","oathf","oat","ate"]
+= ["oat","oath","oathf","eat"]
+
+[["o","a","a","n"],["e","t","a","e"],["i","h","k","r"],["i","f","l","v"]]
+["oath","pea","eat","rain","kite","pear","lane"]
+= ["oath","eat"]
+
+[["x","y","x","y"],["y","x","y","x"],["x","y","x","y"],["y","x","y","x"]]
+["xyxy","yxyx","xyyx","yxyy","xxyx","yxx","xyx"]
+= ["xyx","xyxy","yxyx"]
+
+[["p","q","r","s"],["t","u","v","w"],["x","y","z","a"],["b","c","d","e"]]
+["pqrs","tuvw","xyzab","pqru","rtxy","styz","uvwz"]
+= ["pqrs","tuvw"]
+
+[["x","y","z","w"],["x","y","z","w"],["x","y","z","w"],["x","y","z","w"]]
+["xyzz","xwyz","wxzy","zywx","zwxy","zyxw","yxwz","wyxz"]
+= ["xyzz"]
+
+[["x","y","x","y","x"],["y","x","y","x","y"],["x","y","x","y","x"],["y","x","y","x","y"],["x","y","x","y","x"]]
+["xyxyx","yxyxy","xyyxy"]
+= ["xyxyx","yxyxy"]
+
+[["a","b","c"],["d","e","f"],["g","h","i"],["j","k","l"],["m","n","o"]]
+["abc","def","ghi","jkl","mno","adg","beh","cfi","amk","bnl","co"]
+= ["abc","adg","beh","cfi","def","ghi","jkl","mno"]
+
+[["z","a","b","c"],["z","e","f","g"],["z","h","i","j"],["z","k","l","m"]]
+["zafe","zjih","zmkl","zabc","zefg","zihj","zkjg","zlif","zzzz"]
+= ["zabc","zzzz","zefg"]
+
+[["p","e","a"],["e","r","a"],["a","n","a"],["n","l","a"]]
+["pear","peal","pale","pan","lane","paler","panel","paren","pare","parel","parer"]
+= []
+
+[["z","z","z","z","z"],["z","z","z","z","z"],["z","z","z","z","z"],["z","z","z","z","z"],["z","z","z","z","z"]]
+["zzzzz","zzzzzz","zzzzzzz"]
+= ["zzzzz","zzzzzz","zzzzzzz"]
+
+[["a","b","c","d","e"],["f","g","h","i","j"],["k","l","m","n","o"],["p","q","r","s","t"],["u","v","w","x","y"]]
+["cat","dog","bat","rat","mat"]
+= []
+
+[["m","a","r","t"],["a","t","e","n"],["r","e","t","a"],["t","a","n","e"]]
+["mart","rate","tane","tart","ten","mate","ment","taen","meta","atma"]
+= ["mart","mate","rate","tart","ten","tane","taen"]
+
+[["o","a","a","n"],["e","t","a","e"],["i","h","k","r"],["i","f","l","v"],["g","h","i","j"]]
+["oath","pea","eat","rain","ghij","gfedcba","nihao"]
+= ["oath","eat","ghij"]
+
+[["a","a","a","a","a"],["a","a","a","a","a"],["a","a","a","a","a"],["a","a","a","a","a"],["a","a","a","a","a"]]
+["aaaaa","aaaaab","aaaaac","aaaaad"]
+= ["aaaaa"]
+
+[["m","y","b","a","b","y"],["x","x","x","x","x","x"],["x","o","a","a","a","x"],["x","x","x","x","x","x"],["m","y","b","a","b","y"]]
+["baby","my","by","ma"]
+= ["my","baby","by"]
+
+[["a","a","a","a","a","a"],["a","a","a","a","a","a"],["a","a","a","a","a","a"],["a","a","a","a","a","a"],["a","a","a","a","a","a"]]
+["aaaaa","aaaaaa","aaaaaaaa"]
+= ["aaaaa","aaaaaa","aaaaaaaa"]
+
+[["o","a","a","n"],["e","t","a","e"],["i","h","k","r"],["i","f","l","v"]]
+["oath","pea","eat","rain","oathk","vli","hek","tae","rat","iate","tier","neif","heat"]
+= ["oath","oathk","tae","eat"]
+
+[["a","b","c","d","e"],["f","g","h","i","j"],["k","l","m","n","o"],["p","q","r","s","t"],["u","v","w","x","y"]]
+["abcde","fghij","klmno","pqrst","uvwxy","ajgtw","bsmr"]
+= ["abcde","fghij","klmno","pqrst","uvwxy"]
+
+[["a","b","c","d","e","f"],["g","h","i","j","k","l"],["m","n","o","p","q","r"],["s","t","u","v","w","x"],["y","z","a","b","c","d"]]
+["abcdefghij","mnopqrstuv","wxyzabcd"]
+= []
+
+[["a","a","a","a","a","a"],["a","a","a","a","a","a"],["a","a","a","a","a","a"],["a","a","a","a","a","a"],["a","a","a","a","a","a"]]
+["aaaaa","aaaaaa","aaaaaaaa","aaaaaaa"]
+= ["aaaaa","aaaaaa","aaaaaaa","aaaaaaaa"]
+
+[["a","b","c","d","e"],["f","g","h","i","j"],["k","l","m","n","o"],["p","q","r","s","t"],["u","v","w","x","y"]]
+["abcdefg","hijklmn","opqrstu","vwxyz","abgmvxz","abcdefghi","pqrstuvwy"]
+= []
+
+[["a","b","c"],["d","e","f"],["g","h","i"],["j","k","l"],["m","n","o"]]
+["abc","def","ghi","jkl","mno","adgjm","behkn","cfilor","aeim","bfjn","cgko","ahko","bdil","cehn","aflo","bgkn","chim"]
+= ["abc","adgjm","behkn","def","ghi","jkl","mno"]

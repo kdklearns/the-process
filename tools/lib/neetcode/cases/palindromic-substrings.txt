@@ -1,0 +1,400 @@
+Palindromic Substrings
+input: s
+
+class Solution {
+    public int countSubstrings(String s) {
+
+    }
+}
+
+cases:
+
+"abc"
+= 3
+
+"aaa"
+= 6
+
+"a"
+= 1
+
+"aa"
+= 3
+
+"ab"
+= 2
+
+"aba"
+= 4
+
+"abba"
+= 6
+
+"abca"
+= 4
+
+"noon"
+= 6
+
+"aaaaa"
+= 15
+
+"abcba"
+= 7
+
+"babad"
+= 7
+
+"civic"
+= 7
+
+"deeee"
+= 11
+
+"level"
+= 7
+
+"rotor"
+= 7
+
+"abccba"
+= 9
+
+"abcdef"
+= 6
+
+"banana"
+= 10
+
+"aaaaaaa"
+= 28
+
+"aabbbaa"
+= 14
+
+"abababa"
+= 16
+
+"abacaba"
+= 12
+
+"abbaeae"
+= 11
+
+"abcbaba"
+= 11
+
+"abcdcba"
+= 10
+
+"abcdefg"
+= 7
+
+"atoyota"
+= 10
+
+"deified"
+= 10
+
+"levelup"
+= 9
+
+"racecar"
+= 10
+
+"abbaabba"
+= 16
+
+"abcddcba"
+= 12
+
+"noonnoon"
+= 16
+
+"xyzzzyzx"
+= 13
+
+"aaaaabaaa"
+= 25
+
+"aaaaabbbb"
+= 25
+
+"abcbabcba"
+= 17
+
+"abccbaabc"
+= 15
+
+"abcdedcba"
+= 13
+
+"bcbcbcbcb"
+= 25
+
+"xxyyyxyxx"
+= 17
+
+"aaaaaaaaaa"
+= 55
+
+"aaaaaabbbb"
+= 31
+
+"abaaabaaab"
+= 24
+
+"ababababab"
+= 30
+
+"abbaabbaba"
+= 20
+
+"abbabababa"
+= 24
+
+"abcdeedcba"
+= 15
+
+"babcbabcba"
+= 20
+
+"civiccivic"
+= 19
+
+"levellevel"
+= 19
+
+"levelmadam"
+= 14
+
+"noonabnoon"
+= 14
+
+"rotorrotor"
+= 19
+
+"xyxzyxyzyx"
+= 15
+
+"xyzyxzyzyx"
+= 14
+
+"aabbccddeee"
+= 18
+
+"abcdefedcba"
+= 16
+
+"abracadabra"
+= 13
+
+"madamimadam"
+= 20
+
+"rotorcarrot"
+= 14
+
+"aabbabaabbaa"
+= 23
+
+"aabbcccbbbaa"
+= 23
+
+"aabbccccbbaa"
+= 26
+
+"aabbccddeeff"
+= 18
+
+"abacdfgdcaba"
+= 14
+
+"abccbaabccba"
+= 24
+
+"acdcacdcacdc"
+= 27
+
+"deifiedrotor"
+= 17
+
+"madamracecar"
+= 17
+
+"noonhighnoon"
+= 16
+
+"noonnoonnoon"
+= 30
+
+"steponnopets"
+= 18
+
+"zyzzyzzyzyzy"
+= 29
+
+"abcababcababc"
+= 17
+
+"amoreinimorac"
+= 14
+
+"racecarbanana"
+= 20
+
+"aabbbaaabbbaaa"
+= 37
+
+"aabbcccbbbbaaa"
+= 30
+
+"aabbccddeeffgg"
+= 21
+
+"abaaabbaaabaaa"
+= 35
+
+"abacdfgdcababa"
+= 19
+
+"abccbaabcbaabc"
+= 28
+
+"abcdcbaabcdcba"
+= 27
+
+"bcbcbcbcbcbcbc"
+= 56
+
+"leveloneeleven"
+= 19
+
+"madaminnakayak"
+= 20
+
+"racecarracecar"
+= 27
+
+"xyzyzyxzyzyzyx"
+= 25
+
+"zxcvbnmmnbvcxz"
+= 21
+
+"abacabadabacaba"
+= 32
+
+"abacbacbacbacba"
+= 16
+
+"abcbaabcbaabcba"
+= 36
+
+"levellevellevel"
+= 36
+
+"noonracecarrace"
+= 24
+
+"rotorrotorrotor"
+= 36
+
+"xyxxyxyxxyxyxyx"
+= 40
+
+"abcbaabccbaabcba"
+= 34
+
+"abcddcbaabcddcba"
+= 32
+
+"noonnoonnoonnoon"
+= 48
+
+"racecarannakayak"
+= 25
+
+"xyzyzyzyzyzyzyzy"
+= 65
+
+"abcdefghihgfedcba"
+= 25
+
+"madaminnadammadam"
+= 27
+
+"rotorcentralrotor"
+= 21
+
+"xyzzyxzyxzyzyxzyz"
+= 23
+
+"abccbaabccbaabccba"
+= 45
+
+"qwertyuiopoiuytrewq"
+= 28
+
+"aabbccddeeaabbccddee"
+= 30
+
+"abcbaabcbaabcbaabcba"
+= 58
+
+"rotorrotorrotorrotor"
+= 58
+
+"thisisnotapalindrome"
+= 23
+
+"zzzzzzzzzzzzzzzzzzzz"
+= 210
+
+"aabbccddeeeeeddccbbaa"
+= 47
+
+"aabbccddeeefffggghhhh"
+= 40
+
+"amanaplanacanalpanama"
+= 37
+
+"racecarracecarracecar"
+= 51
+
+"abcdefgfeijklmmlkjihgf"
+= 29
+
+"xyxzyzyzyxzyzyxzyzyxzyx"
+= 34
+
+"abacdfgdcabaabacdfgdcaba"
+= 33
+
+"bbaabbccddeebbaabbccddee"
+= 40
+
+"civicciviccivicciviccivic"
+= 85
+
+"abcdefgfedcbafedcbagfedcba"
+= 32
+
+"zxcvbnmmlkjhgfdsapoiuytrewq"
+= 28
+
+"racecarracecarracecarracecar"
+= 82
+
+"abacdfgdcabaabacdfgdcabaabacdfgdcaba"
+= 52
+
+"abcdefgfedcbafedcbagfedcbafedcbagfedcba"
+= 45
+
+"aabbccddeeffgghhiijjkkllmmnnooppqqrrssttuuvvwwxxyyzz"
+= 78
+
+"aabbccddeeffgghhiijjkkllmmnnooppqqrrssttuuvvwwxxyyzzzzzzzzzzz"
+= 141

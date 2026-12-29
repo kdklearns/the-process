@@ -1,0 +1,386 @@
+Valid Anagram
+input: s, t
+
+class Solution {
+    public boolean isAnagram(String s, String t) {
+
+    }
+}
+
+cases:
+
+"anagram"
+"nagaram"
+= true
+
+"rat"
+"car"
+= false
+
+"a"
+"a"
+= true
+
+"a"
+"b"
+= false
+
+"a"
+"aa"
+= false
+
+"a"
+"ab"
+= false
+
+"aa"
+"a"
+= false
+
+"ab"
+"a"
+= false
+
+"aa"
+"aa"
+= true
+
+"aa"
+"ab"
+= false
+
+"ab"
+"aa"
+= false
+
+"ab"
+"ab"
+= true
+
+"ab"
+"ba"
+= true
+
+"ab"
+"aabb"
+= false
+
+"abc"
+"cba"
+= true
+
+"abc"
+"def"
+= false
+
+"abc"
+"abcd"
+= false
+
+"aacc"
+"ccac"
+= false
+
+"abcd"
+"abce"
+= false
+
+"abcd"
+"dcba"
+= true
+
+"noon"
+"noon"
+= true
+
+"apple"
+"pale"
+= false
+
+"abcde"
+"edcba"
+= true
+
+"adobe"
+"abode"
+= true
+
+"hello"
+"bello"
+= false
+
+"night"
+"thing"
+= true
+
+"aaaaaa"
+"aaaaa"
+= false
+
+"aabbcc"
+"aabbc"
+= false
+
+"aabbcc"
+"abcabc"
+= true
+
+"aabbcc"
+"ccbbaa"
+= true
+
+"abacax"
+"aacxab"
+= true
+
+"listen"
+"silent"
+= true
+
+"xxyyzz"
+"zzxxyy"
+= true
+
+"fluster"
+"restful"
+= true
+
+"racecar"
+"carrace"
+= true
+
+"racecar"
+"racecar"
+= true
+
+"theeyes"
+"theysee"
+= true
+
+"thirty"
+"typhrirt"
+= false
+
+"anagram"
+"nagarams"
+= false
+
+"aabbccdd"
+"ddbbaacc"
+= true
+
+"triangle"
+"integral"
+= true
+
+"aaabbbccc"
+"bbbaaacc"
+= false
+
+"anananana"
+"naanaanna"
+= true
+
+"dormitory"
+"dirtyroom"
+= true
+
+"ababababab"
+"bababababa"
+= true
+
+"abcdeabced"
+"abcedabcde"
+= true
+
+"astronomer"
+"moonstarer"
+= true
+
+"elevenplus"
+"twelvestop"
+= false
+
+"mississippi"
+"mississipi"
+= false
+
+"mississippi"
+"ssmissippii"
+= true
+
+"abcabcabcabc"
+"cbacbacbacba"
+= true
+
+"abcdabcdabcd"
+"dcbaabcdabcd"
+= true
+
+"anagrammatic"
+"icnagarammat"
+= true
+
+"conversation"
+"voicesranton"
+= true
+
+"nematocysts"
+"cytoplasmnets"
+= false
+
+"schoolmaster"
+"theclassroom"
+= true
+
+"punishments"
+"ninepunishment"
+= false
+
+"elevenpluszwo"
+"twelvezillion"
+= false
+
+"embarrassing"
+"backgroundsere"
+= false
+
+"questionnaire"
+"reinquirequest"
+= false
+
+"unitedstates"
+"adtenisestatesu"
+= false
+
+"anagramanagram"
+"nagaramnagaram"
+= true
+
+"notanagramhere"
+"anagramherenot"
+= true
+
+"samecharacters"
+"charactersames"
+= true
+
+"thisisananagram"
+"isanagramthis"
+= false
+
+"abacabadabacaba"
+"bacabacabacaba"
+= false
+
+"thisisananagram"
+"isananagramthis"
+= true
+
+"uniqueanagram"
+"nagramuniqueanagram"
+= false
+
+"uniquecharacters"
+"uniquecharactersx"
+= false
+
+"anagramatically"
+"gramaticallyanagram"
+= false
+
+"pythonprogramming"
+"nohtypgnimmargorp"
+= true
+
+"thisisanagramtest"
+"agamnartisiesttst"
+= false
+
+"ababababababababab"
+"bababababababababa"
+= true
+
+"abcabcabcabcabcabc"
+"abcabcabcabcabcabc"
+= true
+
+"anagramanagramanagram"
+"nagaramnagaramnagaram"
+= true
+
+"repeatedcharactershere"
+"repeatedcharactershere"
+= true
+
+"abcdefghijklmnopqrstuvwxyz"
+"zyxwvutsrqponmlkjihgfedcba"
+= true
+
+"qwertyuiopasdfghjklzxcvbnm"
+"mnbvcxzlkjhgfdsapoiuytrewq"
+= true
+
+"aquickbrownfoxjumpsoverthelazydog"
+"quickbrownfoxjumpsoverthelazygod"
+= false
+
+"aquickbrownfoxjumpsoverthelazydog"
+"quickbrownfoxjumpsoverthelazydoga"
+= true
+
+"aquickbrownfoxjumpsoverthelazydog"
+"thelazydogjumpsoveraquickbrownfox"
+= true
+
+"thequickbrownfoxjumpsoverthelazydog"
+"thequickbrownfoxjumpsoverthelazygod"
+= true
+
+"thequickbrownfoxjumpsoverthelazydog"
+"godzylathedelvropmusfixnworbquickthe"
+= false
+
+"thisisaverylongstringthatwearetesting"
+"averylongstringthatwearetestingthisis"
+= true
+
+"aabbccddeeffgghhiijjkkllmmnnooppqqrrssttuuvvwwxxyyzz"
+"zyxwvutsrqponmlkjihgfedcba"
+= false
+
+"aabbccddeeffgghhiijjkkllmmnnooppqqrrssttuuvvwwxxyyzz"
+"zzxxyywwvvuuttssrrqqppoonnmmllkkjjiihhggffeeddccbbaa"
+= true
+
+"aabbccddeeffgghhiijjkkllmmnnooppqqrrssttuuvvwwxxyyzz"
+"zzyyxxwwvvuuttrrssqqppoonnmmllkkjjiihhggffeeddccbbaa"
+= true
+
+"aabbccddeeffgghhiijjkkllmmnnooppqqrrssttuuvvwwxxyyzz"
+"zzyyxxwwvvuuttssrrqqppoonnmmllkkjjiihhggeeffddeebbaa"
+= false
+
+"aabbccddeeffgghhiijjkkllmmnnooppqqrrssttuuvvwwxxyyzz"
+"zzzyyxwwvvuuttssrrqqppoonnmlkkjjiihhggffeeeeddccbaab"
+= false
+
+"abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz"
+"zyxwvutsrqponmlkjihgfedcbazyxwvutsrqponmlkjihgfedcba"
+= true
+
+"aabbccddeeffgghhiijjkkllmmnnooppqqrrssttuuvvwwxxyyzz"
+"zzyyxxwwvvuuttssrrqqppoonnmmllkkjjiihhggeeffddccbbbaa"
+= false
+
+"aabbccddeeffgghhiijjkkllmmnnooppqqrrssttuuvvwwxxyyzz"
+"zzyyxxwwvvuuttsrqponmlkjihgfedcbazyxwvutsrqponmlkjihgfedcbaa"
+= false
+
+"aabbccddeeffgghhiijjkkllmmnnooppqqrrssttuuvvwwxxyyzz"
+"zzyxwvuttsrqponmlkjihgfeddcbaabbccddeeffgghhiijjkkllmmnnooppqqrrss"
+= false
+
+"aaaabbbbccccddddeeeeffffgggghhhhiiiijjjjkkkkllllmmmmnnnnooooppppqqqqrrrrssssttttuuuuvvvvwwwwxxxxyyyyzzzz"
+"zzzzyyyxxxwwwwvvvvuuuuttttssssrrrrqqqqppppooooonnnnmmmmllllkkkkjjjjiiiigggghhhhffffffeeeeeeeeddccccbbbbaaaa"
+= false

@@ -1,0 +1,466 @@
+Longest Happy String
+input: a, b, c
+answer: any happy string of that length
+
+class Solution {
+    public String longestDiverseString(int a, int b, int c) {
+
+    }
+}
+
+cases:
+
+1
+1
+7
+= "ccaccbcc"
+
+7
+1
+0
+= "aabaa"
+
+0
+0
+1
+= "c"
+
+0
+0
+3
+= "cc"
+
+0
+5
+5
+= "bcbcbcbcbc"
+
+1
+1
+1
+= "abc"
+
+1
+1
+2
+= "cabc"
+
+1
+1
+5
+= "ccaccbc"
+
+1
+2
+1
+= "babc"
+
+1
+2
+3
+= "cbcabc"
+
+2
+1
+1
+= "aabc"
+
+2
+2
+2
+= "abcabc"
+
+2
+3
+5
+= "ccbcabcabc"
+
+3
+2
+1
+= "aababc"
+
+3
+3
+3
+= "abcabcabc"
+
+3
+3
+4
+= "cabcabcabc"
+
+3
+3
+9
+= "ccaccbccacbcabc"
+
+3
+7
+5
+= "bbcbbcabcabcabc"
+
+4
+4
+3
+= "ababcabcabc"
+
+4
+4
+5
+= "cabcabcabcabc"
+
+5
+0
+5
+= "acacacacac"
+
+5
+2
+2
+= "aabaacabc"
+
+5
+3
+2
+= "aabaabcabc"
+
+5
+4
+4
+= "aabcabcabcabc"
+
+5
+5
+0
+= "ababababab"
+
+5
+5
+4
+= "ababcabcabcabc"
+
+5
+5
+5
+= "abcabcabcabcabc"
+
+6
+6
+6
+= "abcabcabcabcabcabc"
+
+6
+7
+8
+= "cbcabcabcabcabcabcabc"
+
+7
+8
+9
+= "cbcabcabcabcabcabcabcabc"
+
+8
+8
+8
+= "abcabcabcabcabcabcabcabc"
+
+9
+8
+7
+= "aababcabcabcabcabcabcabc"
+
+10
+1
+1
+= "aabaacaa"
+
+5
+5
+10
+= "ccaccbccabcabcabcabc"
+
+90
+5
+5
+= "aabaacaabaacaabaacaabaacaabaacaa"
+
+99
+1
+0
+= "aabaa"
+
+0
+0
+100
+= "cc"
+
+0
+10
+10
+= "bcbcbcbcbcbcbcbcbcbc"
+
+0
+100
+0
+= "bb"
+
+0
+50
+50
+= "bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc"
+
+1
+1
+100
+= "ccaccbcc"
+
+1
+100
+1
+= "bbabbcbb"
+
+10
+10
+1
+= "ababababababababababc"
+
+10
+10
+5
+= "ababababababcabcabcabcabc"
+
+10
+5
+15
+= "ccaccaccaccacacabcabcabcabcabc"
+
+100
+0
+0
+= "aa"
+
+15
+15
+1
+= "abababababababababababababababc"
+
+15
+15
+5
+= "abababababababababababcabcabcabcabc"
+
+15
+5
+10
+= "aacaacaacaacaacabcabcabcabcabc"
+
+50
+50
+0
+= "abababababababababababababababababababababababababababababababababababababababababababababababababab"
+
+50
+50
+1
+= "ababababababababababababababababababababababababababababababababababababababababababababababababababc"
+
+60
+40
+0
+= "aabaabaabaabaabaabaabaabaabaabaabaabaabaabaabaabaabaabaabaababababababababababababababababababababab"
+
+60
+40
+5
+= "aabaabaabaabaabaabaabaabaabaabaabaabaabaabaabaabaabaabaabaabababababababababababababababababcabcabcabcabc"
+
+10
+10
+10
+= "abcabcabcabcabcabcabcabcabcabc"
+
+10
+10
+15
+= "ccaccbccabcabcabcabcabcabcabcabcabc"
+
+10
+10
+20
+= "ccaccbccaccbccaccbcabcabcabcabcabcabcabc"
+
+10
+20
+10
+= "bbabbcbbabbcbbabbcbabcabcabcabcabcabcabc"
+
+10
+45
+45
+= "bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcabcabcabcabcabcabcabcabcabcabc"
+
+15
+15
+10
+= "ababababababcabcabcabcabcabcabcabcabcabc"
+
+15
+15
+15
+= "abcabcabcabcabcabcabcabcabcabcabcabcabcabcabc"
+
+15
+20
+10
+= "bbabbabbabbabababcabcabcabcabcabcabcabcabcabc"
+
+20
+10
+10
+= "aabaacaabaacaabaacaabcabcabcabcabcabcabc"
+
+20
+10
+15
+= "aacaacaacaacaacabcabcabcabcabcabcabcabcabcabc"
+
+20
+19
+18
+= "aababcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabc"
+
+20
+20
+10
+= "abababababababababababcabcabcabcabcabcabcabcabcabc"
+
+20
+20
+19
+= "ababcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabc"
+
+20
+25
+20
+= "bbabbcbbabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabc"
+
+20
+30
+20
+= "bbabbcbbabbcbbabbcbabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabc"
+
+24
+25
+25
+= "bcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabc"
+
+25
+25
+24
+= "ababcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabc"
+
+25
+25
+25
+= "abcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabc"
+
+30
+20
+10
+= "aabaabaabaabaabaabaabaabaabaababcabcabcabcabcabcabcabcabcabc"
+
+30
+25
+45
+= "ccaccaccaccaccaccaccbccaccbccaccbcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabc"
+
+30
+30
+20
+= "abababababababababababcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabc"
+
+30
+30
+30
+= "abcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabc"
+
+33
+33
+33
+= "abcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabc"
+
+33
+33
+34
+= "cabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabc"
+
+33
+34
+33
+= "babcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabc"
+
+34
+33
+33
+= "aabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabc"
+
+34
+34
+32
+= "abababcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabc"
+
+40
+20
+40
+= "acacacacacacacacacacacacacacacacacacacacabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabc"
+
+40
+30
+30
+= "aabaacaabaacaabaacaabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabc"
+
+45
+10
+45
+= "acacacacacacacacacacacacacacacacacacacacacacacacacacacacacacacacacacacabcabcabcabcabcabcabcabcabcabc"
+
+45
+45
+10
+= "ababababababababababababababababababababababababababababababababababababcabcabcabcabcabcabcabcabcabc"
+
+49
+50
+51
+= "cbcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabc"
+
+50
+30
+20
+= "aabaabaabaabaabaabaabaabaabaabaabaacaabaacaabaacaabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabc"
+
+50
+50
+50
+= "abcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabc"
+
+51
+50
+49
+= "aababcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabc"
+
+99
+99
+99
+= "abcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabc"
+
+100
+50
+50
+= "aabaacaabaacaabaacaabaacaabaacaabaacaabaacaabaacaabaacaabaacaabaacaabaacaabaacaabaacaabaacaabaacaabacabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabc"
+
+100
+100
+100
+= "abcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabc"

@@ -1,0 +1,340 @@
+Range Sum Query 2D - Immutable
+
+class NumMatrix {
+
+    public NumMatrix(int[][] matrix) {
+
+    }
+
+    public int sumRegion(int row1, int col1, int row2, int col2) {
+
+    }
+}
+
+/**
+ * Your NumMatrix object will be instantiated and called as such:
+ * NumMatrix obj = new NumMatrix(matrix);
+ * int param_1 = obj.sumRegion(row1,col1,row2,col2);
+ */
+
+cases:
+
+["NumMatrix","sumRegion","sumRegion","sumRegion"]
+[[[[3,0,1,4,2],[5,6,3,2,1],[1,2,0,1,5],[4,1,0,1,7],[1,0,3,0,5]]],[2,1,4,3],[1,1,2,2],[1,2,2,4]]
+= [null,8,11,12]
+
+["NumMatrix","sumRegion","sumRegion"]
+[[[[-9,-2,8,-8]]],[0,0,0,1],[0,1,0,3]]
+= [null,-11,-2]
+
+["NumMatrix","sumRegion","sumRegion"]
+[[[[-7,6],[-3,-1]]],[0,0,0,1],[1,0,1,1]]
+= [null,-1,-4]
+
+["NumMatrix","sumRegion","sumRegion"]
+[[[[-2307],[-3101]]],[1,0,1,0],[1,0,1,0]]
+= [null,-3101,-3101]
+
+["NumMatrix","sumRegion","sumRegion"]
+[[[[-9],[9],[1],[3],[2]]],[1,0,1,0],[1,0,1,0]]
+= [null,9,9]
+
+["NumMatrix","sumRegion","sumRegion"]
+[[[[2],[-2],[-6],[7],[-4]]],[2,0,3,0],[2,0,3,0]]
+= [null,1,1]
+
+["NumMatrix","sumRegion","sumRegion"]
+[[[[4,9,5,-9],[-1,8,9,-2]]],[0,1,1,3],[0,2,0,2]]
+= [null,20,5]
+
+["NumMatrix","sumRegion","sumRegion"]
+[[[[-9],[-3],[-1],[7],[-5]]],[0,0,2,0],[3,0,4,0]]
+= [null,-13,2]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion"]
+[[[[-8011]]],[0,0,0,0],[0,0,0,0],[0,0,0,0]]
+= [null,-8011,-8011,-8011]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion"]
+[[[[-8],[-4]]],[0,0,0,0],[1,0,1,0],[0,0,0,0]]
+= [null,-8,-4,-8]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion"]
+[[[[0,9],[1,4]]],[1,0,1,0],[0,0,1,1],[0,1,1,1]]
+= [null,1,14,13]
+
+["NumMatrix","sumRegion","sumRegion"]
+[[[[842,2396,-8801],[3602,4135,3027]]],[1,0,1,2],[0,1,1,1]]
+= [null,10764,6531]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion"]
+[[[[-3,4],[-5,-1]]],[1,0,1,0],[0,0,0,0],[0,1,1,1]]
+= [null,-5,-3,3]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion"]
+[[[[-3623],[2320]]],[1,0,1,0],[0,0,0,0],[1,0,1,0]]
+= [null,2320,-3623,2320]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion"]
+[[[[5252],[-1885],[-9432]]],[0,0,1,0],[1,0,2,0],[2,0,2,0]]
+= [null,3367,-11317,-9432]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion"]
+[[[[1297,-7491,-3911,-238]]],[0,3,0,3],[0,0,0,3],[0,1,0,2]]
+= [null,-238,-10343,-11402]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion"]
+[[[[4,0,6],[2,1,1],[5,-6,-9]]],[1,0,2,2],[2,0,2,1],[2,2,2,2]]
+= [null,-6,-1,-9]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[-6]]],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]
+= [null,-6,-6,-6,-6]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion"]
+[[[[8356,-6242,5737,-5390,2786]]],[0,3,0,4],[0,0,0,1],[0,2,0,4]]
+= [null,-2604,2114,3133]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[-4520]]],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]
+= [null,-4520,-4520,-4520,-4520]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[-5,1,-3]]],[0,0,0,1],[0,0,0,1],[0,0,0,2],[0,0,0,2]]
+= [null,-4,-4,-7,-7]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion"]
+[[[[8,7],[6,3],[-1,2],[8,-5],[4,3]]],[0,0,4,1],[2,0,2,1],[1,1,2,1]]
+= [null,35,1,5]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[2],[2],[8]]],[0,0,0,0],[1,0,2,0],[0,0,0,0],[0,0,2,0]]
+= [null,2,10,2,12]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[-1,-8],[-3,7]]],[0,0,1,1],[0,1,1,1],[0,0,0,1],[0,0,0,1]]
+= [null,-5,-1,-9,-9]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion"]
+[[[[8510,-4738],[-5532,-7164],[6350,4445]]],[0,0,0,1],[2,0,2,1],[0,0,2,1]]
+= [null,3772,10795,1871]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[-4,5],[-2,6],[8,1]]],[0,0,2,1],[0,1,0,1],[0,0,1,1],[1,0,1,1]]
+= [null,14,5,5,4]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[8,-5],[0,2],[-4,-8]]],[0,0,1,1],[0,0,1,1],[0,0,2,0],[1,0,1,1]]
+= [null,5,5,4,2]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[2],[3],[7],[-2],[-9]]],[0,0,1,0],[2,0,4,0],[0,0,1,0],[0,0,3,0]]
+= [null,5,-4,5,10]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion"]
+[[[[-9,-5,9],[6,5,-8],[-6,-2,4],[0,7,5],[1,6,9]]],[1,2,4,2],[1,1,3,1],[1,0,4,2]]
+= [null,10,10,27]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[7273],[4]]],[0,0,0,0],[0,0,1,0],[0,0,1,0],[0,0,0,0],[0,0,1,0]]
+= [null,7273,7277,7277,7273,7277]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[8,8,6],[-2,8,8],[3,1,-9],[-9,8,5]]],[3,1,3,1],[0,1,2,2],[0,0,2,1],[0,0,1,0]]
+= [null,8,22,26,6]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[1242,6236,-5933],[6867,-6921,-1330]]],[1,0,1,1],[0,0,0,2],[0,0,0,2],[1,0,1,1]]
+= [null,-54,1545,1545,-54]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[-1013],[-3797],[-5684],[7108],[-8098]]],[0,0,0,0],[1,0,2,0],[1,0,4,0],[0,0,2,0]]
+= [null,-1013,-9481,-10471,-10494]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[2,1],[-5,-2],[5,2]]],[0,0,2,1],[0,0,1,1],[1,0,1,1],[1,0,2,0],[1,0,2,1]]
+= [null,3,-4,-7,0,0]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[-9,-4,8],[2,0,2],[0,1,2]]],[1,1,2,1],[1,2,2,2],[0,0,1,1],[1,1,2,2],[1,0,1,1]]
+= [null,1,4,-11,5,2]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion"]
+[[[[5,-1,-3,-3,6],[0,-8,-8,-6,-8],[2,5,4,5,0],[5,3,9,0,-6],[5,5,-4,-8,2]]],[2,0,3,0],[2,1,2,4],[0,1,0,2]]
+= [null,7,14,-4]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[-5,3]]],[0,1,0,1],[0,1,0,1],[0,1,0,1],[0,0,0,1],[0,0,0,1],[0,0,0,1]]
+= [null,3,3,3,-2,-2,-2]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[-322,96]]],[0,0,0,1],[0,1,0,1],[0,0,0,1],[0,0,0,0],[0,0,0,1],[0,0,0,1]]
+= [null,-226,96,-226,-322,-226,-226]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[-3,8,9,-9]]],[0,1,0,3],[0,1,0,3],[0,2,0,3],[0,0,0,1],[0,1,0,3],[0,0,0,2]]
+= [null,8,8,0,5,8,14]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[-2431,-69,-2925,4837,3206],[-3700,8941,-1131,-8203,343]]],[0,0,1,1],[0,0,0,4],[0,2,0,4],[0,0,0,4]]
+= [null,2741,2618,5118,2618]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[-4,-2],[-7,7]]],[0,0,1,1],[0,0,1,1],[0,0,0,1],[0,0,1,1],[0,0,1,1],[1,1,1,1]]
+= [null,-6,-6,-6,-6,-6,7]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[1,8],[-7,1],[-2,-2],[2,-2]]],[2,0,2,0],[1,0,2,0],[3,0,3,0],[0,1,0,1],[1,0,2,1],[1,0,2,1]]
+= [null,-2,-9,2,8,-10,-10]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[-4,3,8]]],[0,1,0,2],[0,0,0,1],[0,2,0,2],[0,0,0,2],[0,1,0,1],[0,0,0,2],[0,0,0,1]]
+= [null,11,-1,8,7,3,7,-1]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[1],[-1]]],[0,0,0,0],[1,0,1,0],[1,0,1,0],[1,0,1,0],[0,0,0,0],[1,0,1,0],[1,0,1,0]]
+= [null,1,-1,-1,-1,1,-1,-1]
+
+["NumMatrix","sumRegion","sumRegion"]
+[[[[-3705,-3730,7085,-589,-9635],[-8005,-4476,2601,6151,-6246],[2217,-5508,-2887,-8769,7053],[-6334,5060,-9265,-4845,-8383]]],[2,1,3,3],[0,0,3,4]]
+= [null,-26214,-52210]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[-6,7,-4,0,-7],[-3,-2,5,1,-9],[0,2,6,-8,-5],[-6,3,-3,-8,-3]]],[2,0,3,3],[2,0,3,1],[0,0,1,1],[2,0,3,1],[3,1,3,2]]
+= [null,-14,-1,-4,-1,0]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[6,1,-8],[-5,1,5],[5,-3,-8],[-5,-9,-1]]],[3,0,3,0],[2,0,2,0],[1,1,1,2],[2,1,3,2],[2,1,3,2],[0,0,2,2]]
+= [null,-5,5,6,-21,-21,-6]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[-4],[-4],[9],[5]]],[0,0,3,0],[1,0,2,0],[2,0,3,0],[1,0,2,0],[3,0,3,0],[0,0,3,0],[0,0,1,0]]
+= [null,6,5,14,5,5,6,-8]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[4454,-4011,3466]]],[0,0,0,1],[0,1,0,2],[0,0,0,0],[0,0,0,0],[0,0,0,2],[0,0,0,2],[0,1,0,2]]
+= [null,443,-545,4454,4454,3909,3909,-545]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[2,5,-7,-2],[-6,-6,4,2],[4,-1,3,0],[5,-7,6,6]]],[0,0,1,2],[0,2,2,3],[0,0,0,3],[1,0,1,2],[1,0,2,0],[0,0,3,1]]
+= [null,-8,0,-2,-8,-2,-4]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[2331,1828,6280,-671,423]]],[0,0,0,4],[0,1,0,2],[0,2,0,4],[0,0,0,2],[0,1,0,2],[0,2,0,4],[0,0,0,4]]
+= [null,10191,8108,6032,10439,8108,6032,10191]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[-3,-3,-2],[-1,-4,-6],[7,2,-3],[7,-1,6],[1,-6,3]]],[0,0,4,2],[0,0,4,0],[1,0,3,2],[3,0,4,1],[2,0,4,1],[3,1,4,2]]
+= [null,-3,11,7,1,10,2]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[5,7,7,2],[8,-2,0,8],[-9,7,3,-1]]],[0,0,0,0],[0,1,1,2],[1,0,1,2],[0,0,0,1],[1,1,2,1],[1,2,1,2],[0,2,1,2]]
+= [null,5,12,6,12,5,0,7]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[3,0,0,0,3]]],[0,0,0,0],[0,0,0,2],[0,0,0,3],[0,1,0,3],[0,0,0,1],[0,0,0,0],[0,4,0,4],[0,0,0,3]]
+= [null,3,3,3,0,3,3,3,3]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[-6,8,8,0],[0,3,4,-1],[-9,9,5,-7]]],[1,3,2,3],[0,1,2,3],[1,0,1,2],[0,1,1,3],[0,0,1,2],[1,1,2,1],[1,0,2,3]]
+= [null,-8,29,7,22,17,12,4]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[-3,1,4,7],[-7,5,-6,0],[7,-6,-9,-3]]],[1,1,2,1],[1,0,1,3],[0,1,1,2],[0,0,1,1],[1,2,1,3],[0,0,2,1],[0,2,1,3]]
+= [null,-1,-8,4,-4,-6,-3,5]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[2592,-1768,-2869,115,-802],[-8844,-9849,4715,-5254,1276]]],[0,2,1,4],[0,1,0,1],[0,4,0,4],[0,2,1,3],[0,0,1,0],[0,3,1,4]]
+= [null,-2819,-1768,-802,-3293,-6252,-4665]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[-3390],[9758]]],[0,0,0,0],[0,0,1,0],[0,0,0,0],[0,0,1,0],[1,0,1,0],[0,0,1,0],[0,0,1,0],[0,0,1,0]]
+= [null,-3390,6368,-3390,6368,9758,6368,6368,6368]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[-6804],[-3914]]],[0,0,1,0],[1,0,1,0],[0,0,1,0],[1,0,1,0],[1,0,1,0],[1,0,1,0],[1,0,1,0],[1,0,1,0]]
+= [null,-10718,-3914,-10718,-3914,-3914,-3914,-3914,-3914]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[-4819,9058,5061,7622,-6838],[-1120,-4796,-5076,2681,-1682]]],[1,1,1,2],[0,1,1,2],[0,0,0,2],[0,1,0,1],[1,1,1,3],[0,4,1,4]]
+= [null,-9872,4247,9300,9058,-7191,-8520]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[9,9,3],[-4,0,-1]]],[0,0,1,1],[0,1,1,1],[0,0,0,2],[0,1,1,1],[0,0,1,0],[0,0,1,2],[0,1,1,2],[0,0,1,1]]
+= [null,14,9,21,9,5,16,11,14]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[-8],[-5],[-3],[-3]]],[0,0,1,0],[0,0,2,0],[0,0,3,0],[0,0,2,0],[1,0,1,0],[1,0,2,0],[2,0,2,0],[0,0,3,0]]
+= [null,-13,-16,-19,-16,-5,-8,-3,-19]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[7,7,-9,1],[3,4,-5,9],[2,-1,2,0],[4,-7,3,-6]]],[0,1,3,3],[0,1,0,1],[0,0,0,1],[2,0,3,3],[0,1,3,2],[0,0,3,1],[1,0,1,1]]
+= [null,-2,7,14,-3,-6,19,7]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[9519,5537,476],[9002,7395,6393],[-8194,-6062,2353],[4711,-6655,-8475]]],[2,0,3,2],[0,1,2,2],[0,1,0,2],[1,0,2,2],[3,0,3,1],[0,1,2,1]]
+= [null,-22322,16092,6013,10887,-1944,6870]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[7,-8,-8,7,6],[1,0,9,-6,-1],[-9,-5,6,-9,-2],[1,5,-9,4,-2],[-4,1,-4,-2,-8]]],[3,0,4,4],[1,0,4,1],[2,2,3,4],[1,4,4,4],[0,0,4,1],[1,2,2,2]]
+= [null,-18,-10,-12,-13,-11,15]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[-7],[-1],[6]]],[0,0,1,0],[0,0,1,0],[0,0,2,0],[2,0,2,0],[0,0,1,0],[1,0,2,0],[1,0,1,0],[1,0,2,0],[0,0,2,0]]
+= [null,-8,-8,-2,6,-8,5,-1,5,-2]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[-9,-5],[6,7]]],[0,0,1,1],[0,0,1,1],[0,1,1,1],[0,1,1,1],[0,0,1,0],[1,1,1,1],[0,0,0,1],[0,0,0,0],[0,0,1,0]]
+= [null,-1,-1,2,2,-3,7,-14,-9,-3]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[5,-1,-4,6,6]]],[0,0,0,0],[0,2,0,2],[0,1,0,3],[0,0,0,4],[0,3,0,3],[0,0,0,1],[0,2,0,2],[0,0,0,4],[0,3,0,4]]
+= [null,5,-4,1,12,6,4,-4,12,12]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[-1,-3],[-4,-1]]],[0,1,1,1],[0,1,1,1],[0,1,1,1],[0,1,0,1],[0,1,0,1],[0,0,1,1],[0,1,1,1],[1,0,1,1],[0,1,1,1]]
+= [null,-4,-4,-4,-3,-3,-9,-4,-5,-4]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[3954,8517,-6225,8200,989],[-807,8573,1774,-7408,6145],[6685,6352,-496,-7423,-3509]]],[0,0,1,4],[1,1,1,1],[0,0,0,2],[1,2,1,2],[0,2,1,3],[2,0,2,2]]
+= [null,23712,8573,6246,1774,-3659,12541]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[-1,6,4],[7,-2,-4]]],[0,1,1,1],[0,1,1,2],[0,0,1,0],[0,0,1,1],[0,0,0,1],[0,2,0,2],[1,0,1,1],[0,1,0,1],[0,0,1,1]]
+= [null,4,4,6,10,5,4,5,6,10]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[2,7,2,-4],[4,-1,9,-3]]],[0,0,1,0],[1,1,1,3],[0,0,0,1],[0,0,1,1],[0,1,1,2],[0,2,0,3],[0,0,1,0],[0,2,1,3],[0,0,1,2]]
+= [null,6,5,9,12,17,-2,6,4,23]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[-4,-6,5,0],[8,9,2,7],[1,-4,-9,3],[-3,6,-3,-5]]],[0,0,1,2],[1,1,3,2],[2,0,3,3],[0,2,2,3],[2,0,3,0],[0,1,0,2],[1,0,2,1],[0,0,1,1]]
+= [null,14,1,-14,8,-2,-1,14,7]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[7022,-6910],[-7889,-6145],[2749,9283],[-1700,459]]],[1,0,3,1],[0,1,2,1],[2,0,2,0],[1,0,1,1],[1,0,2,1],[0,0,3,1],[1,0,1,1],[3,0,3,0]]
+= [null,-3243,-3772,2749,-14034,-2002,-3131,-14034,-1700]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[-8841,-9534,3800,3991,-6653],[3596,-392,4884,-3577,-6510],[2742,3066,-2763,3452,-4542],[-7405,-2184,-7309,9621,4591]]],[0,0,2,2],[3,2,3,2],[0,0,2,1],[1,1,1,1],[1,0,3,1]]
+= [null,-3442,-7309,-9363,-392,-577]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[0,-3,-1,-5,-4],[7,8,-1,3,-5],[-4,4,7,5,7],[3,-6,0,-4,0]]],[1,0,3,0],[1,3,1,3],[2,3,3,4],[2,3,3,4],[0,0,2,1],[2,1,3,3],[3,1,3,2],[0,0,2,0]]
+= [null,6,3,8,8,12,6,-6,3]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[-7,5,9],[4,9,-4],[1,-9,5],[-1,-7,4]]],[0,1,1,2],[1,0,2,0],[2,0,2,1],[0,0,2,2],[3,1,3,1],[0,0,2,2],[1,1,3,2],[2,1,2,2],[2,1,2,2]]
+= [null,19,5,-8,13,-7,13,-2,-4,-4]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[-6,-7,9],[-8,1,7],[1,-2,1],[8,-2,1],[1,-8,-6]]],[0,2,1,2],[1,0,2,2],[2,1,4,2],[1,2,2,2],[1,1,2,2],[3,1,3,2],[2,1,4,2],[2,2,3,2],[0,1,0,1]]
+= [null,16,0,-16,8,7,-1,-16,2,-7]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[815,4300],[2428,120],[7062,-2817],[-8192,-563]]],[3,0,3,1],[0,0,2,1],[0,0,1,1],[0,0,1,1],[0,0,2,1],[0,0,2,0],[1,0,1,1],[2,0,3,1],[2,0,2,1]]
+= [null,-8755,11908,7663,7663,11908,10305,2548,-4510,4245]
+
+["NumMatrix","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion","sumRegion"]
+[[[[5479,-8728],[-4553,4698],[6148,-8894],[2857,4856],[-3818,9897]]],[2,0,4,1],[0,0,4,0],[0,1,3,1],[0,0,2,1],[0,1,2,1],[0,0,4,1],[3,1,3,1],[1,0,3,1],[1,1,3,1]]
+= [null,11046,6113,-8068,-5850,-12924,7942,4856,5112,660]

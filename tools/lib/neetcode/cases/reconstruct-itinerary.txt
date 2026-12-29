@@ -1,0 +1,220 @@
+Reconstruct Itinerary
+input: tickets
+
+class Solution {
+    public List<String> findItinerary(List<List<String>> tickets) {
+
+    }
+}
+
+cases:
+
+[["MUC","LHR"],["JFK","MUC"],["SFO","SJC"],["LHR","SFO"]]
+= ["JFK","MUC","LHR","SFO","SJC"]
+
+[["JFK","SFO"],["JFK","ATL"],["SFO","ATL"],["ATL","JFK"],["ATL","SFO"]]
+= ["JFK","ATL","JFK","SFO","ATL","SFO"]
+
+[["JFK","KUL"]]
+= ["JFK","KUL"]
+
+[["JFK","NRT"],["NRT","JFK"]]
+= ["JFK","NRT","JFK"]
+
+[["JFK","AAA"],["JFK","BBB"],["BBB","JFK"]]
+= ["JFK","BBB","JFK","AAA"]
+
+[["JFK","KUL"],["JFK","NRT"],["NRT","JFK"]]
+= ["JFK","NRT","JFK","KUL"]
+
+[["JFK","NRT"],["JFK","NRT"],["NRT","JFK"]]
+= ["JFK","NRT","JFK","NRT"]
+
+[["JFK","NRT"],["NRT","JFK"],["JFK","NRT"]]
+= ["JFK","NRT","JFK","NRT"]
+
+[["JFK","AXA"],["AXA","TIA"],["TIA","JFK"],["JFK","AXA"]]
+= ["JFK","AXA","TIA","JFK","AXA"]
+
+[["JFK","MUC"],["MUC","LHR"],["LHR","SFO"],["SFO","SJC"]]
+= ["JFK","MUC","LHR","SFO","SJC"]
+
+[["AXA","TIA"],["JFK","AXA"],["TIA","JFK"],["JFK","TIA"],["TIA","JFK"]]
+= ["JFK","AXA","TIA","JFK","TIA","JFK"]
+
+[["JFK","AXA"],["AXA","TIA"],["TIA","JFK"],["JFK","TIA"],["TIA","JFK"]]
+= ["JFK","AXA","TIA","JFK","TIA","JFK"]
+
+[["JFK","PEK"],["PEK","LAX"],["LAX","JFK"],["JFK","ORD"],["ORD","SFO"]]
+= ["JFK","PEK","LAX","JFK","ORD","SFO"]
+
+[["JFK","FRA"],["JFK","TIA"],["FRA","JFK"],["TIA","FRA"],["FRA","TIA"],["TIA","JFK"]]
+= ["JFK","FRA","JFK","TIA","FRA","TIA","JFK"]
+
+[["JFK","NRT"],["NRT","JFK"],["JFK","KUL"],["KUL","NRT"],["NRT","JFK"],["JFK","NRT"]]
+= ["JFK","KUL","NRT","JFK","NRT","JFK","NRT"]
+
+[["JFK","NRT"],["NRT","JFK"],["JFK","KUL"],["KUL","NRT"],["NRT","KUL"],["KUL","JFK"]]
+= ["JFK","KUL","JFK","NRT","KUL","NRT","JFK"]
+
+[["JFK","AAA"],["AAA","BBB"],["BBB","CCC"],["CCC","DDD"],["DDD","JFK"],["JFK","EZE"],["EZE","JFK"]]
+= ["JFK","AAA","BBB","CCC","DDD","JFK","EZE","JFK"]
+
+[["JFK","NRT"],["NRT","JFK"],["JFK","KUL"],["KUL","LAX"],["LAX","NRT"],["NRT","KUL"],["KUL","JFK"]]
+= ["JFK","KUL","JFK","NRT","KUL","LAX","NRT","JFK"]
+
+[["JFK","BCN"],["BCN","JFK"],["JFK","MIA"],["MIA","JFK"],["JFK","DXB"],["DXB","JFK"],["JFK","SFO"],["SFO","JFK"]]
+= ["JFK","BCN","JFK","DXB","JFK","MIA","JFK","SFO","JFK"]
+
+[["JFK","BKK"],["BKK","LHR"],["LHR","AMS"],["AMS","JFK"],["JFK","DXB"],["DXB","LAX"],["LAX","BKK"],["BKK","JFK"]]
+= ["JFK","BKK","JFK","DXB","LAX","BKK","LHR","AMS","JFK"]
+
+[["JFK","BOS"],["BOS","SFO"],["SFO","BOS"],["BOS","JFK"],["JFK","BOS"],["BOS","JFK"],["JFK","BOS"],["BOS","SFO"]]
+= ["JFK","BOS","JFK","BOS","JFK","BOS","SFO","BOS","SFO"]
+
+[["JFK","DXB"],["DXB","SYD"],["SYD","JFK"],["JFK","DEL"],["DEL","DXB"],["DXB","SYD"],["SYD","DEL"],["DEL","JFK"]]
+= ["JFK","DEL","DXB","SYD","DEL","JFK","DXB","SYD","JFK"]
+
+[["JFK","PDX"],["PDX","JFK"],["JFK","PDX"],["PDX","LAX"],["LAX","PDX"],["PDX","JFK"],["JFK","PDX"],["PDX","LAX"]]
+= ["JFK","PDX","JFK","PDX","JFK","PDX","LAX","PDX","LAX"]
+
+[["JFK","SFO"],["SFO","DSM"],["DSM","JFK"],["JFK","SFO"],["SFO","LAX"],["LAX","JFK"],["JFK","SFO"],["SFO","DSM"]]
+= ["JFK","SFO","DSM","JFK","SFO","LAX","JFK","SFO","DSM"]
+
+[["JFK","ZRH"],["LHR","HOU"],["HOU","JFK"],["JFK","LHR"],["ZRH","HOU"],["HOU","LHR"],["LHR","ZRH"],["ZRH","JFK"]]
+= ["JFK","LHR","HOU","JFK","ZRH","HOU","LHR","ZRH","JFK"]
+
+[["JFK","ZRH"],["ZRH","HOU"],["HOU","JFK"],["JFK","LHR"],["LHR","HOU"],["HOU","LHR"],["LHR","ZRH"],["ZRH","JFK"]]
+= ["JFK","LHR","HOU","JFK","ZRH","HOU","LHR","ZRH","JFK"]
+
+[["JFK","HOU"],["HOU","SLC"],["SLC","JFK"],["JFK","HOU"],["HOU","ORD"],["ORD","JFK"],["JFK","ORD"],["ORD","SLC"],["SLC","HOU"]]
+= ["JFK","HOU","ORD","JFK","HOU","SLC","JFK","ORD","SLC","HOU"]
+
+[["JFK","IAH"],["IAH","ORD"],["ORD","DEN"],["DEN","LAX"],["LAX","SFO"],["SFO","IAH"],["IAH","ORD"],["ORD","DEN"],["DEN","LAX"]]
+= ["JFK","IAH","ORD","DEN","LAX","SFO","IAH","ORD","DEN","LAX"]
+
+[["JFK","IST"],["IST","DXB"],["DXB","ORD"],["ORD","JFK"],["JFK","IST"],["IST","DXB"],["DXB","ORD"],["ORD","LAX"],["LAX","JFK"]]
+= ["JFK","IST","DXB","ORD","JFK","IST","DXB","ORD","LAX","JFK"]
+
+[["JFK","KUL"],["KUL","LAX"],["LAX","JFK"],["JFK","DUB"],["DUB","ORD"],["ORD","LAX"],["LAX","HOU"],["HOU","SFO"],["SFO","JFK"]]
+= ["JFK","DUB","ORD","LAX","HOU","SFO","JFK","KUL","LAX","JFK"]
+
+[["JFK","KUL"],["KUL","LAX"],["LAX","JFK"],["JFK","HOU"],["HOU","SFO"],["SFO","JFK"],["JFK","SLC"],["SLC","HOU"],["HOU","JFK"]]
+= ["JFK","HOU","JFK","KUL","LAX","JFK","SLC","HOU","SFO","JFK"]
+
+[["JFK","SFO"],["SFO","LAX"],["LAX","DEN"],["DEN","LAX"],["LAX","SFO"],["SFO","JFK"],["JFK","SFO"],["SFO","LAX"],["LAX","DEN"]]
+= ["JFK","SFO","JFK","SFO","LAX","DEN","LAX","SFO","LAX","DEN"]
+
+[["JFK","XYZ"],["XYZ","ABC"],["ABC","JFK"],["JFK","XYZ"],["XYZ","DEF"],["DEF","ABC"],["ABC","XYZ"],["XYZ","DEF"],["DEF","JFK"]]
+= ["JFK","XYZ","ABC","JFK","XYZ","DEF","ABC","XYZ","DEF","JFK"]
+
+[["EZE","AXA"],["TIA","ANU"],["ANU","JFK"],["JFK","ANU"],["ANU","EZE"],["TIA","ANU"],["AXA","TIA"],["TIA","JFK"],["ANU","TIA"],["JFK","TIA"]]
+= ["JFK","ANU","EZE","AXA","TIA","ANU","JFK","TIA","ANU","TIA","JFK"]
+
+[["JFK","CDG"],["CDG","MIA"],["MIA","LAX"],["LAX","HOU"],["HOU","SFO"],["SFO","HOU"],["HOU","LAX"],["LAX","MIA"],["MIA","CDG"],["CDG","JFK"]]
+= ["JFK","CDG","MIA","LAX","HOU","SFO","HOU","LAX","MIA","CDG","JFK"]
+
+[["JFK","DEL"],["DEL","JFK"],["JFK","BOM"],["BOM","DEL"],["DEL","JFK"],["JFK","DEL"],["DEL","BOM"],["BOM","JFK"],["JFK","BOM"],["BOM","DEL"]]
+= ["JFK","BOM","DEL","BOM","DEL","JFK","BOM","JFK","DEL","JFK","DEL"]
+
+[["JFK","KUL"],["JFK","KUL"],["KUL","LAX"],["LAX","JFK"],["JFK","HOU"],["HOU","SFO"],["SFO","JFK"],["JFK","SLC"],["SLC","HOU"],["HOU","JFK"]]
+= ["JFK","HOU","JFK","KUL","LAX","JFK","SLC","HOU","SFO","JFK","KUL"]
+
+[["JFK","KUL"],["KUL","LAX"],["LAX","KUL"],["KUL","SFO"],["SFO","JFK"],["JFK","ORD"],["ORD","SFO"],["SFO","ORD"],["ORD","JFK"],["JFK","SFO"]]
+= ["JFK","KUL","LAX","KUL","SFO","JFK","ORD","JFK","SFO","ORD","SFO"]
+
+[["JFK","LAX"],["LAX","SFO"],["SFO","HOU"],["HOU","LAX"],["LAX","JFK"],["JFK","ORD"],["ORD","SFO"],["SFO","HOU"],["HOU","ORD"],["ORD","JFK"]]
+= ["JFK","LAX","JFK","ORD","SFO","HOU","LAX","SFO","HOU","ORD","JFK"]
+
+[["JFK","LGA"],["LGA","JFK"],["JFK","LGA"],["LGA","JFK"],["JFK","LGA"],["LGA","JFK"],["JFK","LGA"],["LGA","JFK"],["JFK","LGA"],["LGA","JFK"]]
+= ["JFK","LGA","JFK","LGA","JFK","LGA","JFK","LGA","JFK","LGA","JFK"]
+
+[["JFK","MEX"],["MEX","LAX"],["LAX","JFK"],["JFK","MEX"],["MEX","LAX"],["LAX","MEX"],["MEX","JFK"],["JFK","LAX"],["LAX","MEX"],["MEX","LAX"]]
+= ["JFK","LAX","JFK","MEX","JFK","MEX","LAX","MEX","LAX","MEX","LAX"]
+
+[["JFK","MNO"],["XYZ","ABC"],["ABC","XYZ"],["JKL","ABC"],["PQR","JKL"],["MNO","PQR"],["JKL","MNO"],["ABC","JKL"],["XYZ","JFK"],["JFK","XYZ"]]
+= ["JFK","MNO","PQR","JKL","ABC","XYZ","JFK","XYZ","ABC","JKL","MNO"]
+
+[["JFK","SFO"],["SFO","ATL"],["ATL","JFK"],["JFK","SFO"],["SFO","ORD"],["ORD","SFO"],["SFO","ATL"],["ATL","SFO"],["SFO","ORD"],["ORD","JFK"]]
+= ["JFK","SFO","ATL","JFK","SFO","ATL","SFO","ORD","SFO","ORD","JFK"]
+
+[["JFK","XYZ"],["XYZ","ABC"],["ABC","JKL"],["JKL","MNO"],["MNO","PQR"],["PQR","JKL"],["JKL","ABC"],["ABC","XYZ"],["XYZ","JFK"],["JFK","MNO"]]
+= ["JFK","MNO","PQR","JKL","ABC","XYZ","JFK","XYZ","ABC","JKL","MNO"]
+
+[["JFK","YYZ"],["YYZ","BOS"],["BOS","YYZ"],["YYZ","JFK"],["JFK","YYZ"],["YYZ","BOS"],["BOS","JFK"],["JFK","BOS"],["BOS","YYZ"],["YYZ","JFK"]]
+= ["JFK","BOS","JFK","YYZ","BOS","YYZ","BOS","YYZ","JFK","YYZ","JFK"]
+
+[["JFK","DEL"],["DEL","BOM"],["BOM","DXB"],["DXB","JFK"],["JFK","LAX"],["LAX","HOU"],["HOU","SFO"],["SFO","ORD"],["ORD","JFK"],["JFK","LAX"],["LAX","JFK"]]
+= ["JFK","DEL","BOM","DXB","JFK","LAX","HOU","SFO","ORD","JFK","LAX","JFK"]
+
+[["JFK","DEL"],["DEL","JFK"],["JFK","BOM"],["BOM","DEL"],["DEL","JFK"],["DEL","JFK"],["JFK","DEL"],["DEL","BOM"],["BOM","JFK"],["JFK","BOM"],["BOM","DEL"]]
+= ["JFK","BOM","DEL","BOM","DEL","JFK","BOM","JFK","DEL","JFK","DEL","JFK"]
+
+[["JFK","AUA"],["AUA","SFO"],["SFO","HOU"],["HOU","JFK"],["JFK","AUA"],["AUA","HOU"],["HOU","SFO"],["SFO","JFK"],["JFK","AUA"],["AUA","SFO"],["SFO","HOU"],["HOU","JFK"]]
+= ["JFK","AUA","HOU","JFK","AUA","SFO","HOU","JFK","AUA","SFO","HOU","SFO","JFK"]
+
+[["JFK","AUA"],["AUA","SYD"],["SYD","LAX"],["LAX","JFK"],["JFK","PEK"],["PEK","AUA"],["AUA","SYD"],["SYD","PEK"],["PEK","JFK"],["JFK","LAX"],["LAX","SYD"],["SYD","JFK"],["JFK","AUA"]]
+= ["JFK","AUA","SYD","JFK","AUA","SYD","LAX","JFK","LAX","SYD","PEK","JFK","PEK","AUA"]
+
+[["JFK","AUA"],["SYD","JFK"],["LAX","SYD"],["JFK","LAX"],["PEK","JFK"],["SYD","PEK"],["SYD","LAX"],["PEK","AUA"],["JFK","PEK"],["LAX","JFK"],["AUA","SYD"],["AUA","SYD"],["JFK","AUA"]]
+= ["JFK","AUA","SYD","JFK","AUA","SYD","LAX","JFK","LAX","SYD","PEK","JFK","PEK","AUA"]
+
+[["JFK","DXB"],["BKK","JFK"],["JFK","BKK"],["DEL","JFK"],["BKK","DEL"],["DEL","BKK"],["DXB","DEL"],["DEL","DXB"],["JFK","DEL"],["DXB","JFK"],["BKK","DXB"],["DXB","BKK"],["JFK","DXB"]]
+= ["JFK","BKK","DEL","BKK","DXB","BKK","JFK","DEL","DXB","DEL","JFK","DXB","JFK","DXB"]
+
+[["JFK","DXB"],["DXB","BKK"],["BKK","DXB"],["DXB","JFK"],["JFK","DEL"],["DEL","DXB"],["DXB","DEL"],["DEL","BKK"],["BKK","DEL"],["DEL","JFK"],["JFK","BKK"],["BKK","JFK"],["JFK","DXB"]]
+= ["JFK","BKK","DEL","BKK","DXB","BKK","JFK","DEL","DXB","DEL","JFK","DXB","JFK","DXB"]
+
+[["JFK","SFO"],["SFO","JFK"],["JFK","SFO"],["SFO","LAX"],["LAX","JFK"],["JFK","ORD"],["ORD","SFO"],["SFO","LAX"],["LAX","ORD"],["ORD","JFK"],["JFK","HOU"],["HOU","SFO"],["SFO","HOU"]]
+= ["JFK","HOU","SFO","JFK","ORD","JFK","SFO","LAX","JFK","SFO","LAX","ORD","SFO","HOU"]
+
+[["JFK","AAA"],["AAA","BBB"],["BBB","CCC"],["CCC","DDD"],["DDD","EEE"],["EEE","DDD"],["DDD","CCC"],["CCC","BBB"],["BBB","AAA"],["AAA","JFK"],["JFK","DDD"],["DDD","EEE"],["EEE","DDD"],["DDD","CCC"],["CCC","BBB"],["BBB","AAA"],["AAA","JFK"]]
+= ["JFK","AAA","BBB","AAA","JFK","DDD","CCC","BBB","CCC","DDD","EEE","DDD","EEE","DDD","CCC","BBB","AAA","JFK"]
+
+[["JFK","NRT"],["NRT","JFK"],["JFK","NRT"],["NRT","PEK"],["PEK","LAX"],["LAX","PEK"],["PEK","JFK"],["JFK","LAX"],["LAX","JFK"],["JFK","PEK"],["PEK","NRT"],["NRT","LAX"],["LAX","NRT"],["NRT","JFK"],["JFK","PEK"],["PEK","LAX"],["LAX","JFK"]]
+= ["JFK","LAX","JFK","NRT","JFK","NRT","JFK","PEK","JFK","PEK","LAX","NRT","LAX","PEK","NRT","PEK","LAX","JFK"]
+
+[["JFK","CPT"],["CPT","DEL"],["DEL","DXB"],["DXB","SFO"],["SFO","HOU"],["HOU","JFK"],["JFK","BOM"],["BOM","CPT"],["CPT","HOU"],["HOU","DXB"],["DXB","JFK"],["JFK","SFO"],["SFO","DEL"],["DEL","BOM"],["BOM","HOU"],["HOU","SFO"],["SFO","DXB"],["DXB","CPT"],["CPT","BOM"],["BOM","SFO"]]
+= ["JFK","BOM","CPT","BOM","HOU","DXB","CPT","DEL","BOM","SFO","DEL","DXB","JFK","CPT","HOU","JFK","SFO","DXB","SFO","HOU","SFO"]
+
+[["JFK","DEL"],["DEL","BOM"],["BOM","DEL"],["DEL","LHR"],["LHR","BOM"],["BOM","SFO"],["SFO","LHR"],["LHR","SFO"],["SFO","DEL"],["DEL","JFK"],["JFK","LHR"],["LHR","DEL"],["DEL","BOM"],["BOM","SFO"],["SFO","JFK"],["JFK","BOM"],["BOM","LHR"],["LHR","JFK"],["JFK","SFO"],["SFO","BOM"]]
+= ["JFK","BOM","DEL","BOM","LHR","BOM","SFO","BOM","SFO","DEL","JFK","DEL","LHR","JFK","LHR","SFO","JFK","SFO","LHR","DEL","BOM"]
+
+[["JFK","CDG"],["CDG","HOU"],["HOU","DXB"],["DXB","SFO"],["SFO","JFK"],["JFK","DXB"],["DXB","HOU"],["HOU","CDG"],["CDG","JFK"],["JFK","HOU"],["HOU","SFO"],["SFO","DXB"],["DXB","JFK"],["JFK","SFO"],["SFO","HOU"],["HOU","CDG"],["CDG","DXB"],["DXB","SFO"],["SFO","CDG"],["CDG","HOU"],["HOU","JFK"],["JFK","CDG"]]
+= ["JFK","CDG","DXB","HOU","CDG","HOU","CDG","HOU","DXB","JFK","CDG","JFK","DXB","SFO","DXB","SFO","HOU","JFK","HOU","SFO","JFK","SFO","CDG"]
+
+[["JFK","CDG"],["HOU","JFK"],["CDG","HOU"],["SFO","CDG"],["DXB","SFO"],["CDG","DXB"],["HOU","CDG"],["SFO","HOU"],["JFK","SFO"],["DXB","JFK"],["SFO","DXB"],["HOU","SFO"],["JFK","HOU"],["CDG","JFK"],["HOU","CDG"],["DXB","HOU"],["JFK","DXB"],["SFO","JFK"],["DXB","SFO"],["HOU","DXB"],["CDG","HOU"],["JFK","CDG"]]
+= ["JFK","CDG","DXB","HOU","CDG","HOU","CDG","HOU","DXB","JFK","CDG","JFK","DXB","SFO","DXB","SFO","HOU","JFK","HOU","SFO","JFK","SFO","CDG"]
+
+[["JFK","HOU"],["HOU","LAX"],["LAX","NRT"],["NRT","DXB"],["DXB","SFO"],["SFO","MIA"],["HOU","LAX"],["JFK","HOU"],["HOU","LAX"],["LAX","NRT"],["NRT","DXB"],["DXB","SFO"],["SFO","MIA"],["MIA","JFK"],["JFK","HOU"],["HOU","LAX"],["LAX","NRT"],["NRT","DXB"],["DXB","SFO"],["SFO","MIA"],["MIA","JFK"],["JFK","HOU"],["MIA","JFK"],["NRT","DXB"],["LAX","NRT"],["DXB","SFO"],["SFO","MIA"],["MIA","JFK"]]
+= ["JFK","HOU","LAX","NRT","DXB","SFO","MIA","JFK","HOU","LAX","NRT","DXB","SFO","MIA","JFK","HOU","LAX","NRT","DXB","SFO","MIA","JFK","HOU","LAX","NRT","DXB","SFO","MIA","JFK"]
+
+[["JFK","HOU"],["HOU","LAX"],["LAX","NRT"],["NRT","DXB"],["DXB","SFO"],["SFO","MIA"],["MIA","JFK"],["JFK","HOU"],["HOU","LAX"],["LAX","NRT"],["NRT","DXB"],["DXB","SFO"],["SFO","MIA"],["MIA","JFK"],["JFK","HOU"],["HOU","LAX"],["LAX","NRT"],["NRT","DXB"],["DXB","SFO"],["SFO","MIA"],["MIA","JFK"],["JFK","HOU"],["HOU","LAX"],["LAX","NRT"],["NRT","DXB"],["DXB","SFO"],["SFO","MIA"],["MIA","JFK"]]
+= ["JFK","HOU","LAX","NRT","DXB","SFO","MIA","JFK","HOU","LAX","NRT","DXB","SFO","MIA","JFK","HOU","LAX","NRT","DXB","SFO","MIA","JFK","HOU","LAX","NRT","DXB","SFO","MIA","JFK"]
+
+[["JFK","LHR"],["LHR","DEL"],["DEL","DXB"],["DXB","JFK"],["JFK","LHR"],["LHR","DEL"],["DEL","DXB"],["DXB","JFK"],["JFK","LHR"],["LHR","DEL"],["DEL","DXB"],["DXB","JFK"],["JFK","LHR"],["LHR","DEL"],["DEL","DXB"],["DXB","JFK"],["JFK","LHR"],["LHR","DEL"],["DEL","DXB"],["DXB","JFK"],["JFK","LHR"],["LHR","DEL"],["DEL","DXB"],["DXB","JFK"],["JFK","LHR"],["LHR","DEL"],["DEL","DXB"],["DXB","JFK"]]
+= ["JFK","LHR","DEL","DXB","JFK","LHR","DEL","DXB","JFK","LHR","DEL","DXB","JFK","LHR","DEL","DXB","JFK","LHR","DEL","DXB","JFK","LHR","DEL","DXB","JFK","LHR","DEL","DXB","JFK"]
+
+[["JFK","NRT"],["JFK","KUL"],["NRT","JFK"],["KUL","JFK"],["JFK","NRT"],["NRT","KUL"],["KUL","NRT"],["NRT","LAX"],["LAX","HOU"],["HOU","SYD"],["SYD","JFK"],["JFK","SYD"],["SYD","HOU"],["HOU","LAX"],["LAX","NRT"],["NRT","JFK"],["JFK","LAX"],["LAX","SYD"],["SYD","JFK"],["JFK","AUA"],["AUA","SYD"],["SYD","LAX"],["LAX","JFK"],["JFK","PEK"],["PEK","AUA"],["AUA","SYD"],["SYD","PEK"],["PEK","JFK"]]
+= ["JFK","AUA","SYD","HOU","LAX","HOU","SYD","JFK","KUL","JFK","LAX","JFK","NRT","JFK","NRT","JFK","PEK","AUA","SYD","JFK","SYD","LAX","NRT","KUL","NRT","LAX","SYD","PEK","JFK"]
+
+[["JFK","YYZ"],["YYZ","JFK"],["JFK","YYZ"],["YYZ","LHR"],["LHR","YYZ"],["YYZ","JFK"],["JFK","LHR"],["LHR","YYZ"],["YYZ","LHR"],["LHR","JFK"],["JFK","YYZ"],["YYZ","JFK"],["JFK","LHR"],["LHR","YYZ"],["YYZ","JFK"],["JFK","LHR"],["LHR","YYZ"],["YYZ","JFK"],["JFK","LHR"],["LHR","YYZ"],["YYZ","JFK"],["JFK","LHR"],["LHR","YYZ"],["YYZ","JFK"],["JFK","LHR"],["LHR","YYZ"],["YYZ","JFK"],["JFK","LHR"]]
+= ["JFK","LHR","JFK","LHR","YYZ","JFK","LHR","YYZ","JFK","LHR","YYZ","JFK","LHR","YYZ","JFK","LHR","YYZ","JFK","LHR","YYZ","JFK","YYZ","JFK","YYZ","JFK","YYZ","LHR","YYZ","LHR"]
+
+[["JFK","SFO"],["SFO","ATL"],["ATL","JFK"],["JFK","ORD"],["ORD","SFO"],["SFO","ORD"],["ORD","ATL"],["ATL","SFO"],["SFO","JFK"],["JFK","ORD"],["ORD","ATL"],["ATL","ORD"],["ORD","SFO"],["SFO","ATL"],["ATL","JFK"],["JFK","SFO"],["SFO","ORD"],["ORD","SFO"],["SFO","ATL"],["ATL","ORD"],["ORD","JFK"],["JFK","ATL"],["ATL","ORD"],["ORD","SFO"],["SFO","JFK"],["JFK","ORD"],["ORD","SFO"],["SFO","ATL"],["ATL","ORD"],["ORD","JFK"],["JFK","SFO"]]
+= ["JFK","ATL","JFK","ORD","ATL","JFK","ORD","ATL","ORD","JFK","ORD","JFK","SFO","ATL","ORD","SFO","ATL","ORD","SFO","ATL","ORD","SFO","ATL","SFO","JFK","SFO","JFK","SFO","ORD","SFO","ORD","SFO"]
+
+[["JFK","BKK"],["BKK","LAX"],["LAX","BKK"],["BKK","SFO"],["SFO","BKK"],["BKK","JFK"],["JFK","LAX"],["LAX","JFK"],["JFK","BKK"],["BKK","LAX"],["LAX","BKK"],["BKK","SFO"],["SFO","BKK"],["BKK","LAX"],["LAX","BKK"],["BKK","SFO"],["SFO","BKK"],["BKK","LAX"],["LAX","BKK"],["BKK","SFO"],["SFO","BKK"],["BKK","LAX"],["LAX","BKK"],["BKK","SFO"],["SFO","BKK"],["BKK","LAX"],["LAX","BKK"],["BKK","SFO"],["SFO","BKK"],["BKK","LAX"],["LAX","BKK"],["BKK","SFO"],["SFO","BKK"]]
+= ["JFK","BKK","JFK","BKK","LAX","BKK","LAX","BKK","LAX","BKK","LAX","BKK","LAX","BKK","LAX","BKK","LAX","JFK","LAX","BKK","SFO","BKK","SFO","BKK","SFO","BKK","SFO","BKK","SFO","BKK","SFO","BKK","SFO","BKK"]
+
+[["JFK","LAX"],["LAX","SFO"],["SFO","JFK"],["JFK","LAX"],["LAX","SFO"],["SFO","LAX"],["LAX","JFK"],["JFK","SFO"],["SFO","LAX"],["LAX","SFO"],["SFO","JFK"],["JFK","LAX"],["LAX","SFO"],["SFO","LAX"],["LAX","JFK"],["JFK","SFO"],["SFO","LAX"],["LAX","SFO"],["SFO","JFK"],["JFK","LAX"],["LAX","SFO"],["SFO","LAX"],["LAX","JFK"],["JFK","SFO"],["SFO","LAX"],["LAX","SFO"],["SFO","JFK"],["JFK","LAX"],["LAX","SFO"],["SFO","LAX"],["LAX","JFK"],["JFK","SFO"],["SFO","LAX"]]
+= ["JFK","LAX","JFK","LAX","JFK","LAX","JFK","LAX","JFK","LAX","SFO","JFK","SFO","JFK","SFO","JFK","SFO","JFK","SFO","LAX","SFO","LAX","SFO","LAX","SFO","LAX","SFO","LAX","SFO","LAX","SFO","LAX","SFO","LAX"]
+
+[["JFK","DXB"],["DXB","JFK"],["JFK","DXB"],["DXB","LHR"],["LHR","DXB"],["DXB","JFK"],["JFK","LHR"],["LHR","DXB"],["DXB","LHR"],["LHR","JFK"],["JFK","LHR"],["LHR","DXB"],["DXB","JFK"],["JFK","LHR"],["LHR","DXB"],["DXB","JFK"],["JFK","LHR"],["LHR","DXB"],["DXB","JFK"],["JFK","LHR"],["LHR","DXB"],["DXB","JFK"],["JFK","LHR"],["LHR","DXB"],["DXB","JFK"],["JFK","LHR"],["LHR","DXB"],["DXB","JFK"],["JFK","LHR"],["LHR","DXB"],["DXB","JFK"],["JFK","LHR"],["LHR","DXB"],["DXB","JFK"],["JFK","LHR"],["LHR","DXB"],["DXB","JFK"],["JFK","LHR"],["LHR","DXB"],["DXB","JFK"],["JFK","LHR"],["LHR","DXB"],["DXB","JFK"],["JFK","LHR"],["LHR","DXB"],["DXB","JFK"],["JFK","LHR"],["LHR","DXB"]]
+= ["JFK","DXB","JFK","DXB","JFK","LHR","DXB","JFK","LHR","DXB","JFK","LHR","DXB","JFK","LHR","DXB","JFK","LHR","DXB","JFK","LHR","DXB","JFK","LHR","DXB","JFK","LHR","DXB","JFK","LHR","DXB","JFK","LHR","DXB","JFK","LHR","DXB","JFK","LHR","DXB","JFK","LHR","DXB","LHR","DXB","LHR","JFK","LHR","DXB"]
+
+[["JFK","DEL"],["DEL","BLR"],["BLR","DEL"],["DEL","JFK"],["JFK","DEL"],["DEL","BLR"],["BLR","DEL"],["DEL","JFK"],["JFK","DEL"],["DEL","BLR"],["BLR","DEL"],["DEL","JFK"],["JFK","DEL"],["DEL","BLR"],["BLR","DEL"],["DEL","JFK"],["JFK","DEL"],["DEL","BLR"],["BLR","DEL"],["DEL","JFK"],["JFK","DEL"],["DEL","BLR"],["BLR","DEL"],["DEL","JFK"],["JFK","DEL"],["DEL","BLR"],["BLR","DEL"],["DEL","JFK"],["JFK","DEL"],["DEL","BLR"],["BLR","DEL"],["DEL","JFK"],["JFK","DEL"],["DEL","BLR"],["BLR","DEL"],["DEL","JFK"],["JFK","DEL"],["DEL","BLR"],["BLR","DEL"],["DEL","JFK"],["JFK","DEL"],["DEL","BLR"],["BLR","DEL"],["DEL","JFK"],["JFK","DEL"],["DEL","BLR"],["BLR","DEL"],["DEL","JFK"],["JFK","DEL"],["DEL","BLR"],["BLR","DEL"],["DEL","JFK"],["JFK","DEL"]]
+= ["JFK","DEL","BLR","DEL","BLR","DEL","BLR","DEL","BLR","DEL","BLR","DEL","BLR","DEL","BLR","DEL","BLR","DEL","BLR","DEL","BLR","DEL","BLR","DEL","BLR","DEL","BLR","DEL","JFK","DEL","JFK","DEL","JFK","DEL","JFK","DEL","JFK","DEL","JFK","DEL","JFK","DEL","JFK","DEL","JFK","DEL","JFK","DEL","JFK","DEL","JFK","DEL","JFK","DEL"]
+
+[["JFK","IST"],["IST","JFK"],["JFK","IST"],["IST","SAW"],["SAW","IST"],["IST","JFK"],["JFK","SAW"],["SAW","JFK"],["JFK","IST"],["IST","SAW"],["SAW","IST"],["IST","JFK"],["JFK","SAW"],["SAW","JFK"],["JFK","IST"],["IST","SAW"],["SAW","IST"],["IST","JFK"],["JFK","SAW"],["SAW","JFK"],["JFK","IST"],["IST","SAW"],["SAW","IST"],["IST","JFK"],["JFK","SAW"],["SAW","JFK"],["JFK","IST"],["IST","SAW"],["SAW","IST"],["IST","JFK"],["JFK","SAW"],["SAW","JFK"],["JFK","IST"],["IST","SAW"],["SAW","IST"],["IST","JFK"],["JFK","SAW"],["SAW","JFK"],["JFK","IST"],["IST","SAW"],["SAW","IST"],["IST","JFK"],["JFK","SAW"],["SAW","JFK"],["JFK","IST"],["IST","SAW"],["SAW","IST"],["IST","JFK"],["JFK","SAW"],["SAW","JFK"],["JFK","IST"],["IST","SAW"],["SAW","IST"],["IST","JFK"],["JFK","SAW"],["SAW","JFK"],["JFK","IST"],["IST","SAW"],["SAW","IST"],["IST","JFK"],["JFK","SAW"],["SAW","JFK"]]
+= ["JFK","IST","JFK","IST","JFK","IST","JFK","IST","JFK","IST","JFK","IST","JFK","IST","JFK","IST","JFK","IST","JFK","IST","JFK","IST","JFK","SAW","IST","SAW","IST","SAW","IST","SAW","IST","SAW","IST","SAW","IST","SAW","IST","SAW","IST","SAW","IST","SAW","IST","SAW","JFK","SAW","JFK","SAW","JFK","SAW","JFK","SAW","JFK","SAW","JFK","SAW","JFK","SAW","JFK","SAW","JFK","SAW","JFK"]

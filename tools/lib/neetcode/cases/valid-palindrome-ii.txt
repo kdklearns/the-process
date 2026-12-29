@@ -1,0 +1,340 @@
+Valid Palindrome II
+input: s
+
+class Solution {
+    public boolean validPalindrome(String s) {
+
+    }
+}
+
+cases:
+
+"aba"
+= true
+
+"abca"
+= true
+
+"abc"
+= false
+
+"a"
+= true
+
+"aa"
+= true
+
+"ab"
+= true
+
+"noon"
+= true
+
+"aabaa"
+= true
+
+"abcba"
+= true
+
+"bebeb"
+= true
+
+"deeee"
+= true
+
+"level"
+= true
+
+"rotor"
+= true
+
+"zzazz"
+= true
+
+"aabbaa"
+= true
+
+"abcbad"
+= true
+
+"abccba"
+= true
+
+"acbbba"
+= true
+
+"eedede"
+= true
+
+"tebbem"
+= false
+
+"abcdabc"
+= false
+
+"abcdcba"
+= true
+
+"abcdefg"
+= false
+
+"acbbbca"
+= true
+
+"aebcbda"
+= false
+
+"deified"
+= true
+
+"racecar"
+= true
+
+"repaper"
+= true
+
+"aabbabba"
+= true
+
+"aabcaaba"
+= false
+
+"abcddcba"
+= true
+
+"noonappa"
+= false
+
+"raceacar"
+= true
+
+"racecarx"
+= true
+
+"raceecar"
+= true
+
+"aaaaabaaa"
+= true
+
+"abcaabcba"
+= true
+
+"abcdedcba"
+= true
+
+"abcdefdba"
+= false
+
+"acbbcdcba"
+= false
+
+"flgfgldad"
+= false
+
+"aabbaabbaa"
+= true
+
+"aabbccddee"
+= false
+
+"abbaaaabba"
+= true
+
+"abzcdedcba"
+= true
+
+"zzzzzzzzzz"
+= true
+
+"aabbaaabbaa"
+= true
+
+"abcdxzyxcba"
+= false
+
+"madamimadam"
+= true
+
+"mississippi"
+= false
+
+"aaaaabbaaaaa"
+= true
+
+"aabbbbaaabbb"
+= false
+
+"aabbcccbbbaa"
+= true
+
+"abacdfgdcaba"
+= true
+
+"abacdfgdfcba"
+= false
+
+"abcdeffedcba"
+= true
+
+"tattarrattat"
+= true
+
+"aabbcddcbbbaa"
+= true
+
+"ababababababa"
+= true
+
+"abcdeffgedcba"
+= true
+
+"aabbbbbaaabbbb"
+= false
+
+"aabbccdddccbaa"
+= true
+
+"aabbccddeedcba"
+= false
+
+"abcdexyzxedcba"
+= true
+
+"racecarxracecar"
+= true
+
+"aabbacdfgdcabbaa"
+= true
+
+"aabbccddeedccbaa"
+= false
+
+"aabbccddeeeedcba"
+= false
+
+"abbaabbaabbaabba"
+= true
+
+"abcdefghhgfedcba"
+= true
+
+"abcdefgihgfedcba"
+= true
+
+"abcdexyzzyxdecba"
+= false
+
+"abcdexyzzyxedcba"
+= true
+
+"aabbccddeedccbbaa"
+= true
+
+"aabbccddeeefffggg"
+= false
+
+"abcdefghihgfedcba"
+= true
+
+"aabbacdfgfddcabbaa"
+= true
+
+"aabbbbbbbaaabbbbbb"
+= false
+
+"abcdefghihgfedcbai"
+= true
+
+"abcdefghihgfedcbaj"
+= true
+
+"abcdefghihgfeddcba"
+= true
+
+"noonwithanothernoon"
+= false
+
+"qwertyuiopoiuytrewq"
+= true
+
+"rotorwithatinyrotor"
+= false
+
+"aabbccddeeeffgggihhii"
+= false
+
+"abcdefghijkjihgfedcba"
+= true
+
+"amanaplanacanalpanama"
+= true
+
+"ebcbbececabbacecbbcbe"
+= true
+
+"aabbccddeeeffggghhiiii"
+= false
+
+"abcdefghijkllkjihgfedcba"
+= true
+
+"abcdefghijklnkjihgfedcba"
+= true
+
+"abcdefghijkmlkjihgfedcba"
+= true
+
+"levelwithoneleveldropped"
+= false
+
+"racecarwitharacecarinitt"
+= false
+
+"detartratedwithanotherdetartrated"
+= false
+
+"aabbccddeeffggahhigghhffeeddccbbaa"
+= false
+
+"aabbccddeeffgghhiaahhgffeeddccbbaa"
+= false
+
+"aabbccddeeffgghhijjihhgffeeddccbbaa"
+= true
+
+"abcdefghijklmnopqrrponmlkjihgfedcba"
+= true
+
+"aaaabbbbccccddddcccccccddddbbbbbbaaaaa"
+= false
+
+"zxcvbnmasdfghjklqwertyuiopasdfghjklzxcvbnm"
+= false
+
+"abcdefghikjlmnopqrstuvutsrqponmlkjihgfedcba"
+= false
+
+"zxcvbnmasdfghjklqwertyuiopplkjhgfdsazxcvbnm"
+= false
+
+"zxcvbnmlkjihgfedcbazyxwvutsrqponmlkjihgfedcba"
+= false
+
+"aabbccddeeffgghhiijjkkllmmnnooppqqrrssttuuvvwwxxyyz"
+= false
+
+"lcupuufxoohdfpgjdmysgvhmvffcnqxjjxqncffvmhvgsymdjgpfdhooxfuupuc"
+= true
+
+"aguokepatgbnvfqmgmlcupuufxoohdfpgjdmysgvhmvffcnqxjjxqncffvmhvgsymdjgpfdhooxfuupucmlgqfvnbgtapekouga"
+= false
+
+"aguokepatgbnvfqmgmlcupuufxoohdfpgjdmysgvhmvffcnqxjjxqncffvmhvgsymdjgpfdhooxfuupucmlmgqfvnbgtapekouga"
+= false
+
+"aabbccddeeeffgggghhhiiiijjjjkkoollmmnnnnooppqqrrsstttuuuvvvvwwxxyyyzzzzyyyyxwvvvvuuutttsrrrqpnoonmlkkkiiihhhhggggfffeeedddccbbaa"
+= false
+
+"aabbccddeeeffgggghhhhiiiijjjjkkkkllmmnnnnooppqqrrsstttuuuvvvvvwwxxyyyzzzzzzzyyyyxwvvvvuuutttsrrrqpnoonmlkkkiiihhhhggggfffeeedddccbbaa"
+= false

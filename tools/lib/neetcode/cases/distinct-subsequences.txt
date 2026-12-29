@@ -1,0 +1,438 @@
+Distinct Subsequences
+input: s, t
+
+class Solution {
+    public int numDistinct(String s, String t) {
+
+    }
+}
+
+cases:
+
+"rabbbit"
+"rabbit"
+= 3
+
+"babgbag"
+"bag"
+= 5
+
+"a"
+"A"
+= 0
+
+"a"
+"a"
+= 1
+
+"a"
+"aa"
+= 0
+
+"a"
+"ab"
+= 0
+
+"aa"
+"a"
+= 2
+
+"ab"
+"A"
+= 0
+
+"ab"
+"a"
+= 1
+
+"aa"
+"aa"
+= 1
+
+"aa"
+"ab"
+= 0
+
+"aaa"
+"a"
+= 3
+
+"ab"
+"aa"
+= 0
+
+"ab"
+"ab"
+= 1
+
+"pppp"
+"p"
+= 4
+
+"abc"
+"abc"
+= 1
+
+"abcd"
+"ab"
+= 1
+
+"aaaaa"
+"aa"
+= 10
+
+"abab"
+"aba"
+= 1
+
+"abc"
+"abcd"
+= 0
+
+"abcde"
+"ae"
+= 1
+
+"abcd"
+"abcd"
+= 1
+
+"abcbabc"
+"abc"
+= 5
+
+"abcdefg"
+"xyz"
+= 0
+
+"pppppppp"
+"pp"
+= 28
+
+"aabbbccc"
+"abc"
+= 18
+
+"abcdefghij"
+"a"
+= 1
+
+"abcdefghij"
+"j"
+= 1
+
+"abcabcabc"
+"abc"
+= 10
+
+"abcdefghij"
+"af"
+= 1
+
+"ppppppppp"
+"ppp"
+= 84
+
+"pppppppppp"
+"pp"
+= 45
+
+"zzzzzzzzzz"
+"zz"
+= 45
+
+"abcdabcabc"
+"abc"
+= 10
+
+"abcdeabcde"
+"abc"
+= 4
+
+"xyxxyxyxyx"
+"xyx"
+= 27
+
+"zzzzzzzzzz"
+"zzz"
+= 120
+
+"ababababab"
+"abab"
+= 35
+
+"ababcabcabc"
+"abc"
+= 19
+
+"abcdefghij"
+"aceg"
+= 1
+
+"abracadabra"
+"aca"
+= 6
+
+"xyzxyzxyz"
+"xyzyx"
+= 1
+
+"zzzzzzzzzz"
+"zzzz"
+= 210
+
+"aaaaaaaaaa"
+"aaaaa"
+= 252
+
+"abcabcabcabc"
+"abc"
+= 20
+
+"abcdefghij"
+"acegi"
+= 1
+
+"abracadabra"
+"abra"
+= 9
+
+"anappleperap"
+"ape"
+= 10
+
+"mississippi"
+"isip"
+= 16
+
+"mississippi"
+"issi"
+= 15
+
+"xyzxyzxyzxyz"
+"xyz"
+= 20
+
+"abcdabcdabcd"
+"abca"
+= 5
+
+"abcdabcdabcd"
+"abcd"
+= 15
+
+"abcdefghijk"
+"acegi"
+= 1
+
+"abracadabra"
+"abrac"
+= 1
+
+"pppppppppppp"
+"pppp"
+= 495
+
+"hellohellohello"
+"he"
+= 6
+
+"xxyyzzxxxyyzz"
+"xyxz"
+= 24
+
+"abababababab"
+"ababab"
+= 84
+
+"abcabcabcabc"
+"abcabc"
+= 28
+
+"abcdeabcdeabcde"
+"abc"
+= 10
+
+"complexpattern"
+"comp"
+= 2
+
+"leetcodeisgood"
+"code"
+= 1
+
+"mixedcharacters"
+"mix"
+= 1
+
+"xyzxyzxyzxyz"
+"xyzxyz"
+= 28
+
+"aaaaaaaaaaaaaab"
+"aaab"
+= 364
+
+"aabbccddeeffgg"
+"abcde"
+= 32
+
+"repeatedsequence"
+"seq"
+= 1
+
+"xxyxyxyxyxyxyxyx"
+"xyx"
+= 112
+
+"xyzzxyzzxyzzxyzz"
+"xyz"
+= 40
+
+"aaaaabaaaabaaaab"
+"aaab"
+= 380
+
+"aaaabbbbccccdddd"
+"abcd"
+= 256
+
+"aabbccddeeffgg"
+"aabbcc"
+= 1
+
+"abcdabcdabcdabcd"
+"abcd"
+= 35
+
+"leetcodeleetcode"
+"leet"
+= 12
+
+"aaaaaaabbaaaaa"
+"aaaaaab"
+= 14
+
+"aabbccddeeffgg"
+"abcdefg"
+= 128
+
+"abcdefghij"
+"abcdefghijk"
+= 0
+
+"dynamicprogramming"
+"dpm"
+= 2
+
+"abcdabcdeabcdeabcd"
+"abcd"
+= 35
+
+"aabbaabbaabbaabbaabb"
+"aab"
+= 190
+
+"attatchmentattach"
+"attach"
+= 32
+
+"longerstringexample"
+"long"
+= 3
+
+"zzzzzzzzzzzzzzzzzzzz"
+"zzz"
+= 1140
+
+"aabbaabbaabbaabbaabb"
+"aabb"
+= 415
+
+"abcdabcdabcdabcdabcd"
+"abcd"
+= 70
+
+"abcdefabcdefabcdef"
+"abcdef"
+= 28
+
+"subsequenceexample"
+"subseq"
+= 1
+
+"abcdefghijabcdefghij"
+"abcde"
+= 6
+
+"hellohellohello"
+"hellohello"
+= 17
+
+"abracadabraabracadabra"
+"abra"
+= 103
+
+"babgbagbabgbagbabgbag"
+"bagbag"
+= 329
+
+"rabbbitrabbbitrabbbit"
+"rabbit"
+= 126
+
+"leetcodeleetcodeleetcode"
+"leet"
+= 51
+
+"aaaaabaaaaabaabaaabaababab"
+"aab"
+= 686
+
+"abcdefghikjlmnopqrstuvwxyz"
+"xyz"
+= 1
+
+"abcabcabcabcabcabcabcabc"
+"abcabc"
+= 924
+
+"abcdefghijabcdefghijabcdefghij"
+"abcde"
+= 21
+
+"abcabcabcabcabcabcabcabcabcabc"
+"abcabc"
+= 3003
+
+"abcdefghijklmnopqrstuvwxyz"
+"acegikmoqsuwy"
+= 1
+
+"abcdefgabcdefgabcdefgabcdefgabcdefg"
+"abcdefg"
+= 330
+
+"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+"zzzzzzzzzz"
+= 64512240
+
+"pneumonoultramicroscopicsilicovolcanoconiosis"
+"pneumo"
+= 23
+
+"aabbccddeeffgghhiijjkkllmmnnooppqqrrssttuuvvwwxxyyzz"
+"abc"
+= 8
+
+"aabbccddeeffgghhiijjkkllmnoonnpooqqrrssttuuvvwwxxyyzz"
+"abcxyz"
+= 64
+
+"thisisaverylongstringthisisaverylongstring"
+"thisisaverylongstring"
+= 73
+
+"aabbccddeeffgghhiijjkkllmmnnooppqqrrssttuuvvwwxxyyzz"
+"abcdefghijklmnopqrstuvwxyz"
+= 67108864

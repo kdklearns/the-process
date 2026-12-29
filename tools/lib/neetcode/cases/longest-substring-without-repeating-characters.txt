@@ -1,0 +1,220 @@
+Longest Substring Without Repeating Characters
+input: s
+
+class Solution {
+    public int lengthOfLongestSubstring(String s) {
+
+    }
+}
+
+cases:
+
+"abcabcbb"
+= 3
+
+"bbbbb"
+= 1
+
+"pwwkew"
+= 3
+
+""
+= 0
+
+"0"
+= 1
+
+"1"
+= 1
+
+"A"
+= 1
+
+"a"
+= 1
+
+"i"
+= 1
+
+"w"
+= 1
+
+"z"
+= 1
+
+"()"
+= 2
+
+"10"
+= 2
+
+"aa"
+= 1
+
+"ab"
+= 2
+
+"ba"
+= 2
+
+"ra"
+= 2
+
+"1R1"
+= 2
+
+"aab"
+= 2
+
+"dcb"
+= 3
+
+"eea"
+= 2
+
+"abba"
+= 2
+
+"dvdf"
+= 3
+
+"gggg"
+= 1
+
+"1R1T7"
+= 4
+
+"anviaj"
+= 5
+
+"ccbbcc"
+= 2
+
+"mjvhmi"
+= 5
+
+"baaabca"
+= 3
+
+"nfpdmpi"
+= 5
+
+"racecar"
+= 4
+
+"tmmzuxt"
+= 5
+
+"abbacabc"
+= 3
+
+"bbaaabca"
+= 3
+
+"ekdvdfis"
+= 5
+
+"hgfedcba"
+= 8
+
+"ohvhjdml"
+= 6
+
+"wobgrovw"
+= 6
+
+"!@#$%^&*("
+= 9
+
+"abcbacabc"
+= 3
+
+"bccddadcb"
+= 4
+
+"rjqzupkoz"
+= 8
+
+"wobgrovww"
+= 6
+
+"zokpuzqjr"
+= 8
+
+"abcdeabcde"
+= 5
+
+"aabacbebebe"
+= 4
+
+"abbaabbaaba"
+= 2
+
+"abcdabcabcd"
+= 4
+
+"aabbccddeeff"
+= 2
+
+"abbaabbaabba"
+= 2
+
+"abcdeffedcba"
+= 6
+
+"abcdabcabcabcd"
+= 4
+
+"cdddddddddddddd"
+= 2
+
+"abcdefghihgfedcba"
+= 9
+
+"ababababababababab"
+= 2
+
+"12345678901234567890"
+= 10
+
+"abcdabcdeabcdabcdeabcd"
+= 5
+
+"!@#$%^&*()_+!@#$%^&*()_+"
+= 12
+
+"abcdefghijklmnopqrstuvwxyz"
+= 26
+
+"zyxwvutsrqponmlkjihgfedcba"
+= 26
+
+"zyxwvutsrqponmlkzihgfedcba"
+= 25
+
+"abcdefgabcdefgabcdefgabcdefg"
+= 7
+
+"23456789012345678901234567890"
+= 10
+
+"123456789012345678901234567890"
+= 10
+
+"llmmnnooppqqrrssttuuvvwwxxyyyzz"
+= 2
+
+"aaaaaaaabbbbbbbccccccdddddeeeeeeffffffffggggggg"
+= 2
+
+"aabbccddeeffgghhiijjkkllmmnnooppqqrrssttuuvvwwxxyyzz"
+= 2
+
+"sldfjldskfjdslkfjsdkljflkjsdfljfsdlkflskdjflsdjflskdjflsdkjflsdfjlsd"
+= 6
+
+"aabbccddeeffgghhiijjkkllmmnnooppqqrrssttuuvvwwxxyyzz1234567890!@#$%^&*()_+"
+= 23
+
+"aabbccddeeffgghhiijjkkllmmnnooppqqrrssttuuvvwwxxyyzz1234567890abcdefghijklmnopqrstuvwxyz"
+= 36

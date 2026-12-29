@@ -1,0 +1,345 @@
+Time Based Key-Value Store
+
+class TimeMap {
+
+    public TimeMap() {
+
+    }
+
+    public void set(String key, String value, int timestamp) {
+
+    }
+
+    public String get(String key, int timestamp) {
+
+    }
+}
+
+/**
+ * Your TimeMap object will be instantiated and called as such:
+ * TimeMap obj = new TimeMap();
+ * obj.set(key,value,timestamp);
+ * String param_2 = obj.get(key,timestamp);
+ */
+
+cases:
+
+["TimeMap","set","get","get","set","get","get"]
+[[],["foo","bar",1],["foo",1],["foo",3],["foo","bar2",4],["foo",4],["foo",5]]
+= [null,null,"bar","bar",null,"bar2","bar2"]
+
+["TimeMap","get","get","get"]
+[[],["bar",3],["a",2],["a",2]]
+= [null,"","",""]
+
+["TimeMap","get","get","get"]
+[[],["bar",1],["bar",3],["bar",2]]
+= [null,"","",""]
+
+["TimeMap","get","set","get"]
+[[],["a",2],["bar","x",1],["foo",2]]
+= [null,"",null,""]
+
+["TimeMap","set","get","get"]
+[[],["a","v5",5],["foo",1],["bar",8]]
+= [null,null,"",""]
+
+["TimeMap","get","set","get"]
+[[],["foo",1],["foo","v40",40],["foo",14]]
+= [null,"",null,""]
+
+["TimeMap","set","set","get"]
+[[],["foo","low",5],["foo","x",7],["foo",5]]
+= [null,null,null,"low"]
+
+["TimeMap","get","set","get","get"]
+[[],["bar",3],["bar","high",5],["foo",8],["none",2]]
+= [null,"",null,"",""]
+
+["TimeMap","set","set","set","get"]
+[[],["bar","v40",40],["bar","x",45],["bar","v47",47],["bar",30]]
+= [null,null,null,null,""]
+
+["TimeMap","get","get","set","get","get"]
+[[],["foo",1],["foo",1],["foo","v1",1],["foo",4],["foo",4]]
+= [null,"","",null,"v1","v1"]
+
+["TimeMap","get","get","get","set","get"]
+[[],["none",2],["foo",3],["bar",3],["foo","v1",1],["foo",4]]
+= [null,"","","",null,"v1"]
+
+["TimeMap","get","set","get","get","get"]
+[[],["bar",1],["bar","low",1],["none",2],["bar",3],["none",3]]
+= [null,"",null,"","low",""]
+
+["TimeMap","get","set","get","set","get"]
+[[],["none",1],["bar","y",40],["a",8],["bar","low",80],["bar",7]]
+= [null,"",null,"",null,""]
+
+["TimeMap","get","set","set","set","get"]
+[[],["a",3],["a","x",5],["a","low",10],["bar","high",15],["foo",17]]
+= [null,"",null,null,null,""]
+
+["TimeMap","set","get","set","get","get"]
+[[],["bar","high",2],["bar",1],["foo","high",42],["foo",23],["bar",25]]
+= [null,null,"",null,"","high"]
+
+["TimeMap","get","get","get","set","get","get"]
+[[],["foo",3],["bar",1],["foo",3],["bar","y",1],["bar",2],["none",4]]
+= [null,"","","",null,"y",""]
+
+["TimeMap","get","set","set","get","get","get"]
+[[],["foo",1],["bar","v1",1],["bar","x",3],["a",5],["foo",1],["none",4]]
+= [null,"",null,null,"","",""]
+
+["TimeMap","set","set","get","set","set","get"]
+[[],["foo","x",2],["foo","x",3],["foo",4],["foo","high",4],["foo","y",9],["foo",12]]
+= [null,null,null,"x",null,null,"y"]
+
+["TimeMap","get","get","set","get","get","get","set","get"]
+[[],["foo",2],["none",3],["foo","y",5],["none",6],["foo",7],["foo",1],["foo","low",6],["foo",6]]
+= [null,"","",null,"","y","",null,"low"]
+
+["TimeMap","get","set","get","get","set","get","set","get"]
+[[],["foo",1],["a","x",1],["foo",3],["bar",4],["foo","x",3],["bar",4],["foo","high",8],["foo",5]]
+= [null,"",null,"","",null,"",null,"x"]
+
+["TimeMap","set","get","get","get","get","get","set","get"]
+[[],["foo","x",5],["foo",4],["bar",1],["bar",4],["bar",7],["foo",7],["foo","high",45],["foo",13]]
+= [null,null,"","","","","x",null,"x"]
+
+["TimeMap","get","get","get","get","get","set","set","get"]
+[[],["foo",2],["foo",1],["foo",1],["foo",1],["none",3],["foo","high",1],["foo","high",2],["foo",4]]
+= [null,"","","","","",null,null,"high"]
+
+["TimeMap","set","get","set","get","get","set","set","get"]
+[[],["bar","x",5],["foo",7],["bar","v6",6],["bar",6],["foo",7],["foo","y",8],["bar","low",48],["bar",4]]
+= [null,null,"",null,"v6","",null,null,""]
+
+["TimeMap","set","get","set","get","set","get","set","get"]
+[[],["foo","v1",1],["foo",3],["foo","y",2],["foo",4],["foo","low",7],["foo",8],["foo","y",12],["foo",2]]
+= [null,null,"v1",null,"y",null,"low",null,"y"]
+
+["TimeMap","set","get","set","set","get","set","set","get"]
+[[],["bar","v1",1],["bar",2],["foo","v2",2],["foo","y",7],["foo",4],["bar","x",9],["foo","y",14],["foo",16]]
+= [null,null,"v1",null,null,"v2",null,null,"y"]
+
+["TimeMap","set","get","set","get","set","set","get","get"]
+[[],["bar","low",5],["bar",8],["bar","low",6],["bar",5],["foo","high",46],["bar","high",48],["bar",19],["bar",15]]
+= [null,null,"low",null,"low",null,null,"low","low"]
+
+["TimeMap","set","set","set","set","get","get","set","get"]
+[[],["foo","high",1],["foo","y",2],["foo","x",3],["foo","y",8],["foo",11],["foo",10],["foo","high",48],["foo",35]]
+= [null,null,null,null,null,"y","y",null,"y"]
+
+["TimeMap","get","set","get","get","set","get","set","set","get"]
+[[],["bar",1],["bar","low",2],["none",3],["bar",3],["bar","high",4],["bar",2],["foo","y",6],["foo","v11",11],["bar",3]]
+= [null,"",null,"","low",null,"low",null,null,"low"]
+
+["TimeMap","get","set","set","get","get","set","get","get","get","get"]
+[[],["foo",2],["foo","low",40],["foo","low",80],["foo",60],["foo",59],["foo","x",82],["foo",36],["foo",65],["none",41],["foo",15]]
+= [null,"",null,null,"low","low",null,"","low","",""]
+
+["TimeMap","get","get","get","set","get","get","set","set","set","get"]
+[[],["foo",1],["foo",1],["foo",1],["foo","low",40],["bar",7],["bar",11],["bar","x",42],["bar","v82",82],["foo","low",83],["bar",30]]
+= [null,"","","",null,"","",null,null,null,""]
+
+["TimeMap","get","get","set","set","set","get","set","get","get","get","get"]
+[[],["bar",3],["bar",2],["a","y",2],["bar","v4",4],["bar","v5",5],["bar",1],["bar","low",10],["a",6],["foo",13],["bar",1],["foo",3]]
+= [null,"","",null,null,null,"",null,"y","","",""]
+
+["TimeMap","get","get","get","set","set","set","get","get","get","get","set","get"]
+[[],["foo",1],["bar",3],["foo",2],["bar","x",1],["bar","x",3],["bar","v8",8],["foo",2],["foo",5],["a",7],["a",6],["bar","x",48],["a",26]]
+= [null,"","","",null,null,null,"","","","",null,""]
+
+["TimeMap","get","set","set","set","set","set","set","set","set","get"]
+[[],["bar",3],["bar","x",1],["bar","high",41],["a","v42",42],["bar","y",44],["foo","low",84],["foo","high",89],["foo","y",90],["bar","low",130],["a",45]]
+= [null,"",null,null,null,null,null,null,null,null,"v42"]
+
+["TimeMap","get","set","get","set","set","set","get","get","get","set","get"]
+[[],["foo",2],["foo","x",1],["foo",2],["foo","v41",41],["foo","high",42],["foo","low",44],["foo",11],["foo",42],["foo",27],["foo","x",49],["foo",46]]
+= [null,"",null,"x",null,null,null,"x","high","x",null,"low"]
+
+["TimeMap","set","set","set","set","set","set","set","set","get","get"]
+[[],["foo","v1",1],["foo","low",2],["foo","high",7],["foo","high",12],["foo","v17",17],["foo","high",57],["foo","high",58],["foo","low",63],["foo",55],["foo",17]]
+= [null,null,null,null,null,null,null,null,null,"v17","v17"]
+
+["TimeMap","get","set","set","get","set","get","set","get","set","set","get","get"]
+[[],["foo",3],["foo","v2",2],["foo","v3",3],["foo",6],["foo","v8",8],["foo",1],["foo","y",9],["foo",5],["foo","x",10],["foo","high",11],["foo",2],["foo",14]]
+= [null,"",null,null,"v3",null,"",null,"v3",null,null,"v2","high"]
+
+["TimeMap","set","get","get","get","set","set","get","set","get","set","get","get","get"]
+[[],["a","y",40],["a",12],["bar",26],["none",10],["foo","y",41],["a","x",42],["foo",2],["bar","y",47],["bar",34],["bar","v48",48],["a",18],["foo",2],["bar",43]]
+= [null,null,"","","",null,null,"",null,"",null,"","",""]
+
+["TimeMap","get","set","get","set","get","set","set","set","set","get","get","get"]
+[[],["foo",2],["bar","y",5],["bar",3],["bar","v45",45],["foo",45],["foo","high",47],["bar","low",48],["foo","v53",53],["foo","v54",54],["bar",19],["none",17],["bar",2]]
+= [null,"",null,"",null,"",null,null,null,null,"y","",""]
+
+["TimeMap","get","get","set","set","get","set","get","get","get","get","get","set","get"]
+[[],["foo",3],["foo",3],["foo","v5",5],["foo","low",7],["foo",3],["foo","v12",12],["foo",3],["foo",13],["foo",10],["foo",5],["foo",10],["foo","low",17],["foo",15]]
+= [null,"","",null,null,"",null,"","v12","low","v5","low",null,"v12"]
+
+["TimeMap","get","get","get","set","set","get","set","set","get","set","set","get","get"]
+[[],["bar",1],["foo",1],["a",3],["a","x",5],["foo","y",6],["foo",5],["bar","y",8],["bar","high",9],["bar",4],["bar","high",10],["bar","high",11],["bar",9],["bar",3]]
+= [null,"","","",null,null,"",null,null,"",null,null,"high",""]
+
+["TimeMap","set","get","get","get","set","set","get","set","set","get","set","get","get"]
+[[],["bar","x",2],["foo",3],["foo",2],["bar",2],["bar","y",3],["foo","y",4],["none",2],["bar","v5",5],["foo","high",10],["bar",4],["foo","x",11],["bar",6],["bar",6]]
+= [null,null,"","","x",null,null,"",null,null,"y",null,"v5","v5"]
+
+["TimeMap","get","set","set","set","get","get","set","set","get","get","set","set","get"]
+[[],["a",2],["a","high",40],["bar","low",41],["a","high",81],["foo",4],["none",38],["bar","y",121],["foo","high",123],["a",34],["a",79],["foo","v124",124],["a","high",164],["bar",64]]
+= [null,"",null,null,null,"","",null,null,"","high",null,null,"low"]
+
+["TimeMap","get","set","set","get","set","get","get","get","set","get","get","set","set","get"]
+[[],["bar",3],["foo","v1",1],["bar","low",2],["bar",3],["bar","v3",3],["foo",5],["bar",2],["foo",2],["foo","v8",8],["foo",11],["none",10],["bar","y",48],["bar","x",50],["bar",19]]
+= [null,"",null,null,"low",null,"v1","low","v1",null,"v8","",null,null,"v3"]
+
+["TimeMap","set","get","get","get","get","set","get","get","get","get","set","get","set","get","get","get"]
+[[],["bar","x",1],["foo",4],["foo",4],["a",1],["a",4],["a","x",41],["bar",5],["foo",24],["foo",2],["foo",39],["a","x",46],["bar",1],["a","x",51],["a",33],["foo",9],["bar",27]]
+= [null,null,"","","","",null,"x","","","",null,"x",null,"","","x"]
+
+["TimeMap","set","get","get","set","set","get","get","set","set","set","set","get","get","get"]
+[[],["bar","v5",5],["foo",2],["foo",7],["bar","low",6],["foo","low",7],["bar",7],["bar",5],["bar","v12",12],["bar","y",13],["bar","y",14],["bar","v16",16],["foo",19],["foo",15],["bar",12]]
+= [null,null,"","",null,null,"low","v5",null,null,null,null,"low","low","v12"]
+
+["TimeMap","set","get","get","set","get","get","set","set","get","get","set","get","get","get","get"]
+[[],["foo","high",1],["foo",1],["bar",2],["bar","y",6],["foo",1],["bar",5],["foo","low",46],["foo","high",86],["bar",12],["foo",82],["foo","y",88],["bar",9],["bar",65],["foo",23],["foo",85]]
+= [null,null,"high","",null,"high","",null,null,"y","low",null,"y","y","high","low"]
+
+["TimeMap","set","get","set","get","set","get","set","set","get","get","set","set","get","get","get"]
+[[],["bar","v1",1],["bar",3],["foo","x",2],["foo",4],["foo","high",3],["bar",4],["bar","v43",43],["foo","low",44],["foo",40],["foo",21],["foo","y",46],["bar","x",51],["foo",4],["foo",37],["foo",46]]
+= [null,null,"v1",null,"x",null,"v1",null,null,"high","high",null,null,"high","high","y"]
+
+["TimeMap","set","get","get","set","set","set","get","set","set","set","get","set","set","get","get"]
+[[],["foo","v5",5],["foo",8],["foo",4],["foo","low",7],["foo","x",8],["foo","high",13],["foo",12],["foo","high",14],["foo","low",16],["foo","x",17],["foo",11],["foo","low",18],["foo","high",58],["foo",48],["foo",48]]
+= [null,null,"v5","",null,null,null,"x",null,null,null,"x",null,null,"low","low"]
+
+["TimeMap","set","set","set","set","get","set","set","get","set","get","get","get","set","get","set","get"]
+[[],["bar","y",5],["bar","high",7],["a","v8",8],["bar","v10",10],["foo",5],["foo","y",50],["a","y",52],["foo",17],["bar","low",53],["a",17],["foo",29],["a",16],["foo","high",54],["foo",1],["foo","x",55],["a",5]]
+= [null,null,null,null,null,"",null,null,"",null,"v8","","v8",null,"",null,""]
+
+["TimeMap","get","get","set","set","get","set","set","set","get","set","get","set","get","get","set","get"]
+[[],["a",3],["a",1],["foo","high",2],["a","high",42],["foo",42],["foo","v43",43],["foo","x",44],["bar","v45",45],["bar",6],["foo","y",47],["foo",18],["foo","v48",48],["foo",17],["foo",16],["bar","high",53],["a",7]]
+= [null,"","",null,null,"high",null,null,null,"",null,"high",null,"high","high",null,""]
+
+["TimeMap","set","set","get","get","set","get","set","set","set","set","set","get","get","get","set","get"]
+[[],["foo","high",1],["foo","y",2],["foo",2],["none",4],["foo","low",3],["foo",6],["foo","high",5],["foo","low",7],["foo","v47",47],["foo","y",49],["foo","high",50],["foo",6],["none",19],["foo",35],["foo","x",55],["foo",16]]
+= [null,null,null,"y","",null,"low",null,null,null,null,null,"high","","low",null,"low"]
+
+["TimeMap","get","set","set","get","set","set","get","get","get","set","get","get","get","set","get","get","get"]
+[[],["foo",2],["foo","low",5],["foo","low",10],["foo",11],["foo","y",11],["foo","y",51],["foo",39],["foo",15],["foo",1],["foo","y",53],["foo",10],["foo",16],["foo",50],["foo","low",54],["foo",18],["none",23],["none",3]]
+= [null,"",null,null,"low",null,null,"y","y","",null,"low","y","y",null,"y","",""]
+
+["TimeMap","get","set","get","set","set","set","set","set","set","set","set","set","set","set","get"]
+[[],["bar",3],["foo","high",1],["foo",3],["foo","x",41],["foo","x",46],["a","high",51],["bar","low",52],["foo","low",53],["foo","high",55],["bar","high",60],["bar","low",65],["foo","low",70],["bar","y",72],["bar","x",74],["foo",55]]
+= [null,"",null,"high",null,null,null,null,null,null,null,null,null,null,null,"high"]
+
+["TimeMap","set","set","set","set","set","get","get","set","set","get","get","get","get","set","get","get","get"]
+[[],["foo","high",40],["foo","y",41],["foo","x",42],["foo","high",47],["foo","y",87],["foo",55],["foo",34],["foo","v88",88],["foo","y",89],["foo",46],["foo",52],["foo",53],["foo",84],["foo","low",90],["foo",49],["foo",1],["foo",91]]
+= [null,null,null,null,null,null,"high","",null,null,"x","high","high","high",null,"high","","low"]
+
+["TimeMap","set","set","get","set","set","set","get","get","get","get","set","set","set","get","get","get","set","get"]
+[[],["bar","x",40],["bar","v41",41],["bar",18],["a","y",81],["a","v86",86],["a","high",91],["a",13],["bar",54],["a",37],["bar",62],["a","low",92],["bar","x",94],["a","y",95],["bar",46],["a",7],["a",47],["a","high",96],["bar",25]]
+= [null,null,null,"",null,null,null,"","v41","","v41",null,null,null,"v41","","",null,""]
+
+["TimeMap","get","set","set","get","set","get","get","get","set","get","set","set","set","get","get","set","get"]
+[[],["bar",2],["bar","low",2],["foo","low",42],["none",20],["bar","low",47],["foo",49],["bar",3],["foo",34],["bar","high",48],["bar",2],["foo","high",49],["bar","high",51],["bar","high",52],["bar",34],["none",34],["foo","low",53],["bar",9]]
+= [null,"",null,null,"",null,"low","low","",null,"low",null,null,null,"low","",null,"low"]
+
+["TimeMap","set","get","get","set","get","get","set","set","set","get","set","set","set","set","get","get","get"]
+[[],["bar","v1",1],["bar",2],["bar",3],["foo","x",6],["foo",3],["foo",2],["foo","x",46],["foo","low",86],["bar","low",87],["none",36],["bar","x",127],["foo","low",129],["foo","high",169],["bar","v170",170],["bar",20],["foo",20],["bar",151]]
+= [null,null,"v1","v1",null,"","",null,null,null,"",null,null,null,null,"v1","x","x"]
+
+["TimeMap","get","get","get","set","get","set","get","set","set","set","get","get","get","set","set","set","set","get","get","set","get","get"]
+[[],["foo",2],["foo",2],["foo",1],["foo","y",1],["foo",3],["foo","y",2],["none",3],["foo","high",3],["foo","high",4],["foo","high",5],["foo",3],["foo",6],["foo",3],["foo","x",6],["foo","y",8],["foo","y",48],["foo","v53",53],["foo",44],["foo",41],["foo","y",54],["foo",29],["foo",1]]
+= [null,"","","",null,"y",null,"",null,null,null,"high","high","high",null,null,null,null,"y","y",null,"y","y"]
+
+["TimeMap","set","set","set","set","set","set","set","set","get","set","get","set","set","set","set","get","get","set","get"]
+[[],["foo","low",40],["foo","high",41],["bar","y",42],["foo","y",82],["bar","v87",87],["bar","high",127],["bar","v128",128],["bar","x",130],["bar",132],["foo","v135",135],["none",130],["bar","v136",136],["foo","y",176],["foo","v177",177],["bar","x",182],["none",42],["foo",132],["bar","y",187],["bar",180]]
+= [null,null,null,null,null,null,null,null,null,"x",null,"",null,null,null,null,"","y",null,"v136"]
+
+["TimeMap","set","set","get","get","get","set","set","set","set","set","set","set","set","set","set","get","set","get","set","set","get"]
+[[],["bar","y",5],["bar","v6",6],["bar",3],["foo",7],["a",7],["foo","high",8],["a","v13",13],["foo","low",14],["foo","y",15],["a","x",16],["bar","y",17],["foo","high",22],["bar","high",27],["foo","x",29],["bar","low",30],["foo",14],["bar","x",32],["a",26],["bar","v33",33],["a","v38",38],["bar",23]]
+= [null,null,null,"","","",null,null,null,null,null,null,null,null,null,null,"low",null,"x",null,null,"y"]
+
+["TimeMap","get","set","get","set","set","get","set","get","get","get","get","get","set","set","set","get","set","set","get","get","get","get"]
+[[],["foo",1],["foo","v1",1],["bar",4],["foo","v6",6],["foo","y",11],["foo",7],["bar","high",51],["foo",24],["foo",48],["bar",29],["bar",32],["bar",53],["foo","high",52],["foo","y",57],["bar","low",97],["foo",74],["foo","v137",137],["foo","high",177],["bar",49],["foo",139],["foo",78],["bar",107]]
+= [null,"",null,"",null,null,"v6",null,"y","y","","","high",null,null,null,"y",null,null,"","v137","y","low"]
+
+["TimeMap","set","set","get","get","get","get","get","get","get","get","get","set","get","get","get","get","set","set","get","get","get","set","get","get","get"]
+[[],["bar","y",5],["bar","y",6],["bar",4],["bar",6],["foo",1],["bar",1],["bar",6],["foo",1],["foo",5],["bar",9],["bar",5],["bar","low",7],["foo",4],["foo",1],["foo",5],["none",10],["bar","low",8],["bar","high",13],["bar",11],["foo",9],["bar",8],["foo","high",14],["foo",14],["foo",14],["foo",16]]
+= [null,null,null,"","y","","","y","","","y","y",null,"","","","",null,null,"low","","low",null,"high","high","high"]
+
+["TimeMap","set","set","get","get","set","get","set","set","set","set","get","get","get","set","get","get","set","set","set","get","set","get"]
+[[],["bar","low",5],["bar","x",45],["foo",45],["foo",34],["foo","low",50],["bar",24],["foo","y",90],["bar","low",91],["bar","high",92],["bar","x",94],["none",43],["foo",66],["foo",32],["bar","x",134],["foo",79],["bar",134],["bar","high",135],["bar","high",137],["bar","v138",138],["bar",20],["foo","low",143],["bar",110]]
+= [null,null,null,"","",null,"low",null,null,null,null,"","low","",null,"low","x",null,null,null,"low",null,"x"]
+
+["TimeMap","get","set","set","get","set","get","set","get","set","get","set","set","set","get","get","get","get","set","get","set","set","get","set","get"]
+[[],["foo",2],["foo","high",40],["foo","high",41],["foo",37],["foo","y",81],["foo",27],["foo","y",121],["foo",115],["foo","y",123],["foo",6],["foo","y",124],["foo","x",129],["foo","v130",130],["foo",90],["foo",82],["foo",30],["foo",59],["foo","high",170],["foo",20],["foo","high",172],["foo","low",177],["foo",56],["foo","high",178],["foo",110]]
+= [null,"",null,null,"",null,"",null,"y",null,"",null,null,null,"y","y","","high",null,"",null,null,"high",null,"y"]
+
+["TimeMap","get","set","get","get","get","set","get","get","get","get","set","get","get","get","set","get","get","get","get","set","get","set","get","set","set","get","set","get"]
+[[],["foo",1],["foo","x",2],["foo",1],["foo",2],["none",2],["foo","y",4],["foo",3],["none",4],["foo",7],["foo",4],["foo","x",44],["foo",12],["none",26],["none",31],["foo","low",45],["foo",46],["foo",25],["foo",3],["foo",45],["foo","x",46],["foo",44],["foo","x",47],["foo",33],["foo","x",49],["foo","v54",54],["foo",27],["foo","x",59],["foo",40]]
+= [null,"",null,"","x","",null,"x","","y","y",null,"y","","",null,"low","y","x","low",null,"x",null,"y",null,null,"y",null,"y"]
+
+["TimeMap","get","get","set","get","get","set","set","set","get","set","set","set","set","get","get","set","set","get","get","get","set","get","get","set","get","get","get"]
+[[],["foo",2],["foo",1],["foo","low",1],["foo",3],["foo",4],["foo","v6",6],["foo","high",7],["foo","x",12],["foo",13],["foo","y",13],["foo","high",15],["foo","y",55],["foo","y",56],["none",4],["foo",22],["foo","x",96],["foo","y",101],["foo",65],["foo",17],["foo",82],["foo","v103",103],["foo",24],["foo",95],["foo","high",143],["foo",129],["foo",112],["foo",12]]
+= [null,"","",null,"low","low",null,null,null,"x",null,null,null,null,"","high",null,null,"y","high","y",null,"high","y",null,"v103","v103","x"]
+
+["TimeMap","set","set","set","get","set","get","get","set","get","get","get","set","get","get","get","set","get","set","set","set","set","get","set","get","set","get","get"]
+[[],["foo","high",2],["bar","y",4],["foo","v9",9],["bar",4],["bar","v11",11],["foo",9],["bar",3],["bar","high",12],["foo",5],["foo",3],["foo",5],["bar","v14",14],["bar",5],["bar",3],["bar",13],["bar","high",19],["foo",17],["foo","v59",59],["foo","low",99],["foo","low",101],["foo","low",106],["bar",19],["bar","low",108],["bar",74],["bar","y",148],["bar",80],["foo",65]]
+= [null,null,null,null,"y",null,"v9","",null,"high","high","high",null,"y","","high",null,"v9",null,null,null,null,"high",null,"high",null,"high","v59"]
+
+["TimeMap","set","set","get","set","get","set","set","set","get","get","set","set","set","get","set","set","get","set","get","set","set","set","set","get","get","set","get","get"]
+[[],["a","low",40],["foo","y",41],["foo",11],["a","high",81],["foo",52],["bar","high",83],["foo","x",84],["bar","low",85],["foo",74],["bar",46],["a","v86",86],["a","v87",87],["a","v127",127],["bar",91],["foo","x",128],["a","v129",129],["foo",51],["foo","low",130],["foo",95],["a","y",170],["a","y",210],["bar","y",211],["foo","y",251],["foo",33],["bar",186],["a","low",252],["bar",112],["bar",80]]
+= [null,null,null,"",null,"y",null,null,null,"y","",null,null,null,"low",null,null,"y",null,"x",null,null,null,null,"","low",null,"low",""]
+
+["TimeMap","get","get","get","set","set","set","get","set","set","get","set","get","get","set","set","get","get","set","set","set","set","get","set","get","set","get","set","get","get"]
+[[],["foo",1],["foo",1],["foo",2],["foo","x",1],["foo","v2",2],["foo","v3",3],["foo",1],["foo","high",5],["foo","x",45],["foo",40],["foo","v46",46],["foo",29],["foo",28],["foo","low",51],["foo","v91",91],["foo",67],["foo",35],["foo","y",93],["foo","y",133],["foo","high",138],["foo","v143",143],["foo",52],["foo","y",144],["foo",139],["foo","high",146],["none",40],["foo","low",147],["foo",59],["foo",31]]
+= [null,"","","",null,null,null,"x",null,null,"high",null,"high","high",null,null,"low","high",null,null,null,null,"low",null,"high",null,"",null,"low","high"]
+
+["TimeMap","get","set","set","get","get","get","get","get","set","get","get","set","get","get","get","get","set","set","get","set","get","set","set","set","set","get","set","get","set","get","get","get","get"]
+[[],["bar",3],["a","x",40],["bar","low",42],["foo",1],["bar",33],["bar",1],["a",41],["a",6],["bar","y",43],["bar",8],["a",26],["bar","v44",44],["bar",39],["a",20],["bar",11],["bar",29],["a","high",45],["bar","v47",47],["foo",3],["foo","x",49],["a",13],["bar","high",51],["bar","v52",52],["foo","low",57],["bar","high",97],["a",16],["a","y",98],["foo",58],["foo","y",100],["bar",92],["bar",30],["bar",85],["bar",6]]
+= [null,"",null,null,"","","","x","",null,"","",null,"","","","",null,null,"",null,"",null,null,null,null,"",null,"low",null,"v52","","v52",""]
+
+["TimeMap","get","get","set","set","set","set","get","get","get","set","set","get","get","get","get","get","set","get","set","get","set","set","get","set","get","get","set","get","get","set","get","get","get","get"]
+[[],["foo",2],["a",1],["foo","v2",2],["a","x",3],["a","v4",4],["bar","low",5],["bar",1],["a",4],["bar",6],["a","y",7],["a","v12",12],["foo",2],["bar",14],["a",3],["none",9],["bar",15],["bar","high",14],["foo",3],["a","y",15],["foo",16],["foo","v55",55],["bar","v60",60],["foo",28],["foo","v61",61],["a",57],["bar",4],["bar","x",62],["bar",15],["foo",27],["foo","v67",67],["foo",40],["foo",44],["bar",25],["a",28]]
+= [null,"","",null,null,null,null,"","v4","low",null,null,"v2","low","x","","low",null,"v2",null,"v2",null,null,"v2",null,"y","",null,"high","v2",null,"v2","v2","high","y"]
+
+["TimeMap","set","get","get","set","get","set","set","set","get","get","get","get","set","set","get","get","set","get","set","get","set","set","get","get","set","get","set","get","set","set","get","set","get"]
+[[],["a","low",40],["a",26],["bar",34],["a","high",42],["a",3],["a","x",43],["a","x",44],["foo","v49",49],["foo",9],["foo",24],["a",46],["a",19],["a","x",51],["foo","low",91],["foo",28],["foo",22],["bar","y",93],["bar",60],["bar","y",94],["a",60],["foo","x",134],["a","low",136],["foo",130],["a",108],["foo","low",176],["bar",52],["a","x",181],["bar",74],["foo","low",182],["bar","high",184],["bar",8],["foo","low",185],["foo",23]]
+= [null,null,"","",null,"",null,null,null,"","","x","",null,null,"","",null,"",null,"x",null,null,"low","x",null,"",null,"",null,null,"",null,""]
+
+["TimeMap","get","get","set","get","set","set","get","set","get","set","get","get","set","set","get","set","set","get","get","set","set","set","get","set","get","get","get","set","get","set","set","set","get"]
+[[],["foo",1],["none",2],["foo","v40",40],["foo",4],["foo","low",41],["foo","v43",43],["foo",35],["foo","v83",83],["foo",52],["foo","low",88],["foo",54],["none",41],["foo","x",89],["foo","x",129],["foo",106],["foo","x",130],["foo","y",131],["foo",81],["foo",102],["foo","v132",132],["foo","x",133],["foo","x",134],["foo",72],["foo","high",139],["foo",91],["foo",89],["foo",58],["foo","low",140],["foo",16],["foo","low",141],["foo","v146",146],["foo","y",148],["foo",59]]
+= [null,"","",null,"",null,null,"",null,"v43",null,"v43","",null,null,"x",null,null,"v43","x",null,null,null,"v43",null,"x","x","v43",null,"",null,null,null,"v43"]
+
+["TimeMap","get","set","get","set","get","get","set","get","set","get","set","set","get","set","get","set","get","get","get","set","set","set","get","set","set","set","set","get","get","set","set","set","get","set","set","set","get"]
+[[],["foo",3],["foo","v2",2],["foo",2],["foo","high",3],["foo",4],["foo",1],["foo","high",4],["foo",6],["foo","v5",5],["foo",5],["foo","low",6],["foo","x",8],["none",3],["foo","x",13],["foo",5],["foo","y",18],["foo",12],["foo",17],["foo",13],["foo","high",19],["foo","x",59],["foo","low",99],["foo",5],["foo","x",100],["foo","high",101],["foo","y",103],["foo","low",104],["foo",82],["none",17],["foo","y",105],["foo","v145",145],["foo","y",146],["foo",102],["foo","low",147],["foo","x",148],["foo","v149",149],["foo",52]]
+= [null,"",null,"v2",null,"high","",null,"high",null,"v5",null,null,"",null,"v5",null,"x","x","x",null,null,null,"v5",null,null,null,null,"x","",null,null,null,"high",null,null,null,"high"]
+
+["TimeMap","get","set","set","set","set","get","set","set","set","set","set","get","get","set","set","set","get","get","get","set","get","get","get","get","set","get","set","get","get","set","set","get","get","set","set","get"]
+[[],["bar",2],["bar","v5",5],["bar","high",45],["bar","y",85],["foo","high",125],["foo",59],["foo","y",126],["bar","high",127],["foo","low",167],["bar","v168",168],["foo","high",208],["foo",66],["bar",122],["bar","high",209],["foo","low",249],["foo","x",251],["foo",200],["foo",139],["foo",228],["foo","high",253],["bar",118],["foo",84],["foo",255],["foo",217],["bar","x",254],["foo",96],["foo","y",255],["foo",152],["bar",142],["bar","x",260],["bar","y",261],["bar",62],["bar",241],["bar","x",266],["foo","low",306],["bar",123]]
+= [null,"",null,null,null,null,"",null,null,null,null,null,"","y",null,null,null,"low","y","high",null,"y","","high","high",null,"",null,"y","high",null,null,"high","high",null,null,"y"]
+
+["TimeMap","set","get","get","set","set","get","set","set","get","get","set","set","set","get","set","get","get","get","get","get","set","set","get","get","set","get","get","get","set","set","set","set","get","get","set","set","get","get","get"]
+[[],["foo","x",5],["none",5],["foo",2],["foo","y",45],["foo","y",46],["foo",14],["foo","y",47],["foo","high",48],["foo",21],["foo",47],["foo","v50",50],["foo","high",55],["foo","x",95],["foo",60],["foo","y",135],["foo",30],["foo",37],["foo",125],["foo",68],["foo",75],["foo","low",136],["foo","low",137],["foo",37],["foo",80],["foo","v138",138],["foo",33],["foo",49],["foo",98],["foo","x",143],["foo","v144",144],["foo","high",149],["foo","low",150],["foo",126],["foo",84],["foo","v190",190],["foo","x",192],["foo",9],["foo",87],["foo",180]]
+= [null,null,"","",null,null,"x",null,null,"x","y",null,null,null,"high",null,"x","x","x","high","high",null,null,"x","high",null,"x","high","x",null,null,null,null,"x","high",null,null,"x","high","low"]
+
+["TimeMap","get","get","set","get","get","set","get","set","get","set","set","set","get","get","get","set","set","set","get","get","get","get","set","set","get","set","set","set","get","get","get","get","set","set","get","get","set","get","set","get"]
+[[],["foo",2],["foo",2],["foo","x",1],["foo",4],["foo",2],["foo","low",41],["foo",22],["foo","v42",42],["none",31],["foo","low",82],["foo","v122",122],["foo","high",123],["none",77],["foo",76],["foo",48],["foo","x",124],["foo","x",125],["foo","low",127],["foo",2],["foo",127],["foo",65],["foo",82],["foo","low",129],["foo","y",134],["foo",84],["foo","v135",135],["foo","high",140],["foo","x",141],["none",131],["none",3],["foo",46],["none",13],["foo","y",143],["foo","y",183],["none",181],["foo",59],["foo","high",185],["foo",110],["foo","v186",186],["foo",66]]
+= [null,"","",null,"x","x",null,"x",null,"",null,null,null,"","v42","v42",null,null,null,"x","low","v42","low",null,null,"low",null,null,null,"","","v42","",null,null,"","v42",null,"low",null,"v42"]
+
+["TimeMap","set","set","set","set","set","set","set","get","set","set","set","get","set","set","set","get","set","set","get","get","set","set","get","set","set","get","set","set","set","get","set","set","set","set","get","get","get","get"]
+[[],["foo","high",40],["bar","y",42],["bar","high",47],["foo","low",49],["bar","x",89],["foo","y",91],["bar","y",92],["foo",48],["bar","high",93],["bar","high",95],["foo","low",96],["foo",92],["foo","low",97],["bar","y",98],["foo","v99",99],["bar",17],["bar","low",100],["bar","x",105],["foo",3],["bar",55],["bar","v106",106],["bar","high",107],["foo",29],["bar","v147",147],["bar","x",149],["bar",133],["foo","v154",154],["bar","x",159],["bar","v160",160],["bar",72],["foo","x",165],["bar","y",167],["bar","y",168],["foo","x",173],["bar",160],["bar",148],["none",158],["foo",112]]
+= [null,null,null,null,null,null,null,null,"high",null,null,null,"y",null,null,null,"",null,null,"","high",null,null,"",null,null,"high",null,null,null,"high",null,null,null,null,"v160","v147","","v99"]
+
+["TimeMap","set","set","set","get","get","set","set","set","get","get","get","get","set","set","set","set","set","set","get","get","get","set","get","get","get","get","get","get","get","set","get","set","get","get","set","set","get","set","set","set","get"]
+[[],["bar","v1",1],["foo","v2",2],["bar","low",3],["bar",1],["foo",5],["bar","v43",43],["foo","high",83],["bar","high",84],["bar",14],["bar",53],["bar",32],["bar",16],["foo","low",85],["foo","y",90],["foo","y",130],["foo","low",135],["bar","high",140],["bar","high",145],["none",18],["foo",26],["bar",97],["foo","v147",147],["bar",145],["foo",67],["foo",114],["foo",71],["bar",61],["bar",72],["bar",119],["foo","v152",152],["foo",35],["bar","x",192],["foo",155],["bar",81],["bar","x",197],["bar","low",202],["none",177],["foo","low",203],["bar","x",204],["bar","v205",205],["foo",24]]
+= [null,null,null,null,"v1","v2",null,null,null,"low","v43","low","low",null,null,null,null,null,null,"","v2","high",null,"high","v2","y","v2","v43","v43","high",null,"v2",null,"v152","v43",null,null,"",null,null,null,"v2"]
+
+["TimeMap","set","get","set","get","get","get","get","set","get","get","get","set","get","set","set","get","set","set","set","set","get","set","set","set","get","get","set","set","get","get","set","get","set","get","get","get","set","set","get","set","get","get","get","get"]
+[[],["foo","v5",5],["foo",4],["foo","x",6],["foo",2],["foo",5],["foo",1],["foo",6],["foo","y",46],["foo",33],["foo",42],["foo",24],["foo","low",47],["foo",47],["foo","low",48],["foo","v88",88],["foo",87],["foo","x",128],["foo","v130",130],["foo","x",170],["foo","x",175],["foo",157],["foo","high",180],["foo","v181",181],["foo","low",182],["foo",75],["foo",108],["foo","high",187],["foo","v189",189],["foo",46],["foo",55],["foo","y",229],["foo",220],["foo","low",230],["none",223],["foo",121],["foo",6],["foo","v232",232],["foo","high",234],["foo",58],["foo","v239",239],["foo",31],["none",121],["foo",169],["foo",172]]
+= [null,null,"",null,"","v5","","x",null,"x","x","x",null,"low",null,null,"low",null,null,null,null,"v130",null,null,null,"low","v88",null,null,"y","low",null,"v189",null,"","v88","x",null,null,"low",null,"x","","v130","x"]

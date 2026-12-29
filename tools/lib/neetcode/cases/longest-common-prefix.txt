@@ -1,0 +1,400 @@
+Longest Common Prefix
+input: strs
+
+class Solution {
+    public String longestCommonPrefix(String[] strs) {
+
+    }
+}
+
+cases:
+
+["flower","flow","flight"]
+= "fl"
+
+["dog","racecar","car"]
+= ""
+
+[""]
+= ""
+
+["a"]
+= "a"
+
+["a","a"]
+= "a"
+
+["b","a"]
+= ""
+
+["single"]
+= "single"
+
+["","","",""]
+= ""
+
+["","","abc"]
+= ""
+
+["","","","a"]
+= ""
+
+["","b","abc"]
+= ""
+
+["","","","abc"]
+= ""
+
+["a","ab","abc"]
+= "a"
+
+["","","","","a"]
+= ""
+
+["a","a","a","a"]
+= "a"
+
+["a","b","c","d"]
+= ""
+
+["ab","abc","abcd"]
+= "ab"
+
+["abc","abc","abc"]
+= "abc"
+
+["a","a","a","a","a"]
+= "a"
+
+["aaaa","aaab","aaac"]
+= "aaa"
+
+["abc","abcd","abcde"]
+= "abc"
+
+["abcd","abce","abcf"]
+= "abc"
+
+["abcd","dcba","abdc"]
+= ""
+
+["same","same","same"]
+= "same"
+
+["a","aa","aaa","aaaa"]
+= "a"
+
+["a","ab","abc","abcd"]
+= "a"
+
+["abcd","abc","ab","a"]
+= "a"
+
+["hello","hell","hella"]
+= "hell"
+
+["zebra","zoo","zealot"]
+= "z"
+
+["abcd","ab","a","abcde"]
+= "a"
+
+["abcd","abcde","ab","a"]
+= "a"
+
+["apple","app","apricot"]
+= "ap"
+
+["","a","ab","abc","abcd"]
+= ""
+
+["hello","helium","helper"]
+= "hel"
+
+["longest","long","lonely"]
+= "lon"
+
+["test","testing","tester"]
+= "test"
+
+["apple","app","application"]
+= "app"
+
+["banana","bandana","banner"]
+= "ban"
+
+["same","same","same","same"]
+= "same"
+
+["a","aa","aaa","aaaa","aaaaa"]
+= "a"
+
+["a","ab","abc","abcd","abcde"]
+= "a"
+
+["different","prefixes","here"]
+= ""
+
+["zebra","zoo","zeal","zither"]
+= "z"
+
+["zebra","zoo","zealot","zest"]
+= "z"
+
+["zebra","zoo","zero","zapper"]
+= "z"
+
+["","same","same","same","same"]
+= ""
+
+["abcde","abc","ab","a","abcde"]
+= "a"
+
+["algorithm","algebra","alaska"]
+= "al"
+
+["maximum","maximize","maximal"]
+= "maxim"
+
+["abcde","abcde","abcde","abcde"]
+= "abcde"
+
+["interview","interrupt","inter"]
+= "inter"
+
+["short","shorthand","shortfall"]
+= "short"
+
+["algorithm","algebra","altitude"]
+= "al"
+
+["algorithm","algorhythm","algae"]
+= "alg"
+
+["abcd","abcde","abcdef","abcdefg"]
+= "abcd"
+
+["difficult","difficulty","differ"]
+= "diff"
+
+["prefix","preprocessor","prevent"]
+= "pre"
+
+["singleword","single","singleton"]
+= "single"
+
+["aabbcc","aabbc","aabb","aab","aa"]
+= "aa"
+
+["same","same","same","same","same"]
+= "same"
+
+["short","small","shallow","shrink"]
+= "s"
+
+["unique","unicorn","unify","unity"]
+= "uni"
+
+["","longest","longevity","logistics"]
+= ""
+
+["longest","longevity","longitudinal"]
+= "long"
+
+["algorithm","algebra","alien","alert"]
+= "al"
+
+["a","ab","abc","abcd","abcde","abcdef"]
+= "a"
+
+["abcdef","abcde","abcd","abc","ab","a"]
+= "a"
+
+["algorithm","alert","alibaba","allied"]
+= "al"
+
+["preference","prefix","prevent","prey"]
+= "pre"
+
+["aardvark","aardwolf","aardvark","aard"]
+= "aard"
+
+["unique","unit","universe","unity","un"]
+= "un"
+
+["common","commune","command","community"]
+= "comm"
+
+["common","community","comma","communist"]
+= "comm"
+
+["mississippi","missile","mission","miss"]
+= "miss"
+
+["zzzzzzzz","zzzzz","zzzz","zzz","zz","z"]
+= "z"
+
+["abracadabra","abracadabra","abracadabra"]
+= "abracadabra"
+
+["congratulations","congruity","congruent"]
+= "congr"
+
+["environment","envy","envelop","enviable"]
+= "env"
+
+["environment","envelope","envoy","evening"]
+= "e"
+
+["prefix","preposition","prevent","premier"]
+= "pre"
+
+["sequential","sequence","sequent","sequel"]
+= "seque"
+
+["university","universe","unique","unicorn"]
+= "uni"
+
+["computation","compute","computer","comedy"]
+= "com"
+
+["mississippi","missile","mission","missive"]
+= "missi"
+
+["abracadabra","abr","abracadabrador","abrac"]
+= "abr"
+
+["algorithm","algebra","altitude","altimeter"]
+= "al"
+
+["prefix","prefixes","prefixation","prefixed"]
+= "prefix"
+
+["complex","complicated","complect","complete"]
+= "compl"
+
+["zebra","zoo","zenith","zest","zone","zephyr"]
+= "z"
+
+["algorithm","algorithmically","","algorithmic"]
+= ""
+
+["common","commotion","communicate","community"]
+= "comm"
+
+["mississippi","mississauga","mission","missed"]
+= "miss"
+
+["abcde","abcdf","abcde","abcda","abcde","abcdf"]
+= "abcd"
+
+["algorithm","algorithmic","algebra","alignment"]
+= "al"
+
+["commonality","commonwealth","common","commons"]
+= "common"
+
+["xylophone","xylotomy","xylography","xylograph"]
+= "xylo"
+
+["xylophone","xylography","xylogen","xylophonist"]
+= "xylo"
+
+["algorithm","algorithmically","algebra","allegro"]
+= "al"
+
+["environment","environmental","envision","enzyme"]
+= "en"
+
+["microphone","microwave","microscope","microbial"]
+= "micro"
+
+["million","millionaire","millionth","millionfold"]
+= "million"
+
+["flower","flow","flight","flew","flying","flowing"]
+= "fl"
+
+["orthogonal","orthodox","orthopedic","orthography"]
+= "ortho"
+
+["separation","separately","separated","separating"]
+= "separat"
+
+["unanimity","unanimous","unanimously","unanimated"]
+= "unanim"
+
+["communication","communicate","commune","communist"]
+= "commun"
+
+["consistent","consistency","consistently","consist"]
+= "consist"
+
+["programming","programmer","programmatic","program"]
+= "program"
+
+["optimization","optimization","optimized","optimizer"]
+= "optimiz"
+
+["parallel","parallelogram","parallactic","paralactic"]
+= "paral"
+
+["psychological","psychologist","psychology","psychic"]
+= "psych"
+
+["same","samsung","sample","sand","satellite","saturn"]
+= "sa"
+
+["supercalifragilisticexpialidocious","super","supercal"]
+= "super"
+
+["abcd","abcde","abcdef","abcdefg","abcdefgh","abcdefghi"]
+= "abcd"
+
+["implementation","implement","implementing","implementor"]
+= "implement"
+
+["supercalifragilisticexpialidocious","super","supersonic"]
+= "super"
+
+["onomatopoeia","onomatopoetic","onomatope","onomatologist"]
+= "onomato"
+
+["prefix","pre","preface","prefer","preference","prefixing"]
+= "pre"
+
+["reorganization","reorganize","reorganized","reorganizing"]
+= "reorganiz"
+
+["single","singlehandedly","singlemindedness","singlehanded"]
+= "single"
+
+["unbelievable","unbeliever","unbelievably","unbelievability"]
+= "unbeliev"
+
+["algorithm","algorithmic","algorithmically","algorithmically"]
+= "algorithm"
+
+["cryptography","cryptographic","cryptanalysis","cryptanalytic"]
+= "crypt"
+
+["repetition","repetitive","repeat","repel","repeal","repetend"]
+= "repe"
+
+["abracadabra","abracadabras","abracadabaster","abracadabration"]
+= "abracadab"
+
+["rehabilitation","rehabilitate","rehabilitative","rehabilitated"]
+= "rehabilitat"
+
+["anthropomorphic","anthropologist","anthropology","anthropocentric"]
+= "anthropo"
+
+["abcdefghij","abcdefgh","abcdefg","abcdef","abcde","abcd","abc","ab","a"]
+= "a"
+
+["commonality","common","commune","community","communicate","commemorative"]
+= "comm"
+
+["multidimensional","multidimensionalities","multidimensionally","multidimensionalization"]
+= "multidimensional"

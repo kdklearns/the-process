@@ -1,0 +1,530 @@
+Edit Distance
+input: word1, word2
+
+class Solution {
+    public int minDistance(String word1, String word2) {
+
+    }
+}
+
+cases:
+
+"horse"
+"ros"
+= 3
+
+"intention"
+"execution"
+= 5
+
+""
+""
+= 0
+
+""
+"a"
+= 1
+
+"a"
+""
+= 1
+
+""
+"aa"
+= 2
+
+""
+"ab"
+= 2
+
+"a"
+"a"
+= 0
+
+"a"
+"b"
+= 1
+
+"aa"
+""
+= 2
+
+"ab"
+""
+= 2
+
+""
+"abc"
+= 3
+
+"a"
+"aa"
+= 1
+
+"a"
+"ab"
+= 1
+
+"aa"
+"a"
+= 1
+
+"ab"
+"a"
+= 1
+
+"abc"
+""
+= 3
+
+"ab"
+"aa"
+= 1
+
+"ab"
+"ab"
+= 0
+
+"abc"
+"abc"
+= 0
+
+"abc"
+"def"
+= 3
+
+"abcd"
+"dcba"
+= 4
+
+"flaw"
+"lawn"
+= 2
+
+"park"
+"spake"
+= 3
+
+"abcde"
+"fghij"
+= 5
+
+"abcdefgh"
+"xyz"
+= 8
+
+"edit"
+"editing"
+= 3
+
+"abcdexyz"
+"abcd"
+= 4
+
+"babble"
+"bubble"
+= 1
+
+"kayak"
+"racecar"
+= 5
+
+"python"
+"typhon"
+= 2
+
+"quantum"
+"quark"
+= 4
+
+"qwerty"
+"azerty"
+= 2
+
+"abacaxi"
+"abacax"
+= 1
+
+"kitten"
+"sitting"
+= 3
+
+"zoology"
+"botany"
+= 5
+
+"example"
+"samples"
+= 3
+
+"karolin"
+"kathrin"
+= 3
+
+"distance"
+"distant"
+= 2
+
+"reptile"
+"reptilian"
+= 3
+
+"algorithm"
+"altruism"
+= 5
+
+"algorithm"
+"alligator"
+= 6
+
+"distance"
+"difference"
+= 5
+
+"dynamic"
+"programming"
+= 8
+
+"mississippi"
+"mispell"
+= 8
+
+"xylophone"
+"xylophone"
+= 0
+
+"abbreviation"
+"elision"
+= 7
+
+"algorithm"
+"altruistic"
+= 6
+
+"distance"
+"distinction"
+= 5
+
+"evolution"
+"revolution"
+= 1
+
+"intermediate"
+"interim"
+= 6
+
+"sequence"
+"consequence"
+= 3
+
+"transient"
+"transitory"
+= 4
+
+"xylophone"
+"xylography"
+= 6
+
+"abcdefghij"
+"jihgfedcba"
+= 10
+
+"abracadabra"
+"barbarian"
+= 8
+
+"algorithmic"
+"algebraic"
+= 6
+
+"biological"
+"biographic"
+= 7
+
+"complexity"
+"simplicity"
+= 4
+
+"development"
+"evolution"
+= 7
+
+"electrical"
+"electronic"
+= 4
+
+"lumberjack"
+"lumbersome"
+= 4
+
+"mississippi"
+"misisippi"
+= 2
+
+"sequential"
+"concurrent"
+= 9
+
+"entomology"
+"herpetology"
+= 5
+
+"mississippi"
+"mispelling"
+= 7
+
+"mississippi"
+"mississipi"
+= 1
+
+"photograph"
+"photography"
+= 1
+
+"repetition"
+"repetitions"
+= 1
+
+"communication"
+"communism"
+= 6
+
+"embarrassing"
+"aberration"
+= 7
+
+"irreversible"
+"reversible"
+= 2
+
+"levenshtein"
+"levenshtein"
+= 0
+
+"magnificent"
+"magnanimous"
+= 6
+
+"permutation"
+"combination"
+= 6
+
+"serendipity"
+"inspiration"
+= 10
+
+"abbreviation"
+"contraction"
+= 8
+
+"biographical"
+"biographies"
+= 3
+
+"levenshtein"
+"levenschtein"
+= 1
+
+"optimization"
+"information"
+= 7
+
+"photography"
+"photomontage"
+= 7
+
+"reciprocal"
+"perpendicular"
+= 10
+
+"synchronous"
+"asynchronous"
+= 1
+
+"transform"
+"transformation"
+= 5
+
+"transformation"
+"transform"
+= 5
+
+"transformation"
+"transmute"
+= 7
+
+"abbreviation"
+"acceleration"
+= 6
+
+"abracadabra"
+"cabracadabara"
+= 2
+
+"amplification"
+"attenuation"
+= 7
+
+"combinatorics"
+"computation"
+= 7
+
+"computation"
+"computational"
+= 2
+
+"development"
+"independently"
+= 9
+
+"encyclopedia"
+"encyclopedic"
+= 1
+
+"metamorphosis"
+"metaphysics"
+= 5
+
+"optimization"
+"maximization"
+= 3
+
+"optimization"
+"minimization"
+= 3
+
+"subsequence"
+"supersequence"
+= 3
+
+"acknowledgment"
+"acknowledge"
+= 3
+
+"psychological"
+"psychologist"
+= 3
+
+"semantically"
+"syntactically"
+= 4
+
+"biochemistry"
+"bioinformatics"
+= 10
+
+"exaggeration"
+"aggrandizement"
+= 10
+
+"interference"
+"interferometer"
+= 5
+
+"interpolation"
+"intrapolation"
+= 2
+
+"interpretation"
+"interpretive"
+= 4
+
+"representative"
+"reproductive"
+= 6
+
+"transformation"
+"transference"
+= 7
+
+"congratulations"
+"congratulate"
+= 4
+
+"interpolation"
+"interpretation"
+= 3
+
+"pharmaceuticals"
+"pharmacology"
+= 8
+
+"sequential"
+"sequentialization"
+= 7
+
+"thermodynamics"
+"thermodynamic"
+= 1
+
+"visualization"
+"representation"
+= 9
+
+"photosynthesis"
+"photosynthetic"
+= 2
+
+"representation"
+"representative"
+= 2
+
+"transformation"
+"transformation"
+= 0
+
+"decomposition"
+"discombobulation"
+= 7
+
+"misunderstanding"
+"understanding"
+= 3
+
+"transformation"
+"transfiguration"
+= 4
+
+"characterization"
+"categorization"
+= 6
+
+"congratulations"
+"congratulations"
+= 0
+
+"transformation"
+"transmogrification"
+= 6
+
+"interpolation"
+"internationalization"
+= 8
+
+"abcdefghij"
+"zyxwvutsrqponmlkjihgfedcba"
+= 25
+
+"electromagnetic"
+"electroencephalography"
+= 13
+
+"abcdefghijklmnopqrstuvwxyz"
+"zyxwvutsrqponmlkjihgfedcba"
+= 26
+
+"supercalifragilisticexpialidocious"
+"antidisestablishmentarianism"
+= 26
+
+"supercalifragilisticexpialidocious"
+"pseudopseudohypoparathyroidism"
+= 30
+
+"supercalifragilisticexpialidocious"
+"supercalifragilisticexpialidociousness"
+= 4
+
+"supercalifragilisticexpialidocious"
+"pneumonoultramicroscopicsilicovolcanoconiosis"
+= 31

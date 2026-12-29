@@ -1,0 +1,37 @@
+N-Queens II
+input: n
+
+class Solution {
+    public int totalNQueens(int n) {
+
+    }
+}
+
+cases:
+
+4
+= 2
+
+1
+= 1
+
+2
+= 0
+
+3
+= 0
+
+5
+= 10
+
+6
+= 4
+
+7
+= 40
+
+8
+= 92
+
+9
+= 352

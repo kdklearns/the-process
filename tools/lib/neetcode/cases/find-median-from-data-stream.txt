@@ -1,0 +1,345 @@
+Find Median from Data Stream
+
+class MedianFinder {
+
+    public MedianFinder() {
+
+    }
+
+    public void addNum(int num) {
+
+    }
+
+    public double findMedian() {
+
+    }
+}
+
+/**
+ * Your MedianFinder object will be instantiated and called as such:
+ * MedianFinder obj = new MedianFinder();
+ * obj.addNum(num);
+ * double param_2 = obj.findMedian();
+ */
+
+cases:
+
+["MedianFinder","addNum","addNum","findMedian","addNum","findMedian"]
+[[],[1],[2],[],[3],[]]
+= [null,null,null,1.50000,null,2.00000]
+
+["MedianFinder","addNum","findMedian"]
+[[],[3],[]]
+= [null,null,3.00000]
+
+["MedianFinder","addNum","findMedian"]
+[[],[7],[]]
+= [null,null,7.00000]
+
+["MedianFinder","addNum","findMedian"]
+[[],[-5],[]]
+= [null,null,-5.00000]
+
+["MedianFinder","addNum","findMedian"]
+[[],[-7],[]]
+= [null,null,-7.00000]
+
+["MedianFinder","addNum","addNum","findMedian"]
+[[],[9],[9],[]]
+= [null,null,null,9.00000]
+
+["MedianFinder","addNum","addNum","findMedian"]
+[[],[-1],[-3],[]]
+= [null,null,null,-2.00000]
+
+["MedianFinder","addNum","findMedian","findMedian"]
+[[],[7],[],[]]
+= [null,null,7.00000,7.00000]
+
+["MedianFinder","addNum","findMedian","findMedian"]
+[[],[-3],[],[]]
+= [null,null,-3.00000,-3.00000]
+
+["MedianFinder","addNum","findMedian","findMedian"]
+[[],[-58878],[],[]]
+= [null,null,-58878.00000,-58878.00000]
+
+["MedianFinder","addNum","addNum","findMedian"]
+[[],[-12487],[19077],[]]
+= [null,null,null,3295.00000]
+
+["MedianFinder","addNum","addNum","findMedian"]
+[[],[-83409],[13802],[]]
+= [null,null,null,-34803.50000]
+
+["MedianFinder","addNum","addNum","addNum","findMedian"]
+[[],[7],[7],[-2],[]]
+= [null,null,null,null,7.00000]
+
+["MedianFinder","addNum","addNum","findMedian","findMedian"]
+[[],[-3],[-3],[],[]]
+= [null,null,null,-3.00000,-3.00000]
+
+["MedianFinder","addNum","addNum","findMedian","findMedian"]
+[[],[-4],[-5],[],[]]
+= [null,null,null,-4.50000,-4.50000]
+
+["MedianFinder","addNum","findMedian","findMedian","findMedian"]
+[[],[72504],[],[],[]]
+= [null,null,72504.00000,72504.00000,72504.00000]
+
+["MedianFinder","addNum","addNum","findMedian","findMedian"]
+[[],[-19801],[-25355],[],[]]
+= [null,null,null,-22578.00000,-22578.00000]
+
+["MedianFinder","addNum","addNum","addNum","addNum","findMedian","addNum","findMedian"]
+[[],[-9],[8],[9],[-3],[],[0],[]]
+= [null,null,null,null,null,2.50000,null,0.00000]
+
+["MedianFinder","addNum","addNum","addNum","findMedian","findMedian","addNum","addNum","findMedian"]
+[[],[-2],[7],[-5],[],[],[-2],[-4],[]]
+= [null,null,null,null,-2.00000,-2.00000,null,null,-2.00000]
+
+["MedianFinder","addNum","addNum","findMedian","addNum","addNum","addNum","findMedian"]
+[[],[66479],[-64384],[],[11970],[10251],[-18006],[]]
+= [null,null,null,1047.50000,null,null,null,10251.00000]
+
+["MedianFinder","addNum","addNum","findMedian","addNum","findMedian","findMedian","findMedian","findMedian"]
+[[],[-5],[7],[],[9],[],[],[],[]]
+= [null,null,null,1.00000,null,7.00000,7.00000,7.00000,7.00000]
+
+["MedianFinder","addNum","findMedian","addNum","findMedian","addNum","findMedian","findMedian","findMedian"]
+[[],[-5],[],[-6],[],[1],[],[],[]]
+= [null,null,-5.00000,null,-5.50000,null,-5.00000,-5.00000,-5.00000]
+
+["MedianFinder","addNum","findMedian","findMedian","findMedian","findMedian","addNum","findMedian","findMedian"]
+[[],[7],[],[],[],[],[-6],[],[]]
+= [null,null,7.00000,7.00000,7.00000,7.00000,null,0.50000,0.50000]
+
+["MedianFinder","addNum","findMedian","addNum","addNum","findMedian","addNum","addNum","findMedian"]
+[[],[67111],[],[38184],[-2108],[],[55097],[-12188],[]]
+= [null,null,67111.00000,null,null,38184.00000,null,null,38184.00000]
+
+["MedianFinder","addNum","addNum","addNum","findMedian","findMedian","addNum","findMedian","addNum","findMedian","findMedian"]
+[[],[7],[-1],[-5],[],[],[7],[],[6],[],[]]
+= [null,null,null,null,-1.00000,-1.00000,null,3.00000,null,6.00000,6.00000]
+
+["MedianFinder","addNum","findMedian","findMedian","addNum","findMedian","findMedian","findMedian","addNum","findMedian"]
+[[],[85883],[],[],[-35490],[],[],[],[58989],[]]
+= [null,null,85883.00000,85883.00000,null,25196.50000,25196.50000,25196.50000,null,58989.00000]
+
+["MedianFinder","addNum","addNum","findMedian","addNum","findMedian","addNum","addNum","addNum","addNum","addNum","findMedian"]
+[[],[-1],[-3],[],[0],[],[3],[8],[0],[6],[3],[]]
+= [null,null,null,-2.00000,null,-1.00000,null,null,null,null,null,1.50000]
+
+["MedianFinder","addNum","addNum","addNum","findMedian","addNum","addNum","findMedian","findMedian","findMedian","findMedian","findMedian"]
+[[],[5],[-4],[-9],[],[-5],[0],[],[],[],[],[]]
+= [null,null,null,null,-4.00000,null,null,-4.00000,-4.00000,-4.00000,-4.00000,-4.00000]
+
+["MedianFinder","addNum","findMedian","findMedian","addNum","addNum","findMedian","addNum","addNum","findMedian","findMedian"]
+[[],[80852],[],[],[-9793],[-60191],[],[38689],[-72695],[],[]]
+= [null,null,80852.00000,80852.00000,null,null,-9793.00000,null,null,-9793.00000,-9793.00000]
+
+["MedianFinder","addNum","findMedian","addNum","addNum","addNum","findMedian","addNum","addNum","addNum","findMedian","addNum","findMedian"]
+[[],[6],[],[1],[-4],[4],[],[3],[-6],[7],[],[5],[]]
+= [null,null,6.00000,null,null,null,2.50000,null,null,null,3.00000,null,3.50000]
+
+["MedianFinder","addNum","findMedian","addNum","addNum","findMedian","findMedian","addNum","addNum","addNum","findMedian"]
+[[],[58052],[],[-88354],[-48046],[],[],[97407],[-83787],[-48815],[]]
+= [null,null,58052.00000,null,null,-48046.00000,-48046.00000,null,null,null,-48430.50000]
+
+["MedianFinder","addNum","addNum","findMedian","addNum","findMedian","findMedian","addNum","addNum","addNum","findMedian","findMedian","findMedian"]
+[[],[9],[2],[],[8],[],[],[2],[-5],[6],[],[],[]]
+= [null,null,null,5.50000,null,8.00000,8.00000,null,null,null,4.00000,4.00000,4.00000]
+
+["MedianFinder","addNum","findMedian","addNum","addNum","findMedian","addNum","addNum","findMedian","findMedian","addNum","findMedian","findMedian"]
+[[],[4],[],[1],[5],[],[8],[5],[],[],[-3],[],[]]
+= [null,null,4.00000,null,null,4.00000,null,null,5.00000,5.00000,null,4.50000,4.50000]
+
+["MedianFinder","addNum","addNum","findMedian","findMedian","findMedian","findMedian","findMedian","addNum","findMedian","addNum","findMedian"]
+[[],[4391],[47296],[],[],[],[],[],[78171],[],[71861],[]]
+= [null,null,null,25843.50000,25843.50000,25843.50000,25843.50000,25843.50000,null,47296.00000,null,59578.50000]
+
+["MedianFinder","addNum","addNum","findMedian","addNum","findMedian","findMedian","findMedian","findMedian","addNum","findMedian","findMedian","findMedian"]
+[[],[8],[-2],[],[-6],[],[],[],[],[8],[],[],[]]
+= [null,null,null,3.00000,null,-2.00000,-2.00000,-2.00000,-2.00000,null,3.00000,3.00000,3.00000]
+
+["MedianFinder","addNum","addNum","addNum","findMedian","addNum","addNum","addNum","addNum","addNum","addNum","findMedian"]
+[[],[-14155],[44839],[10207],[],[-32505],[70355],[73018],[-80927],[13680],[-32130],[]]
+= [null,null,null,null,10207.00000,null,null,null,null,null,null,10207.00000]
+
+["MedianFinder","addNum","findMedian","addNum","findMedian","addNum","addNum","addNum","findMedian","addNum","addNum","addNum","findMedian"]
+[[],[-74110],[],[-86790],[],[50828],[-31345],[61151],[],[-20061],[32426],[-35145],[]]
+= [null,null,-74110.00000,null,-80450.00000,null,null,null,-31345.00000,null,null,null,-25703.00000]
+
+["MedianFinder","addNum","findMedian","addNum","findMedian","findMedian","addNum","addNum","addNum","findMedian","addNum","findMedian","addNum","addNum","findMedian"]
+[[],[-3],[],[0],[],[],[-8],[-2],[-1],[],[-1],[],[9],[6],[]]
+= [null,null,-3.00000,null,-1.50000,-1.50000,null,null,null,-2.00000,null,-1.50000,null,null,-1.00000]
+
+["MedianFinder","addNum","findMedian","findMedian","addNum","findMedian","addNum","addNum","findMedian","findMedian","findMedian","addNum","findMedian","addNum","findMedian"]
+[[],[-3],[],[],[-9],[],[4],[5],[],[],[],[-8],[],[4],[]]
+= [null,null,-3.00000,-3.00000,null,-6.00000,null,null,0.50000,0.50000,0.50000,null,-3.00000,null,0.50000]
+
+["MedianFinder","addNum","findMedian","findMedian","findMedian","findMedian","addNum","findMedian","findMedian","findMedian","addNum","findMedian","addNum","findMedian"]
+[[],[14624],[],[],[],[],[-31752],[],[],[],[-54771],[],[-53999],[]]
+= [null,null,14624.00000,14624.00000,14624.00000,14624.00000,null,-8564.00000,-8564.00000,-8564.00000,null,-31752.00000,null,-42875.50000]
+
+["MedianFinder","addNum","addNum","findMedian","findMedian","addNum","findMedian","addNum","addNum","addNum","addNum","findMedian","addNum","findMedian","addNum","findMedian"]
+[[],[0],[-4],[],[],[7],[],[-7],[3],[-4],[-2],[],[8],[],[-7],[]]
+= [null,null,null,-2.00000,-2.00000,null,0.00000,null,null,null,null,-2.00000,null,-1.00000,null,-2.00000]
+
+["MedianFinder","addNum","addNum","findMedian","addNum","addNum","addNum","addNum","addNum","findMedian","addNum","findMedian","addNum","findMedian","addNum","addNum","findMedian"]
+[[],[-2],[-2],[],[7],[-7],[-5],[6],[3],[],[-8],[],[-8],[],[5],[3],[]]
+= [null,null,null,-2.00000,null,null,null,null,null,-2.00000,null,-2.00000,null,-2.00000,null,null,-2.00000]
+
+["MedianFinder","addNum","findMedian","findMedian","findMedian","addNum","findMedian","findMedian","findMedian","findMedian","addNum","addNum","findMedian","findMedian","findMedian"]
+[[],[34613],[],[],[],[-75198],[],[],[],[],[54468],[-32830],[],[],[]]
+= [null,null,34613.00000,34613.00000,34613.00000,null,-20292.50000,-20292.50000,-20292.50000,-20292.50000,null,null,891.50000,891.50000,891.50000]
+
+["MedianFinder","addNum","findMedian","findMedian","addNum","findMedian","addNum","findMedian","findMedian","addNum","addNum","findMedian","findMedian","addNum","findMedian"]
+[[],[95931],[],[],[-79850],[],[-56055],[],[],[-29724],[-43079],[],[],[-29891],[]]
+= [null,null,95931.00000,95931.00000,null,8040.50000,null,-56055.00000,-56055.00000,null,null,-43079.00000,-43079.00000,null,-36485.00000]
+
+["MedianFinder","addNum","findMedian","findMedian","addNum","findMedian","findMedian","findMedian","addNum","findMedian","addNum","addNum","addNum","addNum","findMedian","findMedian","findMedian"]
+[[],[6],[],[],[4],[],[],[],[7],[],[6],[-5],[-2],[6],[],[],[]]
+= [null,null,6.00000,6.00000,null,5.00000,5.00000,5.00000,null,6.00000,null,null,null,null,6.00000,6.00000,6.00000]
+
+["MedianFinder","addNum","findMedian","findMedian","findMedian","findMedian","findMedian","addNum","addNum","findMedian","addNum","addNum","addNum","addNum","findMedian","findMedian","findMedian"]
+[[],[9],[],[],[],[],[],[-9],[4],[],[-8],[0],[-1],[0],[],[],[]]
+= [null,null,9.00000,9.00000,9.00000,9.00000,9.00000,null,null,4.00000,null,null,null,null,0.00000,0.00000,0.00000]
+
+["MedianFinder","addNum","addNum","findMedian","findMedian","addNum","findMedian","addNum","addNum","findMedian","addNum","addNum","addNum","addNum","addNum","findMedian","addNum","findMedian"]
+[[],[6],[-3],[],[],[-8],[],[7],[1],[],[9],[2],[0],[-8],[-5],[],[5],[]]
+= [null,null,null,1.50000,1.50000,null,-3.00000,null,null,1.00000,null,null,null,null,null,0.50000,null,1.00000]
+
+["MedianFinder","addNum","addNum","findMedian","findMedian","addNum","addNum","findMedian","addNum","addNum","addNum","findMedian","findMedian","addNum","addNum","findMedian","findMedian","findMedian"]
+[[],[-2],[8],[],[],[5],[6],[],[6],[0],[3],[],[],[0],[-2],[],[],[]]
+= [null,null,null,3.00000,3.00000,null,null,5.50000,null,null,null,5.00000,5.00000,null,null,3.00000,3.00000,3.00000]
+
+["MedianFinder","addNum","findMedian","addNum","addNum","addNum","findMedian","addNum","addNum","findMedian","addNum","findMedian","addNum","addNum","addNum","findMedian","addNum","findMedian","findMedian"]
+[[],[-5],[],[-9],[-6],[7],[],[-3],[-8],[],[0],[],[-8],[6],[-4],[],[-7],[],[]]
+= [null,null,-5.00000,null,null,null,-5.50000,null,null,-5.50000,null,-5.00000,null,null,null,-4.50000,null,-5.00000,-5.00000]
+
+["MedianFinder","addNum","findMedian","findMedian","findMedian","addNum","addNum","findMedian","addNum","findMedian","addNum","findMedian","addNum","findMedian","findMedian","findMedian","addNum","addNum","findMedian"]
+[[],[-8],[],[],[],[8],[-3],[],[-6],[],[4],[],[-6],[],[],[],[-2],[-3],[]]
+= [null,null,-8.00000,-8.00000,-8.00000,null,null,-3.00000,null,-4.50000,null,-3.00000,null,-4.50000,-4.50000,-4.50000,null,null,-3.00000]
+
+["MedianFinder","addNum","addNum","findMedian","findMedian","findMedian","findMedian","addNum","addNum","addNum","findMedian","findMedian","findMedian","addNum","findMedian","addNum","findMedian","findMedian","findMedian"]
+[[],[-4],[7],[],[],[],[],[6],[7],[-2],[],[],[],[-4],[],[-5],[],[],[]]
+= [null,null,null,1.50000,1.50000,1.50000,1.50000,null,null,null,6.00000,6.00000,6.00000,null,2.00000,null,-2.00000,-2.00000,-2.00000]
+
+["MedianFinder","addNum","findMedian","findMedian","findMedian","findMedian","findMedian","addNum","addNum","findMedian","addNum","findMedian","findMedian","addNum","addNum","findMedian","findMedian","addNum","findMedian"]
+[[],[0],[],[],[],[],[],[1],[-7],[],[8],[],[],[-2],[-6],[],[],[-7],[]]
+= [null,null,0.00000,0.00000,0.00000,0.00000,0.00000,null,null,0.00000,null,0.50000,0.50000,null,null,-1.00000,-1.00000,null,-2.00000]
+
+["MedianFinder","addNum","addNum","addNum","findMedian","addNum","addNum","addNum","addNum","addNum","findMedian","addNum","findMedian","findMedian","addNum","findMedian","findMedian","addNum","addNum","findMedian"]
+[[],[-9],[9],[-2],[],[2],[2],[-1],[0],[1],[],[6],[],[],[4],[],[],[0],[-5],[]]
+= [null,null,null,null,-2.00000,null,null,null,null,null,0.50000,null,1.00000,1.00000,null,1.50000,1.50000,null,null,0.50000]
+
+["MedianFinder","addNum","addNum","addNum","addNum","addNum","findMedian","addNum","addNum","findMedian","addNum","addNum","addNum","findMedian","findMedian","findMedian","addNum","findMedian","addNum","addNum","findMedian"]
+[[],[8],[8],[-2],[-8],[-1],[],[5],[-3],[],[-3],[2],[-6],[],[],[],[-8],[],[5],[5],[]]
+= [null,null,null,null,null,null,-1.00000,null,null,-1.00000,null,null,null,-1.50000,-1.50000,-1.50000,null,-2.00000,null,null,-1.00000]
+
+["MedianFinder","addNum","addNum","addNum","findMedian","findMedian","addNum","addNum","findMedian","findMedian","addNum","findMedian","addNum","findMedian","findMedian","findMedian","addNum","findMedian","findMedian","addNum","findMedian"]
+[[],[-4],[-2],[-7],[],[],[4],[1],[],[],[7],[],[2],[],[],[],[-1],[],[],[2],[]]
+= [null,null,null,null,-4.00000,-4.00000,null,null,-2.00000,-2.00000,null,-0.50000,null,1.00000,1.00000,1.00000,null,0.00000,0.00000,null,1.00000]
+
+["MedianFinder","addNum","addNum","addNum","findMedian","findMedian","findMedian","addNum","findMedian","findMedian","addNum","findMedian","findMedian","findMedian","addNum","addNum","addNum","addNum","addNum","findMedian","findMedian"]
+[[],[-6],[-3],[-6],[],[],[],[-8],[],[],[8],[],[],[],[5],[-5],[-7],[8],[-1],[],[]]
+= [null,null,null,null,-6.00000,-6.00000,-6.00000,null,-6.00000,-6.00000,null,-6.00000,-6.00000,-6.00000,null,null,null,null,null,-4.00000,-4.00000]
+
+["MedianFinder","addNum","addNum","addNum","addNum","addNum","addNum","addNum","findMedian","addNum","findMedian","findMedian","addNum","findMedian","addNum","addNum","addNum","findMedian","addNum","findMedian","findMedian","findMedian"]
+[[],[-9],[4],[6],[-2],[6],[-9],[6],[],[3],[],[],[-1],[],[4],[-6],[-2],[],[8],[],[],[]]
+= [null,null,null,null,null,null,null,null,4.00000,null,3.50000,3.50000,null,3.00000,null,null,null,1.00000,null,3.00000,3.00000,3.00000]
+
+["MedianFinder","addNum","findMedian","addNum","addNum","findMedian","findMedian","addNum","findMedian","addNum","findMedian","findMedian","findMedian","findMedian","addNum","addNum","addNum","findMedian","findMedian","addNum","findMedian"]
+[[],[13296],[],[26595],[-77821],[],[],[-26950],[],[-90195],[],[],[],[],[-71267],[-94692],[-72726],[],[],[39416],[]]
+= [null,null,13296.00000,null,null,13296.00000,13296.00000,null,-6827.00000,null,-26950.00000,-26950.00000,-26950.00000,-26950.00000,null,null,null,-71996.50000,-71996.50000,null,-71267.00000]
+
+["MedianFinder","addNum","addNum","findMedian","findMedian","findMedian","findMedian","addNum","findMedian","addNum","addNum","findMedian","addNum","addNum","addNum","findMedian","findMedian","addNum","findMedian","addNum","findMedian","findMedian","addNum","findMedian"]
+[[],[-2],[-2],[],[],[],[],[-6],[],[4],[9],[],[7],[8],[-8],[],[],[9],[],[5],[],[],[3],[]]
+= [null,null,null,-2.00000,-2.00000,-2.00000,-2.00000,null,-2.00000,null,null,-2.00000,null,null,null,1.00000,1.00000,null,4.00000,null,4.50000,4.50000,null,4.00000]
+
+["MedianFinder","addNum","addNum","findMedian","findMedian","findMedian","addNum","addNum","addNum","addNum","findMedian","addNum","addNum","addNum","addNum","addNum","addNum","findMedian","addNum","addNum","findMedian"]
+[[],[-85780],[28509],[],[],[],[-89456],[-34465],[83418],[51211],[],[-84557],[-11634],[-56503],[-70783],[48934],[-628],[],[35904],[52844],[]]
+= [null,null,null,-28635.50000,-28635.50000,-28635.50000,null,null,null,null,-2978.00000,null,null,null,null,null,null,-23049.50000,null,null,-6131.00000]
+
+["MedianFinder","addNum","findMedian","addNum","addNum","addNum","addNum","findMedian","findMedian","findMedian","findMedian","addNum","addNum","findMedian","findMedian","addNum","findMedian","addNum","findMedian","addNum","addNum","findMedian","findMedian","findMedian","findMedian"]
+[[],[8],[],[-1],[0],[5],[-1],[],[],[],[],[-4],[3],[],[],[-3],[],[5],[],[1],[8],[],[],[],[]]
+= [null,null,8.00000,null,null,null,null,0.00000,0.00000,0.00000,0.00000,null,null,0.00000,0.00000,null,-0.50000,null,0.00000,null,null,1.00000,1.00000,1.00000,1.00000]
+
+["MedianFinder","addNum","findMedian","findMedian","findMedian","addNum","addNum","addNum","addNum","findMedian","findMedian","findMedian","addNum","addNum","findMedian","addNum","findMedian","findMedian","addNum","findMedian","findMedian","addNum","addNum","addNum","findMedian","addNum","findMedian"]
+[[],[-5],[],[],[],[4],[0],[2],[1],[],[],[],[3],[8],[],[-6],[],[],[-6],[],[],[-1],[2],[-1],[],[-2],[]]
+= [null,null,-5.00000,-5.00000,-5.00000,null,null,null,null,1.00000,1.00000,1.00000,null,null,2.00000,null,1.50000,1.50000,null,1.00000,1.00000,null,null,null,0.50000,null,0.00000]
+
+["MedianFinder","addNum","addNum","findMedian","addNum","addNum","findMedian","addNum","addNum","findMedian","findMedian","addNum","addNum","addNum","findMedian","findMedian","findMedian","findMedian","addNum","findMedian","addNum","addNum","addNum","findMedian","addNum","addNum","findMedian","addNum","findMedian"]
+[[],[-5],[7],[],[0],[3],[],[6],[-8],[],[],[6],[-5],[-2],[],[],[],[],[-7],[],[-8],[-8],[5],[],[-6],[-6],[],[7],[]]
+= [null,null,null,1.00000,null,null,1.50000,null,null,1.50000,1.50000,null,null,null,0.00000,0.00000,0.00000,0.00000,null,-1.00000,null,null,null,-2.00000,null,null,-5.00000,null,-3.50000]
+
+["MedianFinder","addNum","findMedian","findMedian","addNum","findMedian","addNum","addNum","addNum","findMedian","addNum","findMedian","addNum","addNum","addNum","findMedian","findMedian","addNum","addNum","addNum","findMedian","addNum","addNum","findMedian","findMedian","findMedian","findMedian","findMedian","addNum","addNum","findMedian"]
+[[],[3],[],[],[-2],[],[0],[2],[-2],[],[5],[],[-6],[6],[5],[],[],[6],[1],[8],[],[-2],[7],[],[],[],[],[],[3],[-5],[]]
+= [null,null,3.00000,3.00000,null,0.50000,null,null,null,0.00000,null,1.00000,null,null,null,2.00000,2.00000,null,null,null,2.50000,null,null,2.50000,2.50000,2.50000,2.50000,2.50000,null,null,2.50000]
+
+["MedianFinder","addNum","findMedian","findMedian","findMedian","findMedian","findMedian","addNum","addNum","addNum","findMedian","addNum","addNum","addNum","addNum","addNum","findMedian","addNum","findMedian","findMedian","findMedian","findMedian","findMedian","addNum","addNum","addNum","findMedian","findMedian"]
+[[],[17418],[],[],[],[],[],[-61768],[-27889],[1660],[],[-4868],[-81955],[5455],[77201],[-35131],[],[-90528],[],[],[],[],[],[37432],[89614],[83161],[],[]]
+= [null,null,17418.00000,17418.00000,17418.00000,17418.00000,17418.00000,null,null,null,-13114.50000,null,null,null,null,null,-4868.00000,null,-16378.50000,-16378.50000,-16378.50000,-16378.50000,-16378.50000,null,null,null,1660.00000,1660.00000]
+
+["MedianFinder","addNum","findMedian","findMedian","addNum","findMedian","findMedian","addNum","addNum","addNum","findMedian","findMedian","findMedian","findMedian","addNum","addNum","addNum","findMedian","addNum","findMedian","findMedian","findMedian","addNum","addNum","addNum","addNum","findMedian","addNum","addNum","findMedian","addNum","findMedian"]
+[[],[-4],[],[],[5],[],[],[0],[-8],[4],[],[],[],[],[9],[2],[6],[],[3],[],[],[],[-8],[-4],[-4],[-2],[],[-7],[3],[],[3],[]]
+= [null,null,-4.00000,-4.00000,null,0.50000,0.50000,null,null,null,0.00000,0.00000,0.00000,0.00000,null,null,null,3.00000,null,3.00000,3.00000,3.00000,null,null,null,null,0.00000,null,null,0.00000,null,1.00000]
+
+["MedianFinder","addNum","findMedian","findMedian","findMedian","findMedian","findMedian","findMedian","addNum","addNum","addNum","addNum","addNum","addNum","findMedian","findMedian","findMedian","addNum","addNum","findMedian","findMedian","findMedian","findMedian","addNum","addNum","addNum","findMedian","addNum","addNum","addNum","addNum","findMedian","findMedian"]
+[[],[3],[],[],[],[],[],[],[3],[-2],[-5],[9],[-8],[-9],[],[],[],[-5],[-5],[],[],[],[],[4],[5],[8],[],[6],[9],[1],[-4],[],[]]
+= [null,null,3.00000,3.00000,3.00000,3.00000,3.00000,3.00000,null,null,null,null,null,null,-2.00000,-2.00000,-2.00000,null,null,-5.00000,-5.00000,-5.00000,-5.00000,null,null,null,0.50000,null,null,null,null,2.00000,2.00000]
+
+["MedianFinder","addNum","addNum","findMedian","addNum","findMedian","findMedian","addNum","findMedian","findMedian","addNum","addNum","findMedian","addNum","findMedian","findMedian","findMedian","findMedian","findMedian","addNum","addNum","findMedian","findMedian","findMedian","addNum","findMedian","findMedian","addNum","findMedian","findMedian"]
+[[],[56977],[-69897],[],[16567],[],[],[-38646],[],[],[-96015],[48845],[],[-65262],[],[],[],[],[],[-22214],[2942],[],[],[],[-45610],[],[],[-53253],[],[]]
+= [null,null,null,-6460.00000,null,16567.00000,16567.00000,null,-11039.50000,-11039.50000,null,null,-11039.50000,null,-38646.00000,-38646.00000,-38646.00000,-38646.00000,-38646.00000,null,null,-22214.00000,-22214.00000,-22214.00000,null,-30430.00000,-30430.00000,null,-38646.00000,-38646.00000]
+
+["MedianFinder","addNum","addNum","addNum","findMedian","findMedian","addNum","addNum","findMedian","findMedian","addNum","addNum","findMedian","addNum","findMedian","findMedian","findMedian","addNum","findMedian","findMedian","findMedian","findMedian","findMedian","findMedian","addNum","addNum","findMedian","findMedian","findMedian","addNum","findMedian","findMedian"]
+[[],[-799],[62223],[59283],[],[],[-3699],[-78667],[],[],[46712],[51946],[],[70104],[],[],[],[-8795],[],[],[],[],[],[],[73754],[6668],[],[],[],[-34452],[],[]]
+= [null,null,null,null,59283.00000,59283.00000,null,null,-799.00000,-799.00000,null,null,46712.00000,null,49329.00000,49329.00000,49329.00000,null,46712.00000,46712.00000,46712.00000,46712.00000,46712.00000,46712.00000,null,null,46712.00000,46712.00000,46712.00000,null,26690.00000,26690.00000]
+
+["MedianFinder","addNum","addNum","findMedian","findMedian","addNum","addNum","addNum","addNum","findMedian","addNum","addNum","findMedian","addNum","findMedian","addNum","addNum","addNum","addNum","addNum","findMedian","findMedian","findMedian","findMedian","findMedian","addNum","findMedian","findMedian","addNum","findMedian","addNum","addNum","findMedian","addNum","findMedian","findMedian","findMedian"]
+[[],[9],[6],[],[],[3],[-3],[-5],[-5],[],[2],[-3],[],[-7],[],[9],[-5],[1],[6],[-2],[],[],[],[],[],[0],[],[],[-5],[],[3],[-2],[],[-1],[],[],[]]
+= [null,null,null,7.50000,7.50000,null,null,null,null,0.00000,null,null,-0.50000,null,-3.00000,null,null,null,null,null,-0.50000,-0.50000,-0.50000,-0.50000,-0.50000,null,0.00000,0.00000,null,-1.00000,null,null,-1.00000,null,-1.00000,-1.00000,-1.00000]
+
+["MedianFinder","addNum","findMedian","addNum","findMedian","findMedian","findMedian","addNum","findMedian","addNum","addNum","addNum","findMedian","addNum","addNum","addNum","addNum","findMedian","findMedian","addNum","findMedian","addNum","findMedian","addNum","addNum","findMedian","findMedian","findMedian","findMedian","addNum","findMedian","findMedian","findMedian","findMedian","findMedian","findMedian","findMedian"]
+[[],[5],[],[-6],[],[],[],[8],[],[-4],[4],[2],[],[-6],[-3],[-8],[-9],[],[],[-2],[],[1],[],[9],[0],[],[],[],[],[-4],[],[],[],[],[],[],[]]
+= [null,null,5.00000,null,-0.50000,-0.50000,-0.50000,null,5.00000,null,null,null,3.00000,null,null,null,null,-3.50000,-3.50000,null,-3.00000,null,-2.50000,null,null,-1.00000,-1.00000,-1.00000,-1.00000,null,-2.00000,-2.00000,-2.00000,-2.00000,-2.00000,-2.00000,-2.00000]
+
+["MedianFinder","addNum","findMedian","findMedian","addNum","findMedian","addNum","findMedian","findMedian","findMedian","addNum","findMedian","findMedian","addNum","findMedian","findMedian","findMedian","addNum","findMedian","addNum","addNum","findMedian","findMedian","findMedian","addNum","findMedian","addNum","findMedian","findMedian","addNum","addNum","findMedian","findMedian","findMedian"]
+[[],[88295],[],[],[47569],[],[-5253],[],[],[],[-39075],[],[],[-59966],[],[],[],[82342],[],[79175],[99384],[],[],[],[-17581],[],[-77397],[],[],[38593],[-71583],[],[],[]]
+= [null,null,88295.00000,88295.00000,null,67932.00000,null,47569.00000,47569.00000,47569.00000,null,21158.00000,21158.00000,null,-5253.00000,-5253.00000,-5253.00000,null,21158.00000,null,null,63372.00000,63372.00000,63372.00000,null,47569.00000,null,21158.00000,21158.00000,null,null,16670.00000,16670.00000,16670.00000]
+
+["MedianFinder","addNum","addNum","addNum","findMedian","addNum","addNum","addNum","findMedian","addNum","addNum","addNum","findMedian","addNum","findMedian","findMedian","findMedian","addNum","findMedian","findMedian","addNum","findMedian","addNum","findMedian","addNum","addNum","findMedian","findMedian","addNum","findMedian","findMedian","addNum","findMedian","addNum","addNum","findMedian","findMedian","addNum","findMedian","addNum","findMedian"]
+[[],[-3],[9],[2],[],[-3],[9],[0],[],[-9],[6],[-5],[],[-9],[],[],[],[-7],[],[],[-9],[],[9],[],[4],[-6],[],[],[2],[],[],[-9],[],[-2],[-1],[],[],[8],[],[-1],[]]
+= [null,null,null,null,2.00000,null,null,null,1.00000,null,null,null,0.00000,null,-1.50000,-1.50000,-1.50000,null,-3.00000,-3.00000,null,-3.00000,null,-3.00000,null,null,-3.00000,-3.00000,null,-1.50000,-1.50000,null,-3.00000,null,null,-2.00000,-2.00000,null,-1.50000,null,-1.00000]
+
+["MedianFinder","addNum","addNum","addNum","findMedian","addNum","addNum","addNum","addNum","findMedian","findMedian","findMedian","findMedian","findMedian","findMedian","findMedian","findMedian","addNum","findMedian","findMedian","addNum","findMedian","addNum","addNum","addNum","addNum","addNum","addNum","findMedian","findMedian","addNum","findMedian","addNum","findMedian","findMedian","findMedian","findMedian","addNum","addNum","addNum","findMedian"]
+[[],[2],[-8],[-4],[],[-1],[-3],[-4],[6],[],[],[],[],[],[],[],[],[9],[],[],[3],[],[8],[-9],[-6],[2],[0],[7],[],[],[-2],[],[3],[],[],[],[],[-1],[-3],[2],[]]
+= [null,null,null,null,-4.00000,null,null,null,null,-3.00000,-3.00000,-3.00000,-3.00000,-3.00000,-3.00000,-3.00000,-3.00000,null,-2.00000,-2.00000,null,-1.00000,null,null,null,null,null,null,0.00000,0.00000,null,-0.50000,null,0.00000,0.00000,0.00000,0.00000,null,null,null,-0.50000]
+
+["MedianFinder","addNum","addNum","findMedian","addNum","addNum","findMedian","findMedian","findMedian","addNum","findMedian","findMedian","addNum","findMedian","addNum","findMedian","addNum","addNum","addNum","addNum","addNum","addNum","addNum","addNum","addNum","findMedian","addNum","findMedian","addNum","findMedian","findMedian","addNum","findMedian","addNum","findMedian","addNum","addNum","findMedian","findMedian","findMedian","addNum","findMedian","findMedian"]
+[[],[7],[-6],[],[-2],[-9],[],[],[],[-7],[],[],[-7],[],[5],[],[3],[9],[2],[7],[-5],[1],[-3],[-8],[-7],[],[5],[],[9],[],[],[-5],[],[-2],[],[7],[2],[],[],[],[-2],[],[]]
+= [null,null,null,0.50000,null,null,-4.00000,-4.00000,-4.00000,null,-6.00000,-6.00000,null,-6.50000,null,-6.00000,null,null,null,null,null,null,null,null,null,-2.50000,null,-2.00000,null,-0.50000,-0.50000,null,-2.00000,null,-2.00000,null,null,-0.50000,-0.50000,-0.50000,null,-2.00000,-2.00000]
+
+["MedianFinder","addNum","addNum","findMedian","findMedian","findMedian","addNum","addNum","addNum","findMedian","addNum","findMedian","addNum","addNum","findMedian","addNum","addNum","addNum","findMedian","addNum","findMedian","findMedian","addNum","addNum","findMedian","findMedian","findMedian","findMedian","addNum","findMedian","findMedian","findMedian","addNum","addNum","addNum","addNum","addNum","addNum","findMedian","addNum","addNum","findMedian","findMedian"]
+[[],[-5],[6],[],[],[],[9],[-2],[-4],[],[5],[],[-1],[6],[],[-6],[5],[6],[],[7],[],[],[-4],[-6],[],[],[],[],[-2],[],[],[],[7],[-9],[-4],[2],[-2],[-5],[],[-6],[5],[],[]]
+= [null,null,null,0.50000,0.50000,0.50000,null,null,null,-2.00000,null,1.50000,null,null,2.00000,null,null,null,5.00000,null,5.00000,5.00000,null,null,2.00000,2.00000,2.00000,2.00000,null,-1.00000,-1.00000,-1.00000,null,null,null,null,null,null,-2.00000,null,null,-2.00000,-2.00000]
+
+["MedianFinder","addNum","findMedian","addNum","findMedian","findMedian","addNum","addNum","findMedian","addNum","findMedian","findMedian","findMedian","addNum","addNum","findMedian","addNum","findMedian","findMedian","findMedian","findMedian","addNum","findMedian","addNum","findMedian","addNum","findMedian","addNum","findMedian","addNum","addNum","findMedian","addNum","addNum","addNum","addNum","findMedian","findMedian"]
+[[],[-82283],[],[-28580],[],[],[21427],[-80248],[],[-94385],[],[],[],[-57170],[-84496],[],[11218],[],[],[],[],[-85615],[],[-33546],[],[-28759],[],[-97036],[],[19509],[-7128],[],[90686],[59601],[54605],[-96411],[],[]]
+= [null,null,-82283.00000,null,-55431.50000,-55431.50000,null,null,-54414.00000,null,-80248.00000,-80248.00000,-80248.00000,null,null,-80248.00000,null,-68709.00000,-68709.00000,-68709.00000,-68709.00000,null,-80248.00000,null,-68709.00000,null,-57170.00000,null,-68709.00000,null,null,-45358.00000,null,null,null,null,-31152.50000,-31152.50000]
+
+["MedianFinder","addNum","addNum","findMedian","addNum","addNum","findMedian","addNum","addNum","addNum","findMedian","addNum","addNum","findMedian","addNum","addNum","findMedian","findMedian","addNum","findMedian","addNum","addNum","addNum","addNum","addNum","findMedian","findMedian","findMedian","addNum","addNum","findMedian","addNum","findMedian","addNum","addNum","findMedian","addNum","findMedian"]
+[[],[-26853],[36956],[],[-47667],[95192],[],[-88482],[-2069],[-87156],[],[97235],[-33486],[],[-69625],[-70693],[],[],[55004],[],[72973],[-96678],[94258],[74005],[-28252],[],[],[],[-1514],[-73369],[],[-66253],[],[-34733],[2163],[],[-59381],[]]
+= [null,null,null,5051.50000,null,null,5051.50000,null,null,null,-26853.00000,null,null,-26853.00000,null,null,-33486.00000,-33486.00000,null,-30169.50000,null,null,null,null,null,-26853.00000,-26853.00000,-26853.00000,null,null,-26853.00000,null,-27552.50000,null,null,-27552.50000,null,-28252.00000]
+
+["MedianFinder","addNum","findMedian","findMedian","findMedian","addNum","addNum","addNum","addNum","addNum","findMedian","findMedian","findMedian","addNum","findMedian","addNum","addNum","addNum","addNum","addNum","addNum","findMedian","addNum","addNum","addNum","addNum","findMedian","addNum","findMedian","findMedian","findMedian","addNum","addNum","addNum","findMedian","addNum","addNum","findMedian","findMedian","addNum","findMedian","addNum","addNum","findMedian","findMedian","findMedian"]
+[[],[9],[],[],[],[-3],[-7],[6],[-1],[4],[],[],[],[-8],[],[7],[-4],[-6],[4],[4],[6],[],[-1],[7],[0],[9],[],[-7],[],[],[],[-3],[9],[7],[],[3],[0],[],[],[5],[],[4],[-8],[],[],[]]
+= [null,null,9.00000,9.00000,9.00000,null,null,null,null,null,1.50000,1.50000,1.50000,null,-1.00000,null,null,null,null,null,null,4.00000,null,null,null,null,4.00000,null,2.00000,2.00000,2.00000,null,null,null,4.00000,null,null,3.00000,3.00000,null,3.50000,null,null,3.50000,3.50000,3.50000]
+
+["MedianFinder","addNum","addNum","addNum","addNum","findMedian","findMedian","addNum","findMedian","addNum","addNum","addNum","findMedian","addNum","addNum","addNum","findMedian","findMedian","findMedian","findMedian","addNum","findMedian","findMedian","addNum","findMedian","addNum","addNum","findMedian","addNum","findMedian","addNum","findMedian","findMedian","addNum","findMedian","findMedian","findMedian","findMedian","findMedian","findMedian","findMedian","findMedian","addNum","findMedian","findMedian"]
+[[],[42350],[45164],[76630],[39462],[],[],[-95497],[],[-17775],[42833],[68625],[],[99056],[-5611],[53077],[],[],[],[],[-30704],[],[],[83383],[],[61780],[-5222],[],[98875],[],[-16650],[],[],[16187],[],[],[],[],[],[],[],[],[-51097],[],[]]
+= [null,null,null,null,null,43757.00000,43757.00000,null,42350.00000,null,null,null,42591.50000,null,null,null,42833.00000,42833.00000,42833.00000,42833.00000,null,42591.50000,42591.50000,null,42833.00000,null,null,42833.00000,null,43998.50000,null,42833.00000,42833.00000,null,42591.50000,42591.50000,42591.50000,42591.50000,42591.50000,42591.50000,42591.50000,42591.50000,null,42350.00000,42350.00000]

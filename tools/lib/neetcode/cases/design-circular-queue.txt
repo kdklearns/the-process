@@ -1,0 +1,365 @@
+Design Circular Queue
+
+class MyCircularQueue {
+
+    public MyCircularQueue(int k) {
+
+    }
+
+    public boolean enQueue(int value) {
+
+    }
+
+    public boolean deQueue() {
+
+    }
+
+    public int Front() {
+
+    }
+
+    public int Rear() {
+
+    }
+
+    public boolean isEmpty() {
+
+    }
+
+    public boolean isFull() {
+
+    }
+}
+
+/**
+ * Your MyCircularQueue object will be instantiated and called as such:
+ * MyCircularQueue obj = new MyCircularQueue(k);
+ * boolean param_1 = obj.enQueue(value);
+ * boolean param_2 = obj.deQueue();
+ * int param_3 = obj.Front();
+ * int param_4 = obj.Rear();
+ * boolean param_5 = obj.isEmpty();
+ * boolean param_6 = obj.isFull();
+ */
+
+cases:
+
+["MyCircularQueue","enQueue","enQueue","enQueue","enQueue","Rear","isFull","deQueue","enQueue","Rear"]
+[[3],[1],[2],[3],[4],[],[],[],[4],[]]
+= [null,true,true,true,false,3,true,true,true,4]
+
+["MyCircularQueue","Rear","Rear","Front"]
+[[1],[],[],[]]
+= [null,-1,-1,-1]
+
+["MyCircularQueue","isFull","Rear","isFull"]
+[[6],[],[],[]]
+= [null,false,-1,false]
+
+["MyCircularQueue","Front","isFull","deQueue"]
+[[6],[],[],[]]
+= [null,-1,false,false]
+
+["MyCircularQueue","deQueue","Front","enQueue"]
+[[4],[],[],[74]]
+= [null,false,-1,true]
+
+["MyCircularQueue","deQueue","deQueue","isEmpty"]
+[[1],[],[],[]]
+= [null,false,false,true]
+
+["MyCircularQueue","deQueue","deQueue","enQueue"]
+[[1],[],[],[67]]
+= [null,false,false,true]
+
+["MyCircularQueue","Front","isFull","Rear","Front","isEmpty"]
+[[4],[],[],[],[],[]]
+= [null,-1,false,-1,-1,true]
+
+["MyCircularQueue","isEmpty","isFull","Rear","isFull","enQueue"]
+[[6],[],[],[],[],[29]]
+= [null,true,false,-1,false,true]
+
+["MyCircularQueue","isFull","enQueue","Front","deQueue","isFull"]
+[[6],[],[63],[],[],[]]
+= [null,false,true,63,true,false]
+
+["MyCircularQueue","Rear","enQueue","deQueue","deQueue","deQueue"]
+[[3],[],[90],[],[],[]]
+= [null,-1,true,true,false,false]
+
+["MyCircularQueue","isEmpty","enQueue","deQueue","Rear","deQueue"]
+[[3],[],[44],[],[],[]]
+= [null,true,true,true,-1,false]
+
+["MyCircularQueue","Front","enQueue","enQueue","enQueue","Rear"]
+[[1],[],[56],[74],[88],[]]
+= [null,-1,true,false,false,56]
+
+["MyCircularQueue","enQueue","deQueue","enQueue","deQueue","Rear"]
+[[1],[12],[],[44],[],[]]
+= [null,true,true,true,true,-1]
+
+["MyCircularQueue","Front","isEmpty","enQueue","enQueue","deQueue"]
+[[2],[],[],[80],[40],[]]
+= [null,-1,true,true,true,true]
+
+["MyCircularQueue","enQueue","isFull","deQueue","enQueue","enQueue"]
+[[4],[61],[],[],[5],[83]]
+= [null,true,false,true,true,true]
+
+["MyCircularQueue","isEmpty","enQueue","isEmpty","enQueue","enQueue"]
+[[1],[],[0],[],[17],[83]]
+= [null,true,true,false,false,false]
+
+["MyCircularQueue","enQueue","enQueue","deQueue","enQueue","isEmpty"]
+[[4],[97],[93],[],[29],[]]
+= [null,true,true,true,true,false]
+
+["MyCircularQueue","enQueue","isFull","Rear","Rear","Rear","deQueue","enQueue","Front"]
+[[6],[58],[],[],[],[],[],[53],[]]
+= [null,true,false,58,58,58,true,true,53]
+
+["MyCircularQueue","isFull","isFull","isFull","enQueue","enQueue","Front","Rear","Rear"]
+[[3],[],[],[],[43],[66],[],[],[]]
+= [null,false,false,false,true,true,43,66,66]
+
+["MyCircularQueue","Rear","Front","isEmpty","deQueue","enQueue","isEmpty","deQueue","Rear"]
+[[4],[],[],[],[],[53],[],[],[]]
+= [null,-1,-1,true,false,true,false,true,-1]
+
+["MyCircularQueue","Rear","enQueue","isFull","Rear","isEmpty","deQueue","Front","enQueue"]
+[[2],[],[39],[],[],[],[],[],[14]]
+= [null,-1,true,false,39,false,true,-1,true]
+
+["MyCircularQueue","enQueue","Front","Front","Front","isEmpty","isFull","Front","enQueue"]
+[[1],[34],[],[],[],[],[],[],[31]]
+= [null,true,34,34,34,false,true,34,false]
+
+["MyCircularQueue","isFull","Front","Rear","enQueue","enQueue","Rear","enQueue","enQueue"]
+[[1],[],[],[],[76],[45],[],[6],[30]]
+= [null,false,-1,-1,true,false,76,false,false]
+
+["MyCircularQueue","isFull","deQueue","isEmpty","isEmpty","enQueue","enQueue","Rear","enQueue"]
+[[3],[],[],[],[],[98],[12],[],[86]]
+= [null,false,false,true,true,true,true,12,true]
+
+["MyCircularQueue","isFull","enQueue","deQueue","enQueue","isFull","Front","enQueue","enQueue"]
+[[2],[],[57],[],[81],[],[],[43],[70]]
+= [null,false,true,true,true,false,81,true,false]
+
+["MyCircularQueue","deQueue","Front","Front","Front","enQueue","isFull","isFull","Rear","enQueue","deQueue"]
+[[1],[],[],[],[],[66],[],[],[],[98],[]]
+= [null,false,-1,-1,-1,true,true,true,66,false,true]
+
+["MyCircularQueue","Rear","Rear","deQueue","enQueue","deQueue","deQueue","isEmpty","enQueue","deQueue","enQueue"]
+[[4],[],[],[],[97],[],[],[],[26],[],[65]]
+= [null,-1,-1,false,true,true,false,true,true,true,true]
+
+["MyCircularQueue","Front","enQueue","enQueue","isFull","deQueue","deQueue","deQueue","enQueue","deQueue","enQueue"]
+[[1],[],[17],[55],[],[],[],[],[7],[],[29]]
+= [null,-1,true,false,true,true,false,false,true,true,true]
+
+["MyCircularQueue","isFull","Front","Rear","enQueue","Rear","Front","Rear","deQueue","isEmpty","enQueue","deQueue","deQueue"]
+[[6],[],[],[],[56],[],[],[],[],[],[4],[],[]]
+= [null,false,-1,-1,true,56,56,56,true,true,true,true,false]
+
+["MyCircularQueue","enQueue","deQueue","enQueue","deQueue","enQueue","Rear","deQueue","enQueue","isFull","deQueue","deQueue"]
+[[3],[7],[],[25],[],[83],[],[],[55],[],[],[]]
+= [null,true,true,true,true,true,83,true,true,false,true,false]
+
+["MyCircularQueue","deQueue","enQueue","isEmpty","isFull","deQueue","Rear","isFull","isFull","deQueue","Rear","enQueue","deQueue"]
+[[6],[],[30],[],[],[],[],[],[],[],[],[86],[]]
+= [null,false,true,false,false,true,-1,false,false,false,-1,true,true]
+
+["MyCircularQueue","deQueue","enQueue","Rear","enQueue","isFull","Rear","Rear","deQueue","enQueue","enQueue","deQueue","deQueue"]
+[[1],[],[32],[],[82],[],[],[],[],[6],[48],[],[]]
+= [null,false,true,32,false,true,32,32,true,true,false,true,false]
+
+["MyCircularQueue","Front","isEmpty","deQueue","enQueue","deQueue","isEmpty","deQueue","enQueue","deQueue","enQueue","Front","deQueue"]
+[[4],[],[],[],[98],[],[],[],[4],[],[31],[],[]]
+= [null,-1,true,false,true,true,true,false,true,true,true,31,true]
+
+["MyCircularQueue","enQueue","Front","isEmpty","Front","enQueue","enQueue","Rear","enQueue","Front","isEmpty","isEmpty","enQueue"]
+[[1],[87],[],[],[],[61],[59],[],[82],[],[],[],[69]]
+= [null,true,87,false,87,false,false,87,false,87,false,false,false]
+
+["MyCircularQueue","enQueue","deQueue","Rear","enQueue","isEmpty","Rear","enQueue","isEmpty","deQueue","deQueue","enQueue","Front","enQueue"]
+[[6],[66],[],[],[56],[],[],[3],[],[],[],[87],[],[5]]
+= [null,true,true,-1,true,false,56,true,false,true,true,true,87,true]
+
+["MyCircularQueue","enQueue","enQueue","deQueue","Front","enQueue","enQueue","enQueue","isEmpty","deQueue","isEmpty","enQueue","Front","enQueue"]
+[[3],[40],[37],[],[],[8],[15],[44],[],[],[],[86],[],[55]]
+= [null,true,true,true,37,true,true,false,false,true,false,true,8,false]
+
+["MyCircularQueue","deQueue","Rear","enQueue","isFull","isFull","enQueue","isEmpty","Front","enQueue","isEmpty","enQueue","isFull","isFull","isFull"]
+[[2],[],[],[87],[],[],[98],[],[],[79],[],[24],[],[],[]]
+= [null,false,-1,true,false,false,true,false,87,false,false,false,true,true,true]
+
+["MyCircularQueue","enQueue","Front","enQueue","isEmpty","Front","deQueue","deQueue","enQueue","enQueue","enQueue","enQueue","enQueue","enQueue"]
+[[2],[25],[],[75],[],[],[],[],[7],[61],[89],[10],[11],[35]]
+= [null,true,25,true,false,25,true,true,true,true,false,false,false,false]
+
+["MyCircularQueue","enQueue","isFull","isEmpty","deQueue","isEmpty","enQueue","enQueue","deQueue","isFull","deQueue","deQueue","enQueue","Rear","isFull"]
+[[1],[15],[],[],[],[],[85],[67],[],[],[],[],[18],[],[]]
+= [null,true,true,false,true,true,true,false,true,false,false,false,true,18,true]
+
+["MyCircularQueue","isFull","deQueue","enQueue","enQueue","enQueue","Rear","deQueue","isFull","enQueue","deQueue","isEmpty","enQueue","enQueue","Rear"]
+[[6],[],[],[89],[80],[11],[],[],[],[2],[],[],[13],[1],[]]
+= [null,false,false,true,true,true,11,true,false,true,true,false,true,true,1]
+
+["MyCircularQueue","enQueue","deQueue","Rear","deQueue","Rear","isEmpty","Front","enQueue","deQueue","Front","deQueue","deQueue","deQueue","isEmpty","isFull"]
+[[6],[5],[],[],[],[],[],[],[76],[],[],[],[],[],[],[]]
+= [null,true,true,-1,false,-1,true,-1,true,true,-1,false,false,false,true,false]
+
+["MyCircularQueue","isFull","deQueue","deQueue","isEmpty","isEmpty","enQueue","enQueue","deQueue","enQueue","deQueue","enQueue","enQueue","isEmpty","isFull"]
+[[6],[],[],[],[],[],[91],[91],[],[20],[],[59],[7],[],[]]
+= [null,false,false,false,true,true,true,true,true,true,true,true,true,false,false]
+
+["MyCircularQueue","enQueue","Rear","enQueue","isEmpty","deQueue","deQueue","enQueue","enQueue","enQueue","enQueue","deQueue","deQueue","enQueue","Rear","enQueue"]
+[[3],[62],[],[75],[],[],[],[73],[31],[35],[47],[],[],[90],[],[5]]
+= [null,true,62,true,false,true,true,true,true,true,false,true,true,true,90,true]
+
+["MyCircularQueue","enQueue","isFull","enQueue","enQueue","enQueue","deQueue","deQueue","Front","isEmpty","Rear","deQueue","enQueue","deQueue","Front","isFull","Rear"]
+[[3],[80],[],[43],[75],[82],[],[],[],[],[],[],[5],[],[],[],[]]
+= [null,true,false,true,true,false,true,true,75,false,75,true,true,true,-1,false,-1]
+
+["MyCircularQueue","isEmpty","enQueue","isEmpty","Front","deQueue","enQueue","enQueue","isFull","isFull","Rear","isEmpty","deQueue","isFull","isFull","Rear","deQueue","deQueue"]
+[[1],[],[16],[],[],[],[30],[67],[],[],[],[],[],[],[],[],[],[]]
+= [null,true,true,false,16,true,true,false,true,true,30,false,true,false,false,-1,false,false]
+
+["MyCircularQueue","isFull","enQueue","Front","enQueue","Rear","Rear","enQueue","Front","Rear","Rear","enQueue","deQueue","isFull","deQueue","Rear","Rear","deQueue","enQueue"]
+[[4],[],[85],[],[82],[],[],[45],[],[],[],[59],[],[],[],[],[],[],[40]]
+= [null,false,true,85,true,82,82,true,85,45,45,true,true,false,true,59,59,true,true]
+
+["MyCircularQueue","isFull","deQueue","enQueue","deQueue","deQueue","enQueue","Front","enQueue","isEmpty","enQueue","deQueue","isEmpty","enQueue","deQueue","isFull","isEmpty","isFull"]
+[[2],[],[],[86],[],[],[57],[],[13],[],[42],[],[],[91],[],[],[],[]]
+= [null,false,false,true,true,false,true,57,true,false,false,true,false,true,true,false,false,false]
+
+["MyCircularQueue","isEmpty","enQueue","enQueue","enQueue","isFull","Rear","deQueue","Front","Rear","deQueue","Rear","isFull","enQueue","isEmpty","enQueue","isEmpty","isEmpty","deQueue"]
+[[2],[],[4],[3],[69],[],[],[],[],[],[],[],[],[1],[],[15],[],[],[]]
+= [null,true,true,true,false,true,3,true,3,3,true,-1,false,true,false,true,false,false,true]
+
+["MyCircularQueue","Front","enQueue","Rear","enQueue","isEmpty","enQueue","Rear","enQueue","isFull","enQueue","Rear","Front","Front","enQueue","deQueue","Rear","isFull","deQueue","deQueue"]
+[[6],[],[25],[],[40],[],[69],[],[20],[],[89],[],[],[],[43],[],[],[],[],[]]
+= [null,-1,true,25,true,false,true,69,true,false,true,89,25,25,true,true,43,false,true,true]
+
+["MyCircularQueue","deQueue","Front","Rear","Rear","deQueue","Rear","isFull","enQueue","isEmpty","enQueue","enQueue","isEmpty","enQueue","enQueue","Front","isEmpty","Front","enQueue","Rear"]
+[[3],[],[],[],[],[],[],[],[13],[],[93],[98],[],[67],[43],[],[],[],[56],[]]
+= [null,false,-1,-1,-1,false,-1,false,true,false,true,true,false,false,false,13,false,13,false,98]
+
+["MyCircularQueue","deQueue","enQueue","enQueue","Front","enQueue","enQueue","deQueue","Front","enQueue","enQueue","enQueue","deQueue","enQueue","enQueue","enQueue","enQueue","enQueue"]
+[[6],[],[28],[40],[],[91],[88],[],[],[69],[39],[1],[],[40],[53],[18],[11],[57]]
+= [null,false,true,true,28,true,true,true,40,true,true,true,true,true,false,false,false,false]
+
+["MyCircularQueue","isEmpty","enQueue","deQueue","enQueue","enQueue","deQueue","enQueue","deQueue","Front","enQueue","Rear","enQueue","Front","deQueue","enQueue","isFull","Front","Rear","Rear"]
+[[3],[],[72],[],[57],[49],[],[69],[],[],[68],[],[34],[],[],[81],[],[],[],[]]
+= [null,true,true,true,true,true,true,true,true,69,true,68,true,69,true,true,true,68,81,81]
+
+["MyCircularQueue","enQueue","enQueue","Front","isFull","Rear","isEmpty","isFull","enQueue","isEmpty","Rear","deQueue","Rear","enQueue","enQueue","Front","isFull","Front","deQueue","enQueue","Front"]
+[[1],[0],[4],[],[],[],[],[],[70],[],[],[],[],[2],[99],[],[],[],[],[2],[]]
+= [null,true,false,0,true,0,false,true,false,false,0,true,-1,true,false,2,true,2,true,true,2]
+
+["MyCircularQueue","enQueue","Front","enQueue","deQueue","deQueue","deQueue","enQueue","deQueue","deQueue","deQueue","enQueue","isFull","Rear","Rear","deQueue","enQueue","enQueue","enQueue","enQueue"]
+[[1],[86],[],[54],[],[],[],[41],[],[],[],[56],[],[],[],[],[95],[34],[20],[77]]
+= [null,true,86,false,true,false,false,true,true,false,false,true,true,56,56,true,true,false,false,false]
+
+["MyCircularQueue","enQueue","Front","deQueue","isFull","enQueue","isEmpty","deQueue","deQueue","isFull","enQueue","enQueue","isFull","deQueue","enQueue","Rear","deQueue","isEmpty","Rear","deQueue","deQueue","Front"]
+[[1],[28],[],[],[],[89],[],[],[],[],[49],[20],[],[],[79],[],[],[],[],[],[],[]]
+= [null,true,28,true,false,true,false,true,false,false,true,false,true,true,true,79,true,true,-1,false,false,-1]
+
+["MyCircularQueue","deQueue","enQueue","enQueue","isEmpty","enQueue","Rear","deQueue","deQueue","enQueue","isEmpty","enQueue","Rear","isFull","enQueue","Rear","isEmpty","Front","isFull","deQueue","isFull","enQueue"]
+[[1],[],[32],[49],[],[9],[],[],[],[95],[],[21],[],[],[78],[],[],[],[],[],[],[19]]
+= [null,false,true,false,false,false,32,true,false,true,false,false,95,true,false,95,false,95,true,true,false,true]
+
+["MyCircularQueue","enQueue","enQueue","enQueue","enQueue","Rear","deQueue","enQueue","deQueue","isEmpty","enQueue","Rear","enQueue","Rear","enQueue","deQueue","enQueue","isEmpty","deQueue","enQueue","enQueue","deQueue"]
+[[3],[69],[64],[81],[2],[],[],[64],[],[],[41],[],[17],[],[33],[],[88],[],[],[41],[74],[]]
+= [null,true,true,true,false,81,true,true,true,false,true,41,false,41,false,true,true,false,true,true,false,true]
+
+["MyCircularQueue","deQueue","enQueue","Front","enQueue","isFull","enQueue","deQueue","enQueue","enQueue","deQueue","isEmpty","enQueue","enQueue","enQueue","isFull","enQueue","enQueue","enQueue","Front","isFull","isEmpty"]
+[[3],[],[29],[],[6],[],[88],[],[20],[25],[],[],[86],[81],[76],[],[78],[24],[52],[],[],[]]
+= [null,false,true,29,true,false,true,true,true,false,true,false,true,false,false,true,false,false,false,88,true,false]
+
+["MyCircularQueue","enQueue","enQueue","isFull","enQueue","deQueue","isFull","isFull","deQueue","enQueue","deQueue","Front","deQueue","isEmpty","Rear","enQueue","isEmpty","enQueue","deQueue","Rear","Rear","enQueue","enQueue"]
+[[6],[55],[64],[],[47],[],[],[],[],[91],[],[],[],[],[],[70],[],[26],[],[],[],[55],[83]]
+= [null,true,true,false,true,true,false,false,true,true,true,91,true,true,-1,true,false,true,true,26,26,true,true]
+
+["MyCircularQueue","enQueue","enQueue","deQueue","deQueue","isFull","enQueue","enQueue","enQueue","isEmpty","enQueue","Front","enQueue","enQueue","isEmpty","enQueue","deQueue","deQueue","deQueue","enQueue","enQueue","isFull"]
+[[1],[31],[51],[],[],[],[30],[2],[25],[],[20],[],[51],[71],[],[19],[],[],[],[76],[22],[]]
+= [null,true,false,true,false,false,true,false,false,false,false,30,false,false,false,false,true,false,false,true,false,true]
+
+["MyCircularQueue","enQueue","enQueue","deQueue","isEmpty","deQueue","enQueue","deQueue","Rear","enQueue","Front","deQueue","enQueue","enQueue","Front","enQueue","isEmpty","Rear","deQueue","Rear","isEmpty","isEmpty","deQueue","enQueue","Rear","Front"]
+[[3],[76],[74],[],[],[],[55],[],[],[53],[],[],[99],[68],[],[89],[],[],[],[],[],[],[],[80],[],[]]
+= [null,true,true,true,false,true,true,true,-1,true,53,true,true,true,99,true,false,89,true,89,false,false,true,true,80,89]
+
+["MyCircularQueue","Front","isFull","enQueue","enQueue","isEmpty","Front","enQueue","deQueue","enQueue","enQueue","isFull","deQueue","isEmpty","enQueue","Rear","enQueue","deQueue","Front","deQueue","isFull","deQueue","Front","Front","enQueue","enQueue"]
+[[2],[],[],[49],[52],[],[],[45],[],[66],[59],[],[],[],[73],[],[26],[],[],[],[],[],[],[],[47],[45]]
+= [null,-1,false,true,true,false,49,false,true,true,false,true,true,false,true,73,false,true,73,true,false,false,-1,-1,true,true]
+
+["MyCircularQueue","deQueue","isEmpty","deQueue","enQueue","Front","deQueue","enQueue","enQueue","Rear","deQueue","enQueue","Rear","isEmpty","enQueue","deQueue","deQueue","Rear","isFull","isEmpty","enQueue","Front","isEmpty","Rear","Rear","enQueue","Rear"]
+[[4],[],[],[],[53],[],[],[51],[1],[],[],[95],[],[],[25],[],[],[],[],[],[82],[],[],[],[],[95],[]]
+= [null,false,true,false,true,53,true,true,true,1,true,true,95,false,true,true,true,25,false,false,true,25,false,82,82,true,95]
+
+["MyCircularQueue","deQueue","isEmpty","isFull","Front","deQueue","deQueue","Rear","deQueue","isFull","Front","enQueue","Front","deQueue","enQueue","Rear","deQueue","isEmpty","enQueue","deQueue","Front","deQueue","Front","Front","Rear","deQueue","Front","deQueue"]
+[[1],[],[],[],[],[],[],[],[],[],[],[85],[],[],[88],[],[],[],[18],[],[],[],[],[],[],[],[],[]]
+= [null,false,true,false,-1,false,false,-1,false,false,-1,true,85,true,true,88,true,true,true,true,-1,false,-1,-1,-1,false,-1,false]
+
+["MyCircularQueue","isFull","enQueue","enQueue","enQueue","deQueue","deQueue","enQueue","deQueue","Rear","isEmpty","deQueue","deQueue","Front","isFull","enQueue","deQueue","isFull","enQueue","enQueue","isFull","isFull","Rear","Rear","enQueue","enQueue","isFull","deQueue"]
+[[1],[],[19],[69],[97],[],[],[19],[],[],[],[],[],[],[],[30],[],[],[21],[25],[],[],[],[],[65],[55],[],[]]
+= [null,false,true,false,false,true,false,true,true,-1,true,false,false,-1,false,true,true,false,true,false,true,true,21,21,false,false,true,true]
+
+["MyCircularQueue","deQueue","isEmpty","enQueue","deQueue","enQueue","deQueue","deQueue","deQueue","isFull","Rear","isEmpty","deQueue","isEmpty","Rear","enQueue","isFull","deQueue","isFull","enQueue","isEmpty","Rear","isFull","Front","enQueue","Front","deQueue","isFull","enQueue"]
+[[6],[],[],[66],[],[29],[],[],[],[],[],[],[],[],[],[2],[],[],[],[73],[],[],[],[],[3],[],[],[],[23]]
+= [null,false,true,true,true,true,true,false,false,false,-1,true,false,true,-1,true,false,true,false,true,false,73,false,73,true,73,true,false,true]
+
+["MyCircularQueue","deQueue","Rear","Front","isEmpty","Rear","Front","Front","deQueue","deQueue","deQueue","enQueue","Front","deQueue","deQueue","enQueue","isEmpty","Rear","enQueue","enQueue","enQueue","enQueue","enQueue","deQueue","Front","isFull","enQueue","enQueue","deQueue","enQueue"]
+[[3],[],[],[],[],[],[],[],[],[],[],[41],[],[],[],[19],[],[],[14],[96],[29],[23],[53],[],[],[],[48],[22],[],[68]]
+= [null,false,-1,-1,true,-1,-1,-1,false,false,false,true,41,true,false,true,false,19,true,true,false,false,false,true,14,false,true,false,true,true]
+
+["MyCircularQueue","Rear","deQueue","isFull","Rear","Rear","enQueue","enQueue","Front","isEmpty","isFull","isFull","Rear","deQueue","enQueue","isEmpty","Rear","Rear","enQueue","deQueue","enQueue","isFull","deQueue","enQueue","deQueue","deQueue","deQueue","deQueue","enQueue","isEmpty","isFull","isEmpty"]
+[[6],[],[],[],[],[],[26],[8],[],[],[],[],[],[],[99],[],[],[],[24],[],[95],[],[],[39],[],[],[],[],[40],[],[],[]]
+= [null,-1,false,false,-1,-1,true,true,26,false,false,false,8,true,true,false,99,99,true,true,true,false,true,true,true,true,true,false,true,false,false,false]
+
+["MyCircularQueue","isEmpty","enQueue","enQueue","deQueue","enQueue","deQueue","enQueue","isEmpty","deQueue","Rear","deQueue","enQueue","deQueue","Front","isFull","deQueue","enQueue","deQueue","deQueue","Front","deQueue","enQueue","isEmpty","isEmpty","isEmpty","enQueue","isEmpty","enQueue","isFull","deQueue","enQueue"]
+[[1],[],[5],[51],[],[74],[],[61],[],[],[],[],[33],[],[],[],[],[37],[],[],[],[],[5],[],[],[],[36],[],[82],[],[],[59]]
+= [null,true,true,false,true,true,true,true,false,true,-1,false,true,true,-1,false,false,true,true,false,-1,false,true,false,false,false,false,false,false,true,true,true]
+
+["MyCircularQueue","isFull","Front","Rear","deQueue","isEmpty","enQueue","Rear","deQueue","isEmpty","Rear","deQueue","deQueue","enQueue","deQueue","Rear","deQueue","deQueue","enQueue","Front","deQueue","Front","Rear","isEmpty","deQueue","enQueue","isEmpty","Front","enQueue","deQueue","isEmpty","Front","isEmpty","Rear","enQueue","Rear","enQueue"]
+[[1],[],[],[],[],[],[38],[],[],[],[],[],[],[62],[],[],[],[],[63],[],[],[],[],[],[],[84],[],[],[69],[],[],[],[],[],[24],[],[1]]
+= [null,false,-1,-1,false,true,true,38,true,true,-1,false,false,true,true,-1,false,false,true,63,true,-1,-1,true,false,true,false,84,false,true,true,-1,true,-1,true,24,false]
+
+["MyCircularQueue","deQueue","isEmpty","deQueue","enQueue","Front","isFull","isFull","isEmpty","Rear","enQueue","isEmpty","deQueue","Front","deQueue","Rear","deQueue","isFull","enQueue","Front","isFull","deQueue","deQueue","deQueue","Rear","deQueue","isEmpty","enQueue","enQueue","enQueue","isEmpty","isEmpty","enQueue","isFull","enQueue","enQueue","enQueue"]
+[[4],[],[],[],[32],[],[],[],[],[],[41],[],[],[],[],[],[],[],[77],[],[],[],[],[],[],[],[],[76],[13],[16],[],[],[30],[],[58],[26],[81]]
+= [null,false,true,false,true,32,false,false,false,32,true,false,true,41,true,-1,false,false,true,77,false,true,false,false,-1,false,true,true,true,true,false,false,true,true,false,false,false]
+
+["MyCircularQueue","enQueue","isFull","deQueue","enQueue","enQueue","isFull","isEmpty","deQueue","enQueue","isFull","isEmpty","enQueue","Front","Front","Front","isFull","enQueue","deQueue","isEmpty","Rear","enQueue","deQueue","Rear","enQueue","enQueue","Rear","deQueue","enQueue","deQueue","enQueue","isFull","enQueue","enQueue","deQueue","isEmpty","isEmpty","enQueue"]
+[[4],[59],[],[],[7],[74],[],[],[],[66],[],[],[68],[],[],[],[],[50],[],[],[],[6],[],[],[43],[64],[],[],[67],[],[67],[],[43],[86],[],[],[],[47]]
+= [null,true,false,true,true,true,false,false,true,true,false,false,true,74,74,74,false,true,true,false,50,true,true,6,true,false,43,true,true,true,true,true,false,false,true,false,false,true]
+
+["MyCircularQueue","Front","enQueue","isEmpty","enQueue","isEmpty","enQueue","Front","enQueue","enQueue","isEmpty","enQueue","Rear","isEmpty","Rear","Rear","enQueue","Rear","deQueue","enQueue","deQueue","enQueue","deQueue","deQueue","enQueue","enQueue","deQueue","deQueue","deQueue","deQueue","enQueue","enQueue","enQueue","Front","isEmpty","deQueue","enQueue","isEmpty"]
+[[6],[],[5],[],[35],[],[97],[],[69],[43],[],[34],[],[],[],[],[77],[],[],[69],[],[89],[],[],[87],[89],[],[],[],[],[22],[17],[42],[],[],[],[64],[]]
+= [null,-1,true,false,true,false,true,5,true,true,false,true,34,false,34,34,false,34,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,87,false,true,true,false]
+
+["MyCircularQueue","Rear","isEmpty","deQueue","deQueue","isEmpty","deQueue","Front","isEmpty","deQueue","Front","Rear","enQueue","deQueue","enQueue","Front","isEmpty","enQueue","isFull","Front","isFull","deQueue","enQueue","Front","Rear","deQueue","deQueue","isFull","deQueue","deQueue","deQueue","deQueue","deQueue","isEmpty","deQueue","Front","deQueue","isFull","Front","enQueue","Front","enQueue"]
+[[1],[],[],[],[],[],[],[],[],[],[],[],[97],[],[24],[],[],[4],[],[],[],[],[39],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[20],[],[35]]
+= [null,-1,true,false,false,true,false,-1,true,false,-1,-1,true,true,true,24,false,false,true,24,true,true,true,39,39,true,false,false,false,false,false,false,false,true,false,-1,false,false,-1,true,20,false]
+
+["MyCircularQueue","isEmpty","Rear","enQueue","enQueue","isEmpty","deQueue","enQueue","enQueue","isFull","isFull","enQueue","Rear","deQueue","Front","deQueue","Rear","isFull","deQueue","isEmpty","enQueue","Rear","deQueue","enQueue","isFull","enQueue","isFull","Rear","deQueue","deQueue","isFull","deQueue","isEmpty","enQueue","Rear","enQueue","Front","deQueue","deQueue","isFull","isEmpty","enQueue"]
+[[3],[],[],[84],[13],[],[],[28],[1],[],[],[70],[],[],[],[],[],[],[],[],[44],[],[],[95],[],[1],[],[],[],[],[],[],[],[34],[],[63],[],[],[],[],[],[52]]
+= [null,true,-1,true,true,false,true,true,true,true,true,false,1,true,28,true,1,false,true,true,true,44,true,true,false,true,false,1,true,true,false,false,true,true,34,true,34,true,true,false,true,true]
+
+["MyCircularQueue","enQueue","enQueue","isFull","isEmpty","enQueue","Front","Front","Rear","enQueue","enQueue","isEmpty","Front","enQueue","deQueue","enQueue","enQueue","Front","Front","enQueue","enQueue","enQueue","enQueue","enQueue","Rear","Rear","isEmpty","Rear","enQueue","deQueue","Rear","deQueue","deQueue","deQueue","isFull","Front","Rear","Rear","deQueue","enQueue","deQueue","isEmpty"]
+[[3],[79],[17],[],[],[64],[],[],[],[97],[42],[],[],[54],[],[62],[16],[],[],[78],[50],[49],[89],[82],[],[],[],[],[82],[],[],[],[],[],[],[],[],[],[],[54],[],[]]
+= [null,true,true,false,false,true,79,79,64,false,false,false,79,false,true,true,false,17,17,false,false,false,false,false,62,62,false,62,false,true,62,true,true,false,false,-1,-1,-1,false,true,true,true]
+
+["MyCircularQueue","enQueue","deQueue","deQueue","Front","enQueue","enQueue","Front","Rear","Front","deQueue","deQueue","isEmpty","Rear","deQueue","Rear","deQueue","deQueue","enQueue","isEmpty","isEmpty","enQueue","isEmpty","Front","isEmpty","isEmpty","enQueue","enQueue","deQueue","enQueue","isEmpty","enQueue","deQueue","isEmpty","enQueue","Rear","enQueue","isEmpty","isFull","enQueue","Rear","enQueue"]
+[[1],[89],[],[],[],[47],[14],[],[],[],[],[],[],[],[],[],[],[],[9],[],[],[27],[],[],[],[],[70],[23],[],[10],[],[59],[],[],[76],[],[21],[],[],[6],[],[45]]
+= [null,true,true,false,-1,true,false,47,47,47,true,false,true,-1,false,-1,false,false,true,false,false,false,false,9,false,false,false,false,true,true,false,false,true,true,true,76,false,false,true,false,76,false]
+
+["MyCircularQueue","deQueue","isFull","isFull","enQueue","enQueue","enQueue","Rear","Rear","enQueue","enQueue","deQueue","deQueue","enQueue","Rear","Front","enQueue","enQueue","Rear","isEmpty","isEmpty","enQueue","enQueue","enQueue","deQueue","enQueue","enQueue","deQueue","Rear","Rear","deQueue","isEmpty","isFull","enQueue","deQueue","Front","enQueue","Front","Front","Rear","isFull","Front","deQueue","enQueue","enQueue","Rear"]
+[[1],[],[],[],[8],[26],[69],[],[],[95],[74],[],[],[70],[],[],[65],[9],[],[],[],[22],[63],[34],[],[26],[18],[],[],[],[],[],[],[28],[],[],[65],[],[],[],[],[],[],[16],[74],[]]
+= [null,false,false,false,true,false,false,8,8,false,false,true,false,true,70,70,false,false,70,false,false,false,false,false,true,true,false,true,-1,-1,false,true,false,true,true,-1,true,65,65,65,true,65,true,true,false,16]
+
+["MyCircularQueue","enQueue","Front","deQueue","deQueue","Front","isEmpty","enQueue","isEmpty","Front","deQueue","Rear","deQueue","enQueue","isFull","isEmpty","enQueue","isEmpty","enQueue","Front","isFull","enQueue","enQueue","enQueue","isEmpty","Rear","Rear","Rear","deQueue","isFull","enQueue","Front","deQueue","deQueue","enQueue","deQueue","enQueue","Rear","enQueue","enQueue","isFull","Front","isEmpty","enQueue","enQueue","Rear"]
+[[1],[76],[],[],[],[],[],[86],[],[],[],[],[],[79],[],[],[79],[],[83],[],[],[10],[87],[40],[],[],[],[],[],[],[17],[],[],[],[14],[],[23],[],[97],[83],[],[],[],[17],[48],[]]
+= [null,true,76,true,false,-1,true,true,false,86,true,-1,false,true,true,false,false,false,false,79,true,false,false,false,false,79,79,79,true,false,true,17,true,false,true,true,true,23,false,false,true,23,false,false,false,23]

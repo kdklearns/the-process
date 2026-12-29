@@ -1,0 +1,221 @@
+Group Anagrams
+input: strs
+answer: any order, also inside
+
+class Solution {
+    public List<List<String>> groupAnagrams(String[] strs) {
+
+    }
+}
+
+cases:
+
+["eat","tea","tan","ate","nat","bat"]
+= [["bat"],["nat","tan"],["ate","eat","tea"]]
+
+[""]
+= [[""]]
+
+["a"]
+= [["a"]]
+
+["a","a"]
+= [["a","a"]]
+
+["b","a"]
+= [["a"],["b"]]
+
+["a","b","c","d","e"]
+= [["a"],["b"],["c"],["d"],["e"]]
+
+["abc","def","ghi","jkl"]
+= [["abc"],["def"],["ghi"],["jkl"]]
+
+["listen","silent","enlist"]
+= [["listen","silent","enlist"]]
+
+["abc","acb","bac","bca","cab","cba"]
+= [["abc","acb","bac","bca","cab","cba"]]
+
+["abc","bac","cab","bca","acb","cba"]
+= [["abc","bac","cab","bca","acb","cba"]]
+
+["abc","bca","cab","xyz","zyx","yxz"]
+= [["abc","bca","cab"],["xyz","zyx","yxz"]]
+
+["a","b","c","d","e","f","g","h","i","j"]
+= [["a"],["b"],["c"],["d"],["e"],["f"],["g"],["h"],["i"],["j"]]
+
+["listen","silent","enlist","google","gooegl"]
+= [["listen","silent","enlist"],["google","gooegl"]]
+
+["hello","world","hold","olelh","dlrow","owrld"]
+= [["hello","olelh"],["world","dlrow","owrld"],["hold"]]
+
+["aabb","bbaa","abab","baab","baba","abba","aaaa","bbbb"]
+= [["aabb","bbaa","abab","baab","baba","abba"],["aaaa"],["bbbb"]]
+
+["hello","bello","olelh","world","dlrow","dlorw","droll"]
+= [["hello","olelh"],["bello"],["world","dlrow","dlorw"],["droll"]]
+
+["aabbcc","abcabc","baccab","acbbac","cabbaa","aabbcc","abcabc"]
+= [["aabbcc","abcabc","baccab","acbbac","aabbcc","abcabc"],["cabbaa"]]
+
+["abcd","dcba","abcd","abcd","dcba","abcd","dcba","abcd","abcd"]
+= [["abcd","dcba","abcd","abcd","dcba","abcd","dcba","abcd","abcd"]]
+
+["listen","silent","enlist","google","gooegl","abc","cab","bac"]
+= [["listen","silent","enlist"],["google","gooegl"],["abc","cab","bac"]]
+
+["listen","silent","enlist","google","gooegl","inlets","banana"]
+= [["listen","silent","enlist","inlets"],["google","gooegl"],["banana"]]
+
+["listen","silent","enlist","google","gooegl","rat","tar","art"]
+= [["listen","silent","enlist"],["google","gooegl"],["rat","tar","art"]]
+
+["a","b","c","aa","bb","cc","aaa","bbb","ccc","aaaa","bbbb","cccc"]
+= [["a"],["b"],["c"],["aa"],["bb"],["cc"],["aaa"],["bbb"],["ccc"],["aaaa"],["bbbb"],["cccc"]]
+
+["hello","ohell","lohel","ollhe","elohl","","","","a","a","a","a","a"]
+= [["hello","ohell","lohel","ollhe","elohl"],["","",""],["a","a","a","a","a"]]
+
+["abcd","dcba","abcd","cdab","bdac","cabd","bacd","abcd","dcba","abcd"]
+= [["abcd","dcba","abcd","cdab","bdac","cabd","bacd","abcd","dcba","abcd"]]
+
+["dormitory","dirtyroom","conversation","voicesranton","listen","silent"]
+= [["dormitory","dirtyroom"],["conversation","voicesranton"],["listen","silent"]]
+
+["dusty","study","night","thing","sight","fling","tying","sting","dusty"]
+= [["dusty","study","dusty"],["night","thing"],["sight"],["fling"],["tying"],["sting"]]
+
+["rat","car","tar","arc","arc","rta","cat","tac","act","cta","tca","atc"]
+= [["rat","tar","rta"],["car","arc","arc"],["cat","tac","act","cta","tca","atc"]]
+
+["aabb","abab","bbaa","abba","baab","aaba","baba","bbba","baaa","aaaa","bbbb"]
+= [["aabb","abab","bbaa","abba","baab","baba"],["aaba","baaa"],["bbba"],["aaaa"],["bbbb"]]
+
+["xyz","zyx","yxz","xzy","zyx","yzy","xyx","xxy","xyy","yxx","yyx","yyy","xxx"]
+= [["xyz","zyx","yxz","xzy","zyx"],["yzy"],["xyx","xxy","yxx"],["xyy","yyx"],["yyy"],["xxx"]]
+
+["dusty","study","night","thing","delta","tigon","state","taste","date","rated"]
+= [["dusty","study"],["night","thing"],["delta"],["tigon"],["state","taste"],["date"],["rated"]]
+
+["listen","silent","enlist","google","gooegl","rat","tar","art","elbow","below"]
+= [["listen","silent","enlist"],["google","gooegl"],["rat","tar","art"],["elbow","below"]]
+
+["abc","bcd","cab","bac","bca","cba","xyz","zyx","yxz","zy","yz","z","a","b","c"]
+= [["abc","cab","bac","bca","cba"],["bcd"],["xyz","zyx","yxz"],["zy","yz"],["z"],["a"],["b"],["c"]]
+
+["abcde","edcba","bcdea","decab","cabed","edbac","baced","deabc","ebadc","acbed"]
+= [["abcde","edcba","bcdea","decab","cabed","edbac","baced","deabc","ebadc","acbed"]]
+
+["abcde","edcba","bcdea","decba","bacde","cabde","eabcd","acbde","dbcea","adbce"]
+= [["abcde","edcba","bcdea","decba","bacde","cabde","eabcd","acbde","dbcea","adbce"]]
+
+["listen","silent","enlist","google","gooegl","abc","cab","bac","bca","acb","cba"]
+= [["listen","silent","enlist"],["google","gooegl"],["abc","cab","bac","bca","acb","cba"]]
+
+["listen","silent","enlist","google","gooegl","rat","tar","art","arc","car","arc"]
+= [["listen","silent","enlist"],["google","gooegl"],["rat","tar","art"],["arc","car","arc"]]
+
+["ab","ba","abc","cba","bac","bca","cab","acb","abc","cba","bac","bca","cab","acb"]
+= [["ab","ba"],["abc","cba","bac","bca","cab","acb","abc","cba","bac","bca","cab","acb"]]
+
+["anagram","nagaram","margana","anagrama","anagram","anagram","granama","nagaramm"]
+= [["anagram","nagaram","margana","anagram","anagram","granama"],["anagrama"],["nagaramm"]]
+
+["aabb","abab","baba","baab","abba","bbaa","aabb","abab","baba","baab","abba","bbaa"]
+= [["aabb","abab","baba","baab","abba","bbaa","aabb","abab","baba","baab","abba","bbaa"]]
+
+["abcd","dcba","cabd","badc","dacb","cdab","bcad","bcda","acbd","cadb","acdb","abdc"]
+= [["abcd","dcba","cabd","badc","dacb","cdab","bcad","bcda","acbd","cadb","acdb","abdc"]]
+
+["dormitory","dirtyroom","conversation","voicesranton","schoolmaster","theclassroom"]
+= [["dormitory","dirtyroom"],["conversation","voicesranton"],["schoolmaster","theclassroom"]]
+
+["listen","silent","enlist","google","gooegl","inlets","banana","anabna","xyz","zyx"]
+= [["listen","silent","enlist","inlets"],["google","gooegl"],["banana","anabna"],["xyz","zyx"]]
+
+["rat","car","tar","arc","cat","tac","act","rat","car","tar","arc","cat","tac","act"]
+= [["rat","tar","rat","tar"],["car","arc","car","arc"],["cat","tac","act","cat","tac","act"]]
+
+["zzzz","zazaz","zzzzz","zz","z","za","az","zzzz","zazaz","zzzzz","zz","z","za","az"]
+= [["zzzz","zzzz"],["zazaz","zazaz"],["zzzzz","zzzzz"],["zz","zz"],["z","z"],["za","az","za","az"]]
+
+["listen","silent","enlist","google","gooegl","rat","tar","art","rom","mor","arm","rmo"]
+= [["listen","silent","enlist"],["google","gooegl"],["rat","tar","art"],["rom","mor","rmo"],["arm"]]
+
+["dusty","study","night","thing","gnhit","inthe","night","thing","night","thing","night"]
+= [["dusty","study"],["night","thing","gnhit","night","thing","night","thing","night"],["inthe"]]
+
+["aabbcc","abcabc","aabbbc","aacbbc","aabcc","abcacb","abacbc","bbaacc","abccba","bcaacb"]
+= [["aabbcc","abcabc","aacbbc","abcacb","abacbc","bbaacc","abccba","bcaacb"],["aabbbc"],["aabcc"]]
+
+["aabb","abab","bbaa","abba","aaaa","aaab","baaa","baba","abba","aabb","abab","bbaa","aaaa"]
+= [["aabb","abab","bbaa","abba","baba","abba","aabb","abab","bbaa"],["aaaa","aaaa"],["aaab","baaa"]]
+
+["abcdefghijklmnopqrstuvwxyz","zyxwvutsrqponmlkjihgfedcba","cba","bca","bac","acb","cab","abc"]
+= [["abcdefghijklmnopqrstuvwxyz","zyxwvutsrqponmlkjihgfedcba"],["cba","bca","bac","acb","cab","abc"]]
+
+["aabbcc","abcabc","bcaabc","cababc","aabbcc","ccbaab","abcabc","baccab","bacabc","cababc","abcabc"]
+= [["aabbcc","abcabc","bcaabc","cababc","aabbcc","ccbaab","abcabc","baccab","bacabc","cababc","abcabc"]]
+
+["dusty","study","night","thing","enlist","google","gogole","inlets","abc","cba","bac","zyx","xyz","xyzzyx","zyxzyx"]
+= [["dusty","study"],["night","thing"],["enlist","inlets"],["google","gogole"],["abc","cba","bac"],["zyx","xyz"],["xyzzyx","zyxzyx"]]
+
+["dusty","study","night","thing","child","brink","drink","crimp","crimp","stick","smirk","smirk","smith","tinsy","stint"]
+= [["dusty","study"],["night","thing"],["child"],["brink"],["drink"],["crimp","crimp"],["stick"],["smirk","smirk"],["smith"],["tinsy"],["stint"]]
+
+["dusty","study","night","thing","eight","gnite","inthe","front","trofn","gnhet","gfno","gnfoe","thingo","niothg","ightn"]
+= [["dusty","study"],["night","thing","ightn"],["eight"],["gnite"],["inthe"],["front","trofn"],["gnhet"],["gfno"],["gnfoe"],["thingo","niothg"]]
+
+["abcde","edcba","fghij","jihgf","mnopq","qponm","rstuv","vutsr","wxyz","zyxw","aaaaa","bbbbb","ccccc","ddddd","eeeee","zzzzz"]
+= [["abcde","edcba"],["fghij","jihgf"],["mnopq","qponm"],["rstuv","vutsr"],["wxyz","zyxw"],["aaaaa"],["bbbbb"],["ccccc"],["ddddd"],["eeeee"],["zzzzz"]]
+
+["zzzz","zzz","zz","z","aaaa","aaa","aa","a","bbbb","bbb","bb","b","cccc","ccc","cc","c","dddd","ddd","dd","d","eeee","eee","ee","e"]
+= [["zzzz"],["zzz"],["zz"],["z"],["aaaa"],["aaa"],["aa"],["a"],["bbbb"],["bbb"],["bb"],["b"],["cccc"],["ccc"],["cc"],["c"],["dddd"],["ddd"],["dd"],["d"],["eeee"],["eee"],["ee"],["e"]]
+
+["aabb","bbaa","abab","baba","abba","baab","abc","bac","bca","acb","cba","zzz","zzzz","zzzzz","zzzzzz","zzzzzzz","zzzzzzzz","zzzzzzzzz"]
+= [["aabb","bbaa","abab","baba","abba","baab"],["abc","bac","bca","acb","cba"],["zzz"],["zzzz"],["zzzzz"],["zzzzzz"],["zzzzzzz"],["zzzzzzzz"],["zzzzzzzzz"]]
+
+["aabbcc","abcabc","bcaabc","cababc","abccba","acbbac","baccab","bcacab","bacbac","acbacb","bacbac","bacbac","bacbac","bacbac","bacbac"]
+= [["aabbcc","abcabc","bcaabc","cababc","abccba","acbbac","baccab","bcacab","bacbac","acbacb","bacbac","bacbac","bacbac","bacbac","bacbac"]]
+
+["dormitory","dirtyroom","listen","silent","enlist","google","gooegl","abc","cab","bac","bca","acb","cba","zzz","zzzz","zzzzz","zzzzzz"]
+= [["dormitory","dirtyroom"],["listen","silent","enlist"],["google","gooegl"],["abc","cab","bac","bca","acb","cba"],["zzz"],["zzzz"],["zzzzz"],["zzzzzz"]]
+
+["abcd","dcba","adbc","cbad","abcd","bcda","abcd","dcba","adbc","cbad","abcd","bcda","abcd","dcba","adbc","cbad","abcd","bcda","abcd","dcba"]
+= [["abcd","dcba","adbc","cbad","abcd","bcda","abcd","dcba","adbc","cbad","abcd","bcda","abcd","dcba","adbc","cbad","abcd","bcda","abcd","dcba"]]
+
+["aaa","bbb","ccc","aaa","bbb","ccc","aaa","bbb","ccc","aaa","bbb","ccc","aaa","bbb","ccc","aaa","bbb","ccc","aaa","bbb","ccc","aaa","bbb","ccc"]
+= [["aaa","aaa","aaa","aaa","aaa","aaa","aaa","aaa"],["bbb","bbb","bbb","bbb","bbb","bbb","bbb","bbb"],["ccc","ccc","ccc","ccc","ccc","ccc","ccc","ccc"]]
+
+["aabb","bbaa","abab","abba","baab","baba","aaaa","bbbb","aabbcc","ccbaab","aabbc","abbac","abc","acb","bac","bca","cab","cba","zzz","zzzz","zzzzz"]
+= [["aabb","bbaa","abab","abba","baab","baba"],["aaaa"],["bbbb"],["aabbcc","ccbaab"],["aabbc","abbac"],["abc","acb","bac","bca","cab","cba"],["zzz"],["zzzz"],["zzzzz"]]
+
+["abcdefghijklmnopqrstuvwxyz","zyxwvutsrqponmlkjihgfedcba","mnopqrstuvwxyzabcdefghijkl","qrstuvwxyzaabcdefghijklmnop","hgfedcbazyxwvutsrqponmlkjijklmnopqrstuvwxyzabcde"]
+= [["abcdefghijklmnopqrstuvwxyz","zyxwvutsrqponmlkjihgfedcba","mnopqrstuvwxyzabcdefghijkl"],["qrstuvwxyzaabcdefghijklmnop"],["hgfedcbazyxwvutsrqponmlkjijklmnopqrstuvwxyzabcde"]]
+
+["abc","abcd","abdc","bacd","badc","cabd","cadb","dcba","dcab","abcd","abdc","bacd","badc","cabd","cadb","dcba","dcab","abcd","abdc","bacd","badc","cabd","cadb","dcba","dcab"]
+= [["abc"],["abcd","abdc","bacd","badc","cabd","cadb","dcba","dcab","abcd","abdc","bacd","badc","cabd","cadb","dcba","dcab","abcd","abdc","bacd","badc","cabd","cadb","dcba","dcab"]]
+
+["ab","ba","ac","ca","ad","da","bc","cb","ef","fe","gh","hg","ij","ji","kl","lk","mnop","nopm","opmn","pmno","qrst","srqt","tqrs","qrst","stqr","qrstuv","rstquv","tsrquv","uvqrst","vqrstu","wxyz","xyzw","yzwx","zwxy"]
+= [["ab","ba"],["ac","ca"],["ad","da"],["bc","cb"],["ef","fe"],["gh","hg"],["ij","ji"],["kl","lk"],["mnop","nopm","opmn","pmno"],["qrst","srqt","tqrs","qrst","stqr"],["qrstuv","rstquv","tsrquv","uvqrst","vqrstu"],["wxyz","xyzw","yzwx","zwxy"]]
+
+["apple","pepal","ppale","pplea","ppela","elppa","ppael","palpe","ppale","pplea","ppela","elppa","ppael","palpe","appel","ppale","pplea","ppela","elppa","ppael","palpe","ppale","pplea","ppela","elppa","ppael","palpe"]
+= [["apple","pepal","ppale","pplea","ppela","elppa","ppael","palpe","ppale","pplea","ppela","elppa","ppael","palpe","appel","ppale","pplea","ppela","elppa","ppael","palpe","ppale","pplea","ppela","elppa","ppael","palpe"]]
+
+["aabbcc","abcabc","bcaabc","cababc","aabbcc","ccbaab","abcabc","baccab","bacabc","cababc","abcabc","xyz","zyx","yzx","zyx","xyz","yzx","zyx","xyz","zyx","yzx","zyx","xyz","yzx","zyx","xyz","zyx","yzx","zyx","xyz","yzx","zyx","xyz"]
+= [["aabbcc","abcabc","bcaabc","cababc","aabbcc","ccbaab","abcabc","baccab","bacabc","cababc","abcabc"],["xyz","zyx","yzx","zyx","xyz","yzx","zyx","xyz","zyx","yzx","zyx","xyz","yzx","zyx","xyz","zyx","yzx","zyx","xyz","yzx","zyx","xyz"]]
+
+["dusty","study","night","thing","inhti","ytsud","ytsdu","gnith","dusty","study","night","thing","inhti","ytsud","ytsdu","gnith","dusty","study","night","thing","inhti","ytsud","ytsdu","gnith","dusty","study","night","thing","inhti","ytsud","ytsdu","gnith"]
+= [["dusty","study","ytsud","ytsdu","dusty","study","ytsud","ytsdu","dusty","study","ytsud","ytsdu","dusty","study","ytsud","ytsdu"],["night","thing","gnith","night","thing","gnith","night","thing","gnith","night","thing","gnith"],["inhti","inhti","inhti","inhti"]]
+
+["abcde","edcba","bcdea","decba","edbac","acbed","abcde","edcba","bcdea","decba","edbac","acbed","abcde","edcba","bcdea","decba","edbac","acbed","abcde","edcba","bcdea","decba","edbac","acbed","abcde","edcba","bcdea","decba","edbac","acbed","abcde","edcba","bcdea","decba","edbac","acbed"]
+= [["abcde","edcba","bcdea","decba","edbac","acbed","abcde","edcba","bcdea","decba","edbac","acbed","abcde","edcba","bcdea","decba","edbac","acbed","abcde","edcba","bcdea","decba","edbac","acbed","abcde","edcba","bcdea","decba","edbac","acbed","abcde","edcba","bcdea","decba","edbac","acbed"]]
+
+["abcd","dcba","adcb","cbad","bdac","cabd","bacd","acbd","dbca","bcad","cadb","abcd","dcba","adcb","cbad","bdac","cabd","bacd","acbd","dbca","bcad","cadb","abcd","dcba","adcb","cbad","bdac","cabd","bacd","acbd","dbca","bcad","cadb","abcd","dcba","adcb","cbad","bdac","cabd","bacd","acbd","dbca","bcad","cadb"]
+= [["abcd","dcba","adcb","cbad","bdac","cabd","bacd","acbd","dbca","bcad","cadb","abcd","dcba","adcb","cbad","bdac","cabd","bacd","acbd","dbca","bcad","cadb","abcd","dcba","adcb","cbad","bdac","cabd","bacd","acbd","dbca","bcad","cadb","abcd","dcba","adcb","cbad","bdac","cabd","bacd","acbd","dbca","bcad","cadb"]]
+
+["aabbcc","abcabc","bcaacb","cababc","bcacab","bacbac","aabbcc","aabbcc","aabcbc","bcaabc","abacbc","babcac","abcabc","bcaacb","cababc","bcacab","bacbac","aabbcc","aabbcc","aabcbc","bcaabc","abacbc","babcac","abcabc","bcaacb","cababc","bcacab","bacbac","aabbcc","aabbcc","aabcbc","bcaabc","abacbc","babcac","abcabc","bcaacb","cababc","bcacab","bacbac","aabbcc","aabbcc","aabcbc","bcaabc","abacbc","babcac"]
+= [["aabbcc","abcabc","bcaacb","cababc","bcacab","bacbac","aabbcc","aabbcc","aabcbc","bcaabc","abacbc","babcac","abcabc","bcaacb","cababc","bcacab","bacbac","aabbcc","aabbcc","aabcbc","bcaabc","abacbc","babcac","abcabc","bcaacb","cababc","bcacab","bacbac","aabbcc","aabbcc","aabcbc","bcaabc","abacbc","babcac","abcabc","bcaacb","cababc","bcacab","bacbac","aabbcc","aabbcc","aabcbc","bcaabc","abacbc","babcac"]]

@@ -1,0 +1,401 @@
+Longest Palindromic Substring
+input: s
+answer: any palindrome of that length
+
+class Solution {
+    public String longestPalindrome(String s) {
+
+    }
+}
+
+cases:
+
+"babad"
+= "bab"
+
+"cbbd"
+= "bb"
+
+"0"
+= "0"
+
+"1"
+= "1"
+
+"A"
+= "A"
+
+"a"
+= "a"
+
+"10"
+= "1"
+
+"aa"
+= "aa"
+
+"ab"
+= "a"
+
+"ac"
+= "a"
+
+"aaa"
+= "aaa"
+
+"aaaa"
+= "aaaa"
+
+"aabb"
+= "bb"
+
+"abba"
+= "abba"
+
+"noon"
+= "noon"
+
+"aaaaa"
+= "aaaaa"
+
+"abcba"
+= "abcba"
+
+"anana"
+= "anana"
+
+"deeee"
+= "eeee"
+
+"012210"
+= "012210"
+
+"abccba"
+= "abccba"
+
+"acbbac"
+= "bb"
+
+"banana"
+= "anana"
+
+"abcdefg"
+= "a"
+
+"racecar"
+= "racecar"
+
+"aaabaaaa"
+= "aaabaaa"
+
+"abbaabba"
+= "abbaabba"
+
+"abccccba"
+= "abccccba"
+
+"aaaaabaaa"
+= "aaabaaa"
+
+"aabbabbaa"
+= "aabbabbaa"
+
+"abcbabcba"
+= "abcbabcba"
+
+"abcdedcba"
+= "abcdedcba"
+
+"zxyaxzyaz"
+= "z"
+
+"babaddabba"
+= "baddab"
+
+"abacdfgdcab"
+= "aba"
+
+"abcbaaabcba"
+= "abcbaaabcba"
+
+"abcdefedcba"
+= "abcdefedcba"
+
+"mississippi"
+= "ississi"
+
+"xxyyzzzyyxx"
+= "xxyyzzzyyxx"
+
+"xyzabcbaxyz"
+= "abcba"
+
+"abacdfgdcaba"
+= "aba"
+
+"abcdeffedcba"
+= "abcdeffedcba"
+
+"abcdefgfebac"
+= "efgfe"
+
+"bananaananab"
+= "bananaananab"
+
+"bcbabcbabcba"
+= "bcbabcbabcb"
+
+"civicracecar"
+= "racecar"
+
+"noonhighnoon"
+= "noon"
+
+"noonmoonnoon"
+= "oonnoo"
+
+"noonnoonnoon"
+= "noonnoonnoon"
+
+"tattarrattat"
+= "tattarrattat"
+
+"zzzzzzzzzzzz"
+= "zzzzzzzzzzzz"
+
+"a1b2c3d4c3b2a"
+= "a"
+
+"abcdefgfedcba"
+= "abcdefgfedcba"
+
+"noonlevelnoon"
+= "noonlevelnoon"
+
+"aaaaabbbbbaaaa"
+= "aaaabbbbbaaaa"
+
+"aabbccddeedcba"
+= "deed"
+
+"aabbccddeeffgg"
+= "gg"
+
+"aabcddeffedcba"
+= "deffed"
+
+"abcdedcba12321"
+= "abcdedcba"
+
+"babcbabcbabcba"
+= "abcbabcbabcba"
+
+"12321abcba21321"
+= "abcba"
+
+"aabbccddeeeffgg"
+= "eee"
+
+"levelmadammadam"
+= "madammadam"
+
+"racecar2racecar"
+= "racecar2racecar"
+
+"racecarxracecar"
+= "racecarxracecar"
+
+"12321abccba45654"
+= "abccba"
+
+"1234543216789876"
+= "123454321"
+
+"abcdeedcbafedcbe"
+= "abcdeedcba"
+
+"forgeeksskeegfor"
+= "geeksskeeg"
+
+"levelhannahlevel"
+= "levelhannahlevel"
+
+"noonhighnoonnoon"
+= "noonnoon"
+
+"noonmidnightnoon"
+= "noon"
+
+"racecarannakayak"
+= "racecar"
+
+"xyxxyxyxyxyxyxyx"
+= "xyxyxyxyxyxyx"
+
+"xyzaaazyxzyzyxyz"
+= "xyzaaazyx"
+
+"12321321321321321"
+= "12321"
+
+"12321abcdcba45654"
+= "abcdcba"
+
+"12345678987654321"
+= "12345678987654321"
+
+"aabcdcbadefedcbaa"
+= "abcdcba"
+
+"ababababababababa"
+= "ababababababababa"
+
+"abacdfgdcaba12321"
+= "12321"
+
+"abcbaekayakecivic"
+= "ekayake"
+
+"abcbaxxxxxabcdcba"
+= "cbaxxxxxabc"
+
+"abcdefghihgfedcba"
+= "abcdefghihgfedcba"
+
+"deifiedrotorlevel"
+= "deified"
+
+"madamracecarlevel"
+= "racecar"
+
+"rotor1234321rotor"
+= "rotor1234321rotor"
+
+"zxyabcddcbaabczyx"
+= "abcddcba"
+
+"abacdfgdcaba123321"
+= "123321"
+
+"abcba12321defedcba"
+= "defed"
+
+"abccbaabacdfgdcaba"
+= "abccba"
+
+"abcdcba12321xyzzyx"
+= "abcdcba"
+
+"mamamamamamamamama"
+= "amamamamamamamama"
+
+"noonracecarracecar"
+= "racecarracecar"
+
+"12321abcdedcba45654"
+= "abcdedcba"
+
+"12321abcdedcbavcvcv"
+= "abcdedcba"
+
+"racecar12321racecar"
+= "racecar12321racecar"
+
+"xyzzzzyxabcdefedcba"
+= "abcdefedcba"
+
+"aabbccddeeeedddccbaa"
+= "ddeeeedd"
+
+"aabbccddeeeeddccbbbaa"
+= "bbccddeeeeddccbb"
+
+"aabbccddeeeedddccbbaa"
+= "ddeeeedd"
+
+"abacdfgdcabacdfgdcaba"
+= "dcabacd"
+
+"1234321abcdefghgfedcba"
+= "abcdefghgfedcba"
+
+"abacdfgdcabaxxxabcdcba"
+= "abcdcba"
+
+"abcddcbaabcddcbaxyzzyx"
+= "abcddcbaabcddcba"
+
+"civicdeifiedrotorlevel"
+= "deified"
+
+"madamintanimadaminabba"
+= "animadamina"
+
+"abcdeedcba1234321xyzzyx"
+= "abcdeedcba"
+
+"xyzzyxcbaapqrqpabczyzyx"
+= "apqrqpa"
+
+"abacdfgdcabaabacdfgdcaba"
+= "dcabaabacd"
+
+"abacdfgdcabaxxxxxabcdcba"
+= "baxxxxxab"
+
+"abcdedcbaefghihgfexyzzyx"
+= "efghihgfe"
+
+"noonhighnoonnoonhighnoon"
+= "hnoonnoonh"
+
+"noonnoonnoonnoonnoonnoon"
+= "noonnoonnoonnoonnoonnoon"
+
+"abcbcbcbcbcbcbcbcbcbcbcbcb"
+= "bcbcbcbcbcbcbcbcbcbcbcbcb"
+
+"levelracecardeifiedracecar"
+= "racecardeifiedracecar"
+
+"xxyyyxyxyxyxyxyxxyyxyxyxyxyxyx"
+= "xyxyxyxyxyx"
+
+"zyxwvutsrqponmlkjihgfedcbaedcba"
+= "z"
+
+"pppppppppppppppppppppppppppppppp"
+= "pppppppppppppppppppppppppppppppp"
+
+"aquickbrownfoxjumpsoverthelazydog"
+= "a"
+
+"abcdcbaxxxabcdcbaabcdcbaxxxabcdcba"
+= "abcdcbaxxxabcdcbaabcdcbaxxxabcdcba"
+
+"a1b2c3d4e5f6g7h8i9j0j9i8h7g6f5e4d3c2b1a"
+= "a1b2c3d4e5f6g7h8i9j0j9i8h7g6f5e4d3c2b1a"
+
+"thisisanexamplewithlongestpalindromeonyxdxyxdx"
+= "xdxyxdx"
+
+"AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz"
+= "A"
+
+"aabbccddeeffgghhiijjkkllmmnnooppqqrrssttuuvvwwxxyyzz"
+= "zz"
+
+"abcdefghijiklmnopqrstuvwxyzzyxwvutsrqponmlkjihgfedcba"
+= "klmnopqrstuvwxyzzyxwvutsrqponmlk"
+
+"zxcvbnmlkjhgfdsapoiuytrewqpoiuytrewqpoiuytrewqpoiuytrewq"
+= "z"
+
+"abababababababababababababababababababababababababababababababab"
+= "bababababababababababababababababababababababababababababababab"
+
+"abababababababababababababababababababababababababababababababbababa"
+= "babababababababababababababababababababababababababababababab"
+
+"aabbabaaaabbaaabaaabbbbbaaaaaabbbaaaabbbbaaabbaabbbaaaabbbaaabbbbaaabbaabbaabbab"
+= "bbaaabbbbaaabb"

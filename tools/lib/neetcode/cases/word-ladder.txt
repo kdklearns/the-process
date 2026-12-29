@@ -1,0 +1,365 @@
+Word Ladder
+input: beginWord, endWord, wordList
+
+class Solution {
+    public int ladderLength(String beginWord, String endWord, List<String> wordList) {
+
+    }
+}
+
+cases:
+
+"hit"
+"cog"
+["hot","dot","dog","lot","log","cog"]
+= 5
+
+"hit"
+"cog"
+["hot","dot","dog","lot","log"]
+= 0
+
+"a"
+"b"
+["b"]
+= 2
+
+"bc"
+"cb"
+["ba"]
+= 0
+
+"cc"
+"ac"
+["ac"]
+= 2
+
+"b"
+"a"
+["a","b"]
+= 2
+
+"b"
+"a"
+["c","a"]
+= 2
+
+"b"
+"a"
+["d","a"]
+= 2
+
+"abb"
+"cdb"
+["cdb"]
+= 0
+
+"a"
+"b"
+["c","b","a"]
+= 2
+
+"a"
+"c"
+["d","b","a"]
+= 0
+
+"b"
+"a"
+["a","c","d"]
+= 2
+
+"b"
+"c"
+["a","b","c"]
+= 2
+
+"b"
+"c"
+["b","c","a"]
+= 2
+
+"b"
+"d"
+["b","c","d"]
+= 2
+
+"a"
+"b"
+["a","d","b","c"]
+= 2
+
+"aba"
+"baa"
+["bab","aba"]
+= 0
+
+"c"
+"b"
+["d","a","b","c"]
+= 2
+
+"c"
+"b"
+["d","a","c","b"]
+= 2
+
+"cba"
+"add"
+["bcc","add"]
+= 0
+
+"d"
+"a"
+["a","d","b","c"]
+= 2
+
+"d"
+"c"
+["b","c","a","d"]
+= 2
+
+"d"
+"c"
+["d","b","c","a"]
+= 2
+
+"aa"
+"bb"
+["ab","bb","aa"]
+= 3
+
+"ab"
+"aa"
+["ab","aa","bb"]
+= 2
+
+"ba"
+"aa"
+["aa","ba","ab"]
+= 2
+
+"bb"
+"ab"
+["aa","bb","ab"]
+= 2
+
+"cb"
+"ac"
+["ac","aa","ab"]
+= 3
+
+"cc"
+"ba"
+["ca","dd","ba"]
+= 3
+
+"aa"
+"ab"
+["bb","ab","ba","aa"]
+= 2
+
+"aa"
+"ba"
+["ba","bb","aa","ab"]
+= 2
+
+"aa"
+"bb"
+["ab","aa","bb","ba"]
+= 3
+
+"aa"
+"cb"
+["cb","ab","ca","aa"]
+= 3
+
+"ba"
+"da"
+["dd","aa","cd","da"]
+= 2
+
+"baa"
+"cba"
+["bac","cca","bbc"]
+= 0
+
+"bb"
+"ba"
+["ab","bb","ba","aa"]
+= 2
+
+"bc"
+"ba"
+["ab","ca","bc","ba"]
+= 2
+
+"bcb"
+"cbb"
+["aab","cbb","bbc"]
+= 0
+
+"cbb"
+"cac"
+["caa","aba","ccb"]
+= 0
+
+"cc"
+"aa"
+["ab","cc","cb","aa"]
+= 4
+
+"aab"
+"caa"
+["caa","aab","ccc","abb"]
+= 0
+
+"abb"
+"ccb"
+["bbc","bba","aba","acb"]
+= 0
+
+"bab"
+"acd"
+["cba","bac","acd","dca"]
+= 0
+
+"bbc"
+"cba"
+["aba","cba","cbc","aac"]
+= 3
+
+"bcc"
+"cab"
+["cab","cba","bcc","cca"]
+= 0
+
+"cca"
+"bbc"
+["abc","baa","acc","bbc"]
+= 0
+
+"ab"
+"cc"
+["bb","ba","aa","ca","ab","cc"]
+= 4
+
+"ac"
+"dd"
+["ca","ad","dd","ba","dc","bd"]
+= 3
+
+"bb"
+"aa"
+["ba","cc","bb","aa","bc","ca"]
+= 3
+
+"cb"
+"cc"
+["ba","ac","aa","cb","ab","cc"]
+= 2
+
+"aaa"
+"abb"
+["aaa","aba","baa","abb","bab"]
+= 3
+
+"aaa"
+"baa"
+["aab","aaa","baa","bba","bbb"]
+= 2
+
+"aaa"
+"baa"
+["abb","aab","bab","aaa","bbb"]
+= 0
+
+"aba"
+"aaa"
+["aba","aab","abb","aaa","baa","bbb"]
+= 2
+
+"abb"
+"aba"
+["baa","aaa","aab","aba","bbb","abb"]
+= 2
+
+"baa"
+"bba"
+["baa","bab","bbb","aba","bba","abb"]
+= 2
+
+"bcc"
+"cbc"
+["acb","cbc","ccb","caa","aca","ccc"]
+= 3
+
+"cat"
+"dog"
+["bat","rat","hat","hot","dot","dog"]
+= 5
+
+"ca"
+"aa"
+["cb","ac","aa","ba","ca","cc","ab","bc"]
+= 2
+
+"aab"
+"bba"
+["aac","bac","acc","bba","baa","ccc","cbc"]
+= 5
+
+"cbc"
+"caa"
+["ccb","bac","bca","cab","acc","caa","bcc"]
+= 0
+
+"cca"
+"caa"
+["bab","cab","aca","caa","abc","bcc","ccb"]
+= 2
+
+"ab"
+"ca"
+["cc","ac","cb","bb","ca","aa","bc","ba","ab"]
+= 3
+
+"bbc"
+"dcb"
+["dcb","bbd","ada","dca","dad","bab","aca","bcb"]
+= 0
+
+"red"
+"tax"
+["ted","tex","red","tax","tad","den","rex","pee"]
+= 4
+
+"leet"
+"code"
+["lest","leet","lose","code","lode","robe","lost"]
+= 6
+
+"baa"
+"bac"
+["bcb","acb","aab","aaa","ccb","bbc","bac","bbb","aba"]
+= 2
+
+"bba"
+"bcc"
+["abb","bba","aab","cba","bcc","baa","ccc","aac","bac"]
+= 4
+
+"dcd"
+"abd"
+["ada","dda","acc","bac","aac","abb","cad","dca","ccd"]
+= 0
+
+"cca"
+"bab"
+["aaa","bca","ccb","acb","abb","caa","aba","bcc","cca","bab"]
+= 0
+
+"leet"
+"code"
+["lest","leet","lose","code","lode","robe","home","dote","cake"]
+= 0

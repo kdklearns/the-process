@@ -1,0 +1,418 @@
+Permutation in String
+input: s1, s2
+
+class Solution {
+    public boolean checkInclusion(String s1, String s2) {
+
+    }
+}
+
+cases:
+
+"ab"
+"eidbaooo"
+= true
+
+"ab"
+"eidboaoo"
+= false
+
+"a"
+"a"
+= true
+
+"a"
+"b"
+= false
+
+"a"
+"aa"
+= true
+
+"a"
+"ab"
+= true
+
+"aa"
+"a"
+= false
+
+"ab"
+"a"
+= false
+
+"aa"
+"aa"
+= true
+
+"aa"
+"ab"
+= false
+
+"ab"
+"aa"
+= false
+
+"ab"
+"ab"
+= true
+
+"z"
+"abcz"
+= true
+
+"adc"
+"dcda"
+= true
+
+"abcd"
+"dcba"
+= true
+
+"abc"
+"cbadef"
+= true
+
+"abc"
+"defabc"
+= true
+
+"abc"
+"bbbccba"
+= true
+
+"abc"
+"bbbccca"
+= false
+
+"abcde"
+"adecb"
+= true
+
+"xyz"
+"axbyczd"
+= false
+
+"xyz"
+"ayzxbcd"
+= true
+
+"xyz"
+"zyxwvut"
+= true
+
+"abcd"
+"dcbaefg"
+= true
+
+"test"
+"ttewest"
+= false
+
+"aaaa"
+"aaabaaaa"
+= true
+
+"aabbcc"
+"abcabc"
+= true
+
+"aabbcc"
+"baccab"
+= true
+
+"abc"
+"cccccbabb"
+= true
+
+"abcd"
+"abcdxzyw"
+= true
+
+"abcdef"
+"fedcba"
+= true
+
+"python"
+"nothpy"
+= true
+
+"test"
+"tsetabcd"
+= true
+
+"unique"
+"eniquu"
+= true
+
+"unique"
+"enquci"
+= false
+
+"xyz"
+"zyxabcdef"
+= true
+
+"zyxw"
+"wxyzabcd"
+= true
+
+"example"
+"melpaxe"
+= true
+
+"hello"
+"ohellonow"
+= true
+
+"hello"
+"ooollehdl"
+= true
+
+"hello"
+"ooollehed"
+= true
+
+"unique"
+"ueiqnunc"
+= true
+
+"hello"
+"oellhworld"
+= true
+
+"hello"
+"ohellworld"
+= true
+
+"aabbcc"
+"baccabdefg"
+= true
+
+"abcdabcd"
+"dcbaabcd"
+= true
+
+"unique"
+"euqnieabcd"
+= false
+
+"xyzz"
+"zzzyxzzzzzyx"
+= true
+
+"hello"
+"ooolleoooleh"
+= false
+
+"aabbcc"
+"bbccaaabcdef"
+= true
+
+"abcdef"
+"ghfedcbijklm"
+= false
+
+"characters"
+"tcsrhaec"
+= false
+
+"variation"
+"atinoriva"
+= true
+
+"xyz"
+"zyxzyxzyxzyxzyx"
+= true
+
+"algorithm"
+"logarithma"
+= true
+
+"pqrstuvw"
+"stuvwpqrxyz"
+= true
+
+"substring"
+"tstringsub"
+= true
+
+"testcase"
+"stceatcases"
+= false
+
+"aaaaabbbbb"
+"ababababab"
+= true
+
+"abcdefgh"
+"hgfedcbaijkl"
+= true
+
+"characters"
+"trchaesrhc"
+= false
+
+"interview"
+"wterevinirt"
+= true
+
+"longstring"
+"tgnirlongs"
+= true
+
+"substring"
+"ggnirtsabcd"
+= false
+
+"abcdef"
+"fedcbaxyzabcdef"
+= true
+
+"mississippi"
+"isppiimsss"
+= false
+
+"mississippi"
+"ssippiimis"
+= false
+
+"substring"
+"stringgnusbs"
+= false
+
+"abracadabra"
+"cadabraabra"
+= true
+
+"challenge"
+"hgelangecllon"
+= false
+
+"complexity"
+"itpelxcmoytz"
+= true
+
+"mnopqr"
+"qrstuvwxyzmnopqr"
+= true
+
+"permutation"
+"terumtnipxo"
+= false
+
+"permutation"
+"tporemutani"
+= true
+
+"permutation"
+"tpremnoiuat"
+= true
+
+"permutation"
+"ttnremuapoi"
+= true
+
+"permutation"
+"tnuatipremot"
+= true
+
+"abcdefg"
+"ghijklmnopabcdefg"
+= true
+
+"complexity"
+"xxlpeicmtostiy"
+= false
+
+"permutation"
+"aeronpmutitno"
+= true
+
+"aabbccddeeff"
+"bbccddeeffaabb"
+= true
+
+"longerstring"
+"stringlongeron"
+= true
+
+"aabbbccc"
+"cccbbbaaabbbcccaabb"
+= true
+
+"longstring"
+"gnirtsolongstring"
+= true
+
+"zzzzz"
+"zzzzzzzzzzzzzzzzzzzzzz"
+= true
+
+"abcdefghij"
+"jihgfedcbaefghijkl"
+= true
+
+"xyz"
+"zyxwvutsrqponmlkjihgfedcba"
+= true
+
+"aabbccddeeff"
+"fedcbafedcbafedcba"
+= true
+
+"abcd"
+"dcbaefghijklmnopqrstuvwxyz"
+= true
+
+"abcdefghij"
+"abcdefghijabcdefghij"
+= true
+
+"abcdefghijk"
+"jihgfedcbaklmnopqrs"
+= true
+
+"aabbcc"
+"cbacbacbacbacbacbacbacbacb"
+= true
+
+"abacabadabacaba"
+"badacababacabadaba"
+= true
+
+"abcdefg"
+"gfedcbahijklmnopqrstuvwxyz"
+= true
+
+"abcdefg"
+"zyxwvutsrqponmlkjihgfedcba"
+= true
+
+"complexpermutation"
+"xmplxcmpotrenuati"
+= false
+
+"permutationexample"
+"xamplepermutation"
+= false
+
+"abcdefghijk"
+"kljihgfedcbazyxwvutsrqponml"
+= false
+
+"substringpermutation"
+"permutationsubstring"
+= true
+
+"aabbccddeeff"
+"fedcbazyxwvutsrqponmlkjihgfedcba"
+= false
+
+"abcdefghijklmnopqrstuvwxyz"
+"zyxwvutsrqponmlkjihgfedcbaabcde"
+= true
+
+"abcdefghiklmnopqrstuvwxyz"
+"zyxwvutsrqponmlkjihgfedcbaabcdefghijklmnopqrstuvwxyz"
+= false

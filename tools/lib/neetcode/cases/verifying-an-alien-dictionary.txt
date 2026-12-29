@@ -1,0 +1,526 @@
+Verifying an Alien Dictionary
+input: words, order
+
+class Solution {
+    public boolean isAlienSorted(String[] words, String order) {
+
+    }
+}
+
+cases:
+
+["hello","leetcode"]
+"hlabcdefgijkmnopqrstuvwxyz"
+= true
+
+["word","world","row"]
+"worldabcefghijkmnpqstuvxyz"
+= false
+
+["apple","app"]
+"abcdefghijklmnopqrstuvwxyz"
+= false
+
+["aaa"]
+"abcdefghijklmnopqrstuvwxyz"
+= true
+
+["z","z"]
+"abcdefghijklmnopqrstuvwxyz"
+= true
+
+["aa","a"]
+"abcdefghijklmnopqrstuvwxyz"
+= false
+
+["aa","a"]
+"zyxwvutsrqponmlkjihgfedcba"
+= false
+
+["aaa","aa"]
+"abcdefghijklmnopqrstuvwxyz"
+= false
+
+["abc","ab"]
+"abcdefghijklmnopqrstuvwxyz"
+= false
+
+["kuvp","q"]
+"ngxlkthsjuoqcpavbfderimyzw"
+= true
+
+["kuvp","q"]
+"ngxlkthsjuoqcpavbfdermiyzw"
+= true
+
+["a","b","a"]
+"abcdefghijklmnopqrstuvwxyz"
+= false
+
+["a","b","c"]
+"zyxwvutsrqponmlkjihgfedcba"
+= false
+
+["abc","acb"]
+"abcdefghijklmnopqrstuvwxyz"
+= true
+
+["dog","cat"]
+"zyxwvutsrqponmlkjihgfedcba"
+= true
+
+["zzz","zaz"]
+"zyxwvutsrqponmlkjihgfedcba"
+= true
+
+["abcd","abc"]
+"abcdefghijklmnopqrstuvwxyz"
+= false
+
+["cba","cbcd"]
+"zyxwvutsrqponmlkjihgfedcba"
+= false
+
+["zoo","zoop"]
+"abcdefghijklmnopqrstuvwxyz"
+= true
+
+["zzz","zzzz"]
+"zyxwvutsrqponmlkjihgfedcba"
+= true
+
+["app","apple"]
+"abcdefghijklmnopqrstuvwxyz"
+= true
+
+["aaa","aa","a"]
+"abcdefghijklmnopqrstuvwxyz"
+= false
+
+["aaa","aa","a"]
+"zyxwvutsrqponmlkjihgfedcba"
+= false
+
+["abc","ab","a"]
+"abcdefghijklmnopqrstuvwxyz"
+= false
+
+["fgh","fg","f"]
+"zyxwvutsrqponmlkjihgfedcba"
+= false
+
+["xyz","xy","x"]
+"zyxwvutsrqponmlkjihgfedcba"
+= false
+
+["zyx","zy","z"]
+"zyxwvutsrqponmlkjihgfedcba"
+= false
+
+["zz","z","zzz"]
+"zyxwvutsrqponmlkjihgfedcba"
+= false
+
+["zz","za","zb"]
+"zyxwvutsrqponmlkjihgfedcba"
+= false
+
+["a","b","c","d"]
+"cbaedfghijklmnopqrstuvwxyz"
+= false
+
+["abc","abb","ab"]
+"abcdefghijklmnopqrstuvwxyz"
+= false
+
+["xww","xwx","xw"]
+"abcdefghijklmnopqrstuvwxyz"
+= false
+
+["zebra","zebraa"]
+"abcdefghijklmnopqrstuvwxyz"
+= true
+
+["zyx","zy","zxy"]
+"zyxwvutsrqponmlkjihgfedcba"
+= false
+
+["aaa","aab","aac"]
+"abcdefghijklmnopqrstuvwxyz"
+= true
+
+["aaa","aab","aac"]
+"cbafehidgjklmponqrstuvwxzy"
+= false
+
+["abc","ab","abcd"]
+"abcdefghijklmnopqrstuvwxyz"
+= false
+
+["abc","ab","abcd"]
+"zyxwvutsrqponmlkjihgfedcba"
+= false
+
+["abc","abb","aaa"]
+"abcdefghijklmnopqrstuvwxyz"
+= false
+
+["abc","abcd","ab"]
+"abcdefghijklmnopqrstuvwxyz"
+= false
+
+["abc","abcd","ab"]
+"zyxwvutsrqponmlkjihgfedcba"
+= false
+
+["abc","acb","bac"]
+"abcdefghijklmnopqrstuvwxyz"
+= true
+
+["abc","acb","bac"]
+"cbafehidgjklmponqrstuvwxzy"
+= false
+
+["xyz","xya","xyb"]
+"zyxwvutsrqponmlkjihgfedcba"
+= false
+
+["xyz","xyy","xyx"]
+"xyzabcdefghijklmnopqrstuvw"
+= false
+
+["abc","abd","abcd"]
+"abcdefghijklmnopqrstuvwxyz"
+= false
+
+["cat","dog","bird"]
+"zyxwvutsrqponmlkjihgfedcba"
+= false
+
+["dog","cat","bird"]
+"abcdefghijklmnopqrstuvwxyz"
+= false
+
+["a","b","c","d","e"]
+"abcdefghijklmnopqrstuvwxyz"
+= true
+
+["aaa","aaab","aaac"]
+"abcdefghijkmnopqrstuvwxyzl"
+= true
+
+["abc","abz","abcde"]
+"abcdefghijklmnopqrstuvwxyz"
+= false
+
+["xyz","xyzz","xyza"]
+"zyxwvutsrqponmlkjihgfedcba"
+= true
+
+["z","za","zb","zab"]
+"zyxwvutsrqponmlkjihgfedcba"
+= false
+
+["abcd","abce","abcf"]
+"abcdefghijklmnopqrstuvwxyz"
+= true
+
+["abcd","abce","abcf"]
+"acegbdfhijklmnopqrstuvwxyz"
+= false
+
+["abcd","abce","abcf"]
+"mnopqrstuvwxyzabcdefghijkl"
+= true
+
+["same","same","same"]
+"abcdefghijklmnopqrstuvwxyz"
+= true
+
+["same","same","same"]
+"fedcbazyxwvutsrqponmlkjhig"
+= true
+
+["same","same","same"]
+"zyxwvutsrqponmlkjihgfedcba"
+= true
+
+["same","some","sand"]
+"samponedcbjklfgtqrhxvziwuy"
+= false
+
+["word","world","wor"]
+"worldabcefghijkmnpqstuvxyz"
+= false
+
+["zzzz","zzz","zzzzz"]
+"zyxwvutsrqponmlkjihgfedcba"
+= false
+
+["a","aa","aaa","aaaa"]
+"abcdefghijklmnopqrstuvwxyz"
+= true
+
+["abcd","abc","ab","a"]
+"zyxwvutsrqponmlkjihgfedcba"
+= false
+
+["abcd","abcde","abcd"]
+"fedcbazyxwvutsrqponmlkjhig"
+= false
+
+["apple","apply","app"]
+"abcdefghijklmnopqrstuvwxyz"
+= false
+
+["longer","long","lon"]
+"abcdefghijklmnopqrstuvwxyz"
+= false
+
+["app","apple","apples"]
+"abcdefghijklmnopqrstuvwxyz"
+= true
+
+["apple","apples","app"]
+"abcdefghijklmnopqrstuvwxyz"
+= false
+
+["apple","apples","app"]
+"zyxwvutsrqponmlkjihgfedcba"
+= false
+
+["jjg","jja","jj","jjb"]
+"jgfedcbaopqrstuvwxyznhimkl"
+= false
+
+["aaa","aab","aac","aad"]
+"abcdefghijklmnopqrstuvwxyz"
+= true
+
+["aaaaa","aaaab","aaaba"]
+"abcdefghijklmnopqrstuvwzyx"
+= true
+
+["aab","aac","aaa","aad"]
+"abcdefghijklmnopqrstuvwxyz"
+= false
+
+["hello","hallo","hella"]
+"hlabcdefgijkmnopqrstuvwxyz"
+= false
+
+["hello","hell","he","h"]
+"hlabcdefgijkmnopqrstuvwxyz"
+= false
+
+["hello","hello","hello"]
+"abcdefghijklmnopqrstuvwxyz"
+= true
+
+["same","sam","samesame"]
+"abcdefghijklmnopqrstuvwxyz"
+= false
+
+["same","samee","sameee"]
+"zyxwvutsrqponmlkjihgfedcba"
+= true
+
+["word","world","wordld"]
+"worldabcefghijkmnpqstuvxyz"
+= false
+
+["word","world","wordly"]
+"worldabcefghijkmnpqstuvxyz"
+= false
+
+["zebra","zealot","zest"]
+"zyxwvutsrqponmlkjihgfedcba"
+= false
+
+["zebra","zebr","zebraa"]
+"zyxwvutsrqponmlkjihgfedcba"
+= false
+
+["prefix","pre","prelude"]
+"zyxwvutsrqponmlkjihgfedcba"
+= false
+
+["aaa","aa","aaaa","aaaaa"]
+"abcdefghijklmnopqrstuvwxyz"
+= false
+
+["ab","abc","abcd","abcde"]
+"abcdefghijklmnopqrstuvwxyz"
+= true
+
+["alien","algorithm","all"]
+"abcdefghijklmnopqrstuvwxyz"
+= false
+
+["apple","apples","banana"]
+"abcdefghijklmnopqrstuvwxyz"
+= true
+
+["banana","apple","orange"]
+"abcdefghijklmnopqrstuvwxyz"
+= false
+
+["banana","apple","orange"]
+"zyxcbaedfghijklmnopqrstuvw"
+= true
+
+["long","longer","longest"]
+"zyxwvutsrqponmlkjihgfedcba"
+= false
+
+["longest","longer","long"]
+"zyxwvutsrqponmlkjihgfedcba"
+= false
+
+["word","world","wordplay"]
+"worldabcefghijkmnpqstuvxyz"
+= false
+
+["zz","zzz","zzzz","zzzzz"]
+"abcdefghijklmnopqrstuvwxyz"
+= true
+
+["zz","zzz","zzzz","zzzzz"]
+"zyxwvutsrqponmlkjihgfedcba"
+= true
+
+["aaaa","bbbb","cccc","ddd"]
+"abcdefgihjklmnopqrstuvwxyz"
+= true
+
+["banana","bandana","apple"]
+"zyxwvutsrqponmlkjihgfedcba"
+= false
+
+["apple","app","application"]
+"abcdefghijklmnopqrstuvwxyz"
+= false
+
+["apple","app","application"]
+"zyxwvutsrqponmlkjihgfedcba"
+= false
+
+["banana","bandana","bandit"]
+"abcdefghijklmnopqrstuvwxyz"
+= true
+
+["hello","hallo","halloween"]
+"hlabcdefgijkmnopqrstuvwxyz"
+= false
+
+["word","wor","worl","world"]
+"worldabcefghijkmnpqstuvxyz"
+= false
+
+["word","world","wor","worl"]
+"worldabcefghijkmnpqstuvxyz"
+= false
+
+["zebra","dog","duck","dove"]
+"zyxwvutsrqponmlkjihgfedcba"
+= false
+
+["short","shorter","shortest"]
+"abcdefghijklmnopqrstuvwxyz"
+= true
+
+["word","world","row","wordz"]
+"worldabcefghijkmnpqstuvxyz"
+= false
+
+["apple","apples","app","appl"]
+"abcdefghijklmnopqrstuvwxyz"
+= false
+
+["banana","bandana","bandanaa"]
+"zyxwvutsrqponmlkjihgfedcba"
+= false
+
+["hello","hell","hel","he","h"]
+"abcdefghijklmnopqrstuvwxyz"
+= false
+
+["mismatch","mis","misleading"]
+"zyxwvutsrqponmlkjihgfedcba"
+= false
+
+["this","thisis","thisisatest"]
+"abcdefghijklmnopqrstuvwxyz"
+= true
+
+["wrt","wrf","er","ett","rftt"]
+"wertfabcghijklmnopqsudvyxz"
+= true
+
+["xx","xy","xz","ya","yb","yc"]
+"abcdefghijklmnopqrstuvwxyz"
+= true
+
+["apple","apples","application"]
+"abcdefghijklmnopqrstuvwxyz"
+= true
+
+["banana","bandana","bandwidth"]
+"zyxwvutsrqponmlkjihgfedcba"
+= false
+
+["zebra","zoo","zoom","zoology"]
+"zyxwvutsrqponmlkjihgfedcba"
+= false
+
+["banana","bandana","band","bad"]
+"badnecghijklmopqrstuvwxyzf"
+= false
+
+["hello","helloo","hell","hellp"]
+"abcdefghijklmnopqrstuvwxyz"
+= false
+
+["racecar","racecars","racecarx"]
+"zyxwvutsrqponmlkjihgfedcba"
+= false
+
+["xylophone","xylo","xylophones"]
+"abcdefghijklmnopqrstuvwxyz"
+= false
+
+["abc","acb","bac","bca","cab","cba"]
+"abcdefghijkmnopqrstuvwxyzl"
+= true
+
+["abc","acb","bac","bca","cab","cba"]
+"bacdefghijklmnopqrstuvwxyz"
+= false
+
+["xylophone","xylometer","xylography"]
+"zyxwvutsrqponmlkjihgfedcba"
+= true
+
+["interstellar","inter","intergalactic"]
+"abcdefghijklmnopqrstuvwxyz"
+= false
+
+["special","spectacular","spectacularly"]
+"zyxwvutsrqponmlkjihgfedcba"
+= false
+
+["abcd","abcde","abcdeg","abcdef","abcdefg"]
+"abcdefghijklmnopqrstuvwxyz"
+= false
+
+["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z"]
+"abcdefghijklmnopqrstuvwxyz"
+= true
+
+["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z"]
+"zyxwvutsrqponmlkjihgfedcba"
+= false
+
+["z","y","x","w","v","u","t","s","r","q","p","o","n","m","l","k","j","i","h","g","f","e","d","c","b","a"]
+"zyxwvutsrqponmlkjihgfedcba"
+= true

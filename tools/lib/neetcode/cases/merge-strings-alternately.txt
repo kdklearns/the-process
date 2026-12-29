@@ -1,0 +1,350 @@
+Merge Strings Alternately
+input: word1, word2
+
+class Solution {
+    public String mergeAlternately(String word1, String word2) {
+
+    }
+}
+
+cases:
+
+"abc"
+"pqr"
+= "apbqcr"
+
+"ab"
+"pqrs"
+= "apbqrs"
+
+"abcd"
+"pq"
+= "apbqcd"
+
+"a"
+"a"
+= "aa"
+
+"a"
+"b"
+= "ab"
+
+"x"
+"y"
+= "xy"
+
+"a"
+"aa"
+= "aaa"
+
+"a"
+"ab"
+= "aab"
+
+"aa"
+"a"
+= "aaa"
+
+"ab"
+"a"
+= "aab"
+
+"a"
+"bcd"
+= "abcd"
+
+"aa"
+"aa"
+= "aaaa"
+
+"aa"
+"ab"
+= "aaab"
+
+"ab"
+"aa"
+= "aaba"
+
+"ab"
+"ab"
+= "aabb"
+
+"ab"
+"cd"
+= "acbd"
+
+"abcd"
+"e"
+= "aebcd"
+
+"xyz"
+"uvw"
+= "xuyvzw"
+
+"abcde"
+"fgh"
+= "afbgchde"
+
+"same"
+"same"
+= "ssaammee"
+
+"same"
+"size"
+= "ssaimzee"
+
+"xyz"
+"abcde"
+= "xaybzcde"
+
+"xyz"
+"abcdef"
+= "xaybzcdef"
+
+"equal"
+"equal"
+= "eeqquuaall"
+
+"hello"
+"world"
+= "hweolrllod"
+
+"merge"
+"these"
+= "mtehregsee"
+
+"python"
+"java"
+= "pjyatvhaon"
+
+"xyz"
+"abcdefg"
+= "xaybzcdefg"
+
+"aabbcc"
+"ddeeff"
+= "adadbebecfcf"
+
+"abacaxi"
+"manga"
+= "ambaancgaaxi"
+
+"abcdef"
+"zyxwvu"
+= "azbycxdwevfu"
+
+"abcdefg"
+"hijkl"
+= "ahbicjdkelfg"
+
+"abcdefgh"
+"ijkl"
+= "aibjckdlefgh"
+
+"quick"
+"brownfox"
+= "qburiocwknfox"
+
+"xy"
+"abcdefghijk"
+= "xaybcdefghijk"
+
+"aabbccdd"
+"eeffgg"
+= "aeaebfbfcgcgdd"
+
+"abcdxyz"
+"efghwvu"
+= "aebfcgdhxwyvzu"
+
+"complex"
+"strings"
+= "csotmrpilnegxs"
+
+"hello"
+"worldwide"
+= "hweolrllodwide"
+
+"overlap"
+"lapping"
+= "olvaeprplianpg"
+
+"abcdefgh"
+"ijklmno"
+= "aibjckdlemfngoh"
+
+"different"
+"length"
+= "dliefnfgetrhent"
+
+"longerword"
+"short"
+= "lsohnogretrword"
+
+"one"
+"twothreefour"
+= "otnweothreefour"
+
+"onetwothree"
+"four"
+= "ofnoeutrwothree"
+
+"abcdef"
+"ghijklmnop"
+= "agbhcidjekflmnop"
+
+"abcdefg"
+"hijklmnop"
+= "ahbicjdkelfmgnop"
+
+"abcdefgh"
+"ijklmnop"
+= "aibjckdlemfngohp"
+
+"xyzlmnop"
+"qrstuvwx"
+= "xqyrzsltmunvowpx"
+
+"python"
+"programming"
+= "ppyrtohgornamming"
+
+"xyzxyzxyz"
+"abcabcabc"
+= "xaybzcxaybzcxaybzc"
+
+"onetwothreefour"
+"five"
+= "ofnievtewothreefour"
+
+"abcdefghij"
+"klmnopqrst"
+= "akblcmdneofpgqhrisjt"
+
+"longerfirstword"
+"short"
+= "lsohnogretrfirstword"
+
+"oddlength"
+"evenlengths"
+= "oedvdelnelnegntghths"
+
+"short"
+"averylongstring"
+= "sahvoerrtylongstring"
+
+"short"
+"longersecondword"
+= "slhoonrgtersecondword"
+
+"abcdefgh"
+"ijklmnopqrstuv"
+= "aibjckdlemfngohpqrstuv"
+
+"onetwothree"
+"fourfivesix"
+= "ofnoeutrwfoitvherseiex"
+
+"onetwothreefour"
+"fivesix"
+= "ofnievtewsoitxhreefour"
+
+"aabbccddeeff"
+"zzzzyyyxxww"
+= "azazbzbzcycydydxexewfwf"
+
+"aabbccddeeff"
+"gggghhhhiiii"
+= "agagbgbgchchdhdheieififi"
+
+"abcdabcdabcd"
+"xyzxyzxyzxyz"
+= "axbyczdxaybzcxdyazbxcydz"
+
+"abcdabcdabcd"
+"zyxwzyxwzyxw"
+= "azbycxdwazbycxdwazbycxdw"
+
+"a"
+"bcdefghijklmnopqrstuvwxyz"
+= "abcdefghijklmnopqrstuvwxyz"
+
+"abcdef"
+"ghijklmnopqrstuvwxyz"
+= "agbhcidjekflmnopqrstuvwxyz"
+
+"abcdefg"
+"hijklmnopqrstuvwxyz"
+= "ahbicjdkelfmgnopqrstuvwxyz"
+
+"abcdefghij"
+"klmnopqrstuvwxyz"
+= "akblcmdneofpgqhrisjtuvwxyz"
+
+"abcdefghijk"
+"lmnopqrstuvwxyz"
+= "albmcndoepfqgrhsitjukvwxyz"
+
+"abcdefghijklmnopqrstuvwxy"
+"z"
+= "azbcdefghijklmnopqrstuvwxy"
+
+"averyveryverylongword"
+"short"
+= "asvheorrytveryverylongword"
+
+"short"
+"averyveryverylongword"
+= "sahvoerrtyveryverylongword"
+
+"thisisaverylongstring"
+"hello"
+= "thheilsliosaverylongstring"
+
+"xyz"
+"wvutsrqponmlkjihgfedcba"
+= "xwyvzutsrqponmlkjihgfedcba"
+
+"abcdefghijklmnopqrstuvwxyz"
+"z"
+= "azbcdefghijklmnopqrstuvwxyz"
+
+"abcdabcdabcd"
+"efghefghefghefgh"
+= "aebfcgdhaebfcgdhaebfcgdhefgh"
+
+"averyverylongwordindeed"
+"short"
+= "asvheorrytverylongwordindeed"
+
+"short"
+"averyverylongwordindeed"
+= "sahvoerrtyverylongwordindeed"
+
+"aabbccddeeffgghhiijj"
+"zzzzzzzzzz"
+= "azazbzbzczczdzdzezezffgghhiijj"
+
+"hello"
+"worldthisisaverylongstring"
+= "hweolrllodthisisaverylongstring"
+
+"thisisateststring"
+"anotheronehere"
+= "tahniostihseartoensethsetrreing"
+
+"verylongwordthatgoesonandone"
+"short"
+= "vsehroyrltongwordthatgoesonandone"
+
+"longstringwithmorecharacters"
+"shortstr"
+= "lsohnogrsttsrtirngwithmorecharacters"
+
+"short"
+"averylongstringthatweneedtocheck"
+= "sahvoerrtylongstringthatweneedtocheck"
+
+"aabbccddeeffgghhiijj"
+"kkllmmnnooppqqrrssttuuvvwwxxyyzz"
+= "akakblblcmcmdndneoeofpfpgqgqhrhrisisjtjtuuvvwwxxyyzz"

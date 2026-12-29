@@ -1,0 +1,310 @@
+Word Break
+input: s, wordDict
+
+class Solution {
+    public boolean wordBreak(String s, List<String> wordDict) {
+
+    }
+}
+
+cases:
+
+"leetcode"
+["leet","code"]
+= true
+
+"applepenapple"
+["apple","pen"]
+= true
+
+"catsandog"
+["cats","dog","sand","and","cat"]
+= false
+
+"a"
+["a"]
+= true
+
+"aa"
+["a"]
+= true
+
+"ab"
+["a"]
+= false
+
+"a"
+["b","a"]
+= true
+
+"aa"
+["b","a"]
+= true
+
+"ab"
+["b","a"]
+= true
+
+"aaaaaaa"
+["aa","aaa"]
+= true
+
+"cars"
+["car","ca","rs"]
+= true
+
+"abcd"
+["a","abc","b","cd"]
+= true
+
+"bcbcbc"
+["b","c","bc","cb"]
+= true
+
+"aaaaaaa"
+["aaa","aaaa","aa"]
+= true
+
+"abcdabcd"
+["ab","abcd","cd"]
+= true
+
+"goals"
+["go","goal","goals"]
+= true
+
+"ababababab"
+["a","ab","aba","ababa"]
+= true
+
+"mississippi"
+["mis","sis","ip","is"]
+= false
+
+"ababababab"
+["ab","aba","bab","baba"]
+= true
+
+"abcd"
+["a","ab","abc","abcd","abcde"]
+= true
+
+"abcdabcdabcd"
+["a","ab","abc","abcd"]
+= true
+
+"abcdefgh"
+["a","abc","abcd","efg","h"]
+= true
+
+"abcdefghijk"
+["abc","def","ghi","jkl"]
+= false
+
+"abcdefgh"
+["ab","abc","cd","efgh","abcd"]
+= true
+
+"mississippi"
+["mis","is","ip","i","ssip"]
+= false
+
+"banana"
+["ba","na","nan","ban","nana","an"]
+= true
+
+"leetleetcodeleet"
+["leet","code","leetcode"]
+= true
+
+"skyscraper"
+["sky","sc","raper","scra","per"]
+= true
+
+"abcd"
+["a","b","c","d","abc","bc","abcd","cd"]
+= true
+
+"abcdabcde"
+["ab","cd","ef","de","abcde","abcd"]
+= true
+
+"abracadabra"
+["abra","cad","bra","a","ab","rac"]
+= true
+
+"mississippi"
+["missi","pi","ssippi","issipi","ippi"]
+= true
+
+"mississippi"
+["miss","issi","ssippi","ppi","ipi","i"]
+= true
+
+"abcdefghij"
+["ab","abc","cd","efg","hij","abcdefghij"]
+= true
+
+"aaaaaaa"
+["aa","aaa","aaaa","aaaaa","aaaaaa","aaaaaaa"]
+= true
+
+"skilfullyskilled"
+["skill","ful","ly","ski","lly","ed"]
+= false
+
+"thisisatest"
+["this","is","a","test","thisis","isatest"]
+= true
+
+"helplineshorthelpline"
+["help","line","short","helpline"]
+= true
+
+"xxyzzyyx"
+["xy","xyz","zy","zyx","yx","xx","zz","zyxzyx"]
+= false
+
+"programming"
+["pro","gram","ming","gramm","ing","program"]
+= true
+
+"abcdabcdeabcdabcde"
+["abc","abcd","abcde","de","abcdabcde"]
+= true
+
+"pineapplepenapple"
+["apple","pen","applepen","pine","pineapple"]
+= true
+
+"xyzzyzyxzyzyzyzyxzyz"
+["xyz","zyz","zx","zyxzy","zyzyz","zyzyzy"]
+= false
+
+"racecar"
+["race","car","racec","arc","cec","er","c","ra","ec","ce"]
+= true
+
+"ababcabcabcabab"
+["ab","abc","ababc","ababcabc","ababcabcabc","abab"]
+= true
+
+"interview"
+["in","ter","view","int","ent","rview","terview","erview"]
+= true
+
+"thecodecanbeanything"
+["the","code","can","be","anything","any","thing"]
+= true
+
+"thisisatutorial"
+["this","is","a","tu","torial","tuto","rial","ial","al"]
+= true
+
+"exampleexampleexampleexample"
+["ex","ample","example","pleexam","ampleex"]
+= true
+
+"dynamicprogramming"
+["dynamic","programming","dyna","mic","prog","gram","ming"]
+= true
+
+"wordbreakproblem"
+["word","break","problem","pro","gram","wordbreak","breakprob"]
+= true
+
+"programmingproblemsolver"
+["pro","gram","ming","problem","problemsolver","solver"]
+= true
+
+"solutionsarefun"
+["solution","solutions","are","fun","solu","tions","sol","u","n"]
+= true
+
+"a"
+["a","aa","aaa","aaaa","aaaaa","aaaaaa","aaaaaaa","aaaaaaaa","aaaaaaaaa","aaaaaaaaaa"]
+= true
+
+"aabbccddeeff"
+["aa","bb","cc","dd","ee","ff","abc","def","ef","fe","efg","gh","abcdefgh"]
+= true
+
+"findingthesolutionisfun"
+["find","finding","the","solution","is","fun","solutions","funny"]
+= true
+
+"supercalifragilisticexpialidocious"
+["super","cali","fragi","listic","expi","ali","docious"]
+= true
+
+"thefastbrownfoxjumpedoverthelazydog"
+["the","fast","brown","fox","jumped","over","lazy","dog"]
+= true
+
+"aquickbrownfoxjumpsoverthelazydog"
+["a","quick","brown","fox","jumps","over","the","lazy","dog"]
+= true
+
+"abcdefghij"
+["a","ab","abc","abcd","abcde","abcdef","abcdefg","abcdefgh","abcdefghi","abcdefghij"]
+= true
+
+"complexstringwithwords"
+["complex","string","with","words","complexstring","stringwith","withwords"]
+= true
+
+"aaaaaaaaaaaaaab"
+["a","aa","aaa","aaaa","aaaaa","aaaaaa","aaaaaaa","aaaaaaaa","aaaaaaaaa","aaaaaaaaaa"]
+= false
+
+"supercalifragilisticexpialidocious"
+["super","cali","fragilistic","expiali","docious","superfragilistic"]
+= true
+
+"thisisaverylongstringthatshouldnotmatch"
+["this","is","very","long","string","that","should","not","match"]
+= false
+
+"complexwordbreakproblem"
+["complex","word","break","problem","wordbreak","breakprob","lem","prob","lemp","complexword"]
+= true
+
+"interviewquestionsarehard"
+["interview","questions","are","hard","inter","view","quest","ions","ques","tionsare","arehard"]
+= true
+
+"supercalifragilisticexpialidocious"
+["super","cali","fragilistic","expiali","docious","superca","li","fragi","listicex","piali","do"]
+= true
+
+"thelongestword"
+["the","long","est","word","longest","estword","ongestwor","ngestwo","gestw","estwo","stwo","two","thelo","hello","world"]
+= true
+
+"aabbccddeeff"
+["aa","bb","cc","dd","ee","ff","abc","def","ef","cd","ab","de","fe","bc","dc","ad","da","fb","bf","ba","ac","ca","ea","ae","be","eb"]
+= true
+
+"abcdefghijklmnopqrstuvwxyz"
+["abcdefgh","ijklmnop","qrstuvwx","yz","mnopqr","stuvwx","yzab","cdefghijklmnop","qrstuvwxyza","bcdefghijklmnopq","rstuvwxyzabcde"]
+= true
+
+"thisisaverylongwordthatcanbebrokenintomultiplesubwords"
+["this","is","a","very","long","word","that","can","be","broken","into","multiple","sub","words","averylong","bebroken"]
+= true
+
+"aquickbrownfoxjumpsoverthelazydog"
+["a","quick","brown","fox","jumps","over","the","lazy","dog","aquick","brownfox","jump","sover","thelazy","zydog","quickbr","ownfo","xjump","soverth"]
+= true
+
+"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab"
+["a","aa","aaa","aaaa","aaaaa","ba"]
+= false
+
+"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab"
+["a","aa","aaa","aaaa","aaaaa","aaaaaa","aaaaaaa"]
+= false
+
+"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab"
+["a","aa","aaa","aaaa","aaaaa","aaaaaa","aaaaaaa","aaaaaaaa","aaaaaaaaa","aaaaaaaaaa"]
+= false

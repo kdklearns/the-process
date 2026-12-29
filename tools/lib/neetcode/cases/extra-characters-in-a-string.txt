@@ -1,0 +1,366 @@
+Extra Characters in a String
+input: s, dictionary
+
+class Solution {
+    public int minExtraChar(String s, String[] dictionary) {
+
+    }
+}
+
+cases:
+
+"leetscode"
+["leet","code","leetcode"]
+= 1
+
+"sayhelloworld"
+["hello","world"]
+= 3
+
+"a"
+["a"]
+= 0
+
+"a"
+["b"]
+= 1
+
+"aa"
+["a"]
+= 0
+
+"ab"
+["a"]
+= 1
+
+"a"
+["b","a"]
+= 0
+
+"aa"
+["b","a"]
+= 0
+
+"ab"
+["b","a"]
+= 0
+
+"abc"
+["d","e"]
+= 3
+
+"ab"
+["abc","def"]
+= 2
+
+"abc"
+["a","b","c"]
+= 0
+
+"abc"
+["d","e","f"]
+= 3
+
+"aabbcc"
+["a","b","c"]
+= 0
+
+"abcabcabc"
+["abcabc","abc"]
+= 0
+
+"abcde"
+["a","b","c","d","e"]
+= 0
+
+"applepenapple"
+["apple","pen"]
+= 0
+
+"programming"
+["pro","gram","ming"]
+= 0
+
+"abracadabra"
+["abra","cadabra","abc"]
+= 0
+
+"mississippi"
+["mis","is","ip","i","p"]
+= 2
+
+"abracadabra"
+["ab","ra","cad","abra","brac"]
+= 0
+
+"catsandog"
+["cats","dog","sand","and","cat"]
+= 2
+
+"mississippi"
+["mis","sis","ip","i","ss","p"]
+= 1
+
+"abracadabra"
+["abra","cad","bra","abc","rac"]
+= 0
+
+"mississippi"
+["mis","sis","sip","issi","ippi"]
+= 1
+
+"example"
+["ex","ample","am","ple","e","xample"]
+= 0
+
+"thisisatest"
+["this","is","a","test","ate","st"]
+= 0
+
+"abcdabcdabcd"
+["ab","cd","abcd","abc","bcd","dabc"]
+= 0
+
+"mississippi"
+["mis","sis","sip","i","ss","pi","pp"]
+= 0
+
+"optimization"
+["opt","im","iz","ation","iza","tio"]
+= 0
+
+"optimization"
+["opti","miz","ation","iza","ti","on"]
+= 0
+
+"subsequence"
+["sub","seq","en","ce","subse","quence"]
+= 0
+
+"mississippi"
+["mis","sis","ip","i","ss","is","pi","pp"]
+= 1
+
+"programming"
+["pro","gram","ming","ing","progr","amming"]
+= 0
+
+"backtracking"
+["back","track","ing","bac","ktrack","king"]
+= 0
+
+"optimization"
+["opt","imiz","tio","n","zat","ion","optim"]
+= 1
+
+"subsequences"
+["sub","seq","en","ce","qu","subseq","quence"]
+= 2
+
+"fuzzywuzzy"
+["fuz","zy","wuz","z","wuzz","fuzzy","wuzzywuzz"]
+= 0
+
+"mississippi"
+["issi","ssippi","miss","ippi","is","s","pi","p"]
+= 0
+
+"subsequences"
+["sub","seq","uen","ce","s","quence","quencece"]
+= 0
+
+"optimization"
+["opt","im","ization","iz","ation","optim","ize"]
+= 0
+
+"subsequence"
+["sub","sequence","seq","uen","ce","subse","quen"]
+= 0
+
+"optimization"
+["opti","mize","optim","on","ize","miz","ization"]
+= 0
+
+"programmingchallenge"
+["pro","gram","ming","chall","lenge","ge"]
+= 2
+
+"breakfast"
+["break","fast","bre","ak","fastbreak","breakfa","st"]
+= 0
+
+"minimizingextra"
+["mini","min","zing","extra","ze","tra","minimize"]
+= 2
+
+"abracadabra"
+["abra","cad","bra","rac","ab","ad","a","b","c","d","r"]
+= 0
+
+"interview"
+["inter","view","ter","iew","in","terview","nterv","vieww"]
+= 0
+
+"programmingcontest"
+["pro","gram","ming","con","test","est","contest"]
+= 0
+
+"dynamicprogramming"
+["dyn","ami","cpro","gram","ming","pro","gramming"]
+= 0
+
+"programmingcontest"
+["pro","gram","ming","con","test","gramming","est"]
+= 0
+
+"algorithms"
+["algo","rithm","thms","log","rith","ms","algothm","rithms"]
+= 0
+
+"dynamicprogramming"
+["dynamic","program","gram","ming","pro","gramming"]
+= 0
+
+"xylophone"
+["xy","lo","phone","ph","one","xo","xyl","ylo","ho","ne","pho"]
+= 0
+
+"segmentation"
+["seg","men","tation","ment","entation","segmen","t","ation"]
+= 0
+
+"abcdefghijklmnopqrstuvwxyz"
+["a","z","abc","xyz","mnopqr","uvw","def","jkl"]
+= 5
+
+"constraints"
+["con","straint","stra","ints","t","res","trai","ns","constra"]
+= 0
+
+"aaaaabbbbb"
+["a","b","aa","bb","ab","ba","aaa","bbb","aab","bba","aba","bab"]
+= 0
+
+"mississippi"
+["mis","issi","ippi","sip","iss","is","i","pi","missis","sippi"]
+= 0
+
+"algorithm"
+["algo","rith","m","alg","ith","o","g","a","l","th","or","thm","al"]
+= 0
+
+"dictionary"
+["dic","tion","tio","nary","dict","ionar","ictionary","dictio","n"]
+= 0
+
+"abcdefghijk"
+["abc","def","gh","ijk","a","b","c","d","e","f","g","h","i","j","k"]
+= 0
+
+"loremipsum"
+["lor","em","ip","sum","lorem","rem","ems","mip","ips","pum","ipsum"]
+= 0
+
+"onomatopoeia"
+["ono","mato","poei","a","ia","oeia","opoe","oe","onom","atopoeia"]
+= 0
+
+"abcdefghijklmnopqrstuvwxyz"
+["abc","def","ghi","jkl","mno","pqr","stu","vwx","yz"]
+= 0
+
+"mississippi"
+["mis","si","issi","pi","ppi","pis","missis","sippi","ippi","issipp"]
+= 0
+
+"repeatedcharacters"
+["re","pe","at","ed","cha","rac","ters","ter","char","acters"]
+= 0
+
+"dynamicprogramming"
+["dyn","amic","pro","gram","ming","gramm","prog","dyna","progr"]
+= 0
+
+"encyclopedia"
+["ency","clop","edia","lo","pedia","cycle","en","dec","clo","opaedia"]
+= 0
+
+"thisisaverylongstring"
+["this","is","a","very","long","string","thi","sis","verylong"]
+= 0
+
+"algorithm"
+["algo","rithm","log","ith","m","a","thm","gor","orithm","ithm","gori","thmi"]
+= 0
+
+"abcdefghijklmnopqrstuvwxyz"
+["a","z","abc","def","ghi","jkl","mno","pqr","stu","vwx","yz"]
+= 0
+
+"programmingisfun"
+["pro","gram","ming","is","fun","gramm","ing","program","mingis","funn"]
+= 0
+
+"abcdefgabcdefg"
+["abc","def","gh","abcdef","bcde","fgh","abcd","efg","fg","abcdab","bcdefg"]
+= 0
+
+"alibabacloud"
+["ali","ba","bacloud","cloud","ib","baclou","bacla","baba","clouds","alibaba"]
+= 0
+
+"optimizationproblems"
+["opt","im","ization","prob","lems","ob","lem","pro","blem","blempro"]
+= 0
+
+"dynamicprogramming"
+["dyn","amic","pro","gram","ming","prog","dyna","micpro","grammi","amming"]
+= 0
+
+"breakintothepieces"
+["break","into","the","pie","ces","iece","to","pieces","breakin","intothep"]
+= 0
+
+"programmingisfun"
+["pro","gram","ming","is","fun","prog","am","ing","pr","gramm","ingis","funs"]
+= 0
+
+"pythonprogramming"
+["py","thon","pro","gram","ming","prog","python","gramming","ron","th","ing"]
+= 0
+
+"programmingcontest"
+["pro","gram","ming","con","test","gramming","est","on","gramcon","estcontest"]
+= 0
+
+"substringsearch"
+["sub","string","search","substri","ngsea","rch","str","sea","subsearc","ubstringse"]
+= 0
+
+"supercalifragilisticexpialidocious"
+["super","cali","fragilistic","expiali","docious","ex","pi","ali","ous"]
+= 0
+
+"dynamicprogramming"
+["dyn","amic","prog","ram","ming","gramming","pro","dynamic","grampro","mingprog","rammi"]
+= 0
+
+"thecodinginterview"
+["the","coding","in","terview","inter","view","codingin","erview","viewint","nterview","inerview"]
+= 0
+
+"abcdefghijabcdefghijabcdefghij"
+["abc","def","ghi","j","abcdefghij","abcdefgh","abcde","fghij","ab","cd","ef","gh","ij"]
+= 0
+
+"thisisateststring"
+["this","is","a","test","string","isatest","teststr","str","ring","thi","sta","tes","ing","est","at"]
+= 0
+
+"quickbrownfoxjumpsoverthelazydog"
+["quick","brown","fox","jumps","over","the","lazy","dog","qu","ick","br","own","fo","x","ump","so","ver","el","az","y"]
+= 0
+
+"abcdefghijklmnopqrstuvwxyz"
+["abc","def","ghi","jkl","mno","pqr","stu","vwx","yz","a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z"]
+= 0

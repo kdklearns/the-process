@@ -1,0 +1,306 @@
+Minimum Window Substring
+input: s, t
+
+class Solution {
+    public String minWindow(String s, String t) {
+
+    }
+}
+
+cases:
+
+"ADOBECODEBANC"
+"ABC"
+= "BANC"
+
+"a"
+"a"
+= "a"
+
+"a"
+"aa"
+= ""
+
+"A"
+"a"
+= ""
+
+"a"
+"A"
+= ""
+
+"a"
+"b"
+= ""
+
+"A"
+"ab"
+= ""
+
+"a"
+"ab"
+= ""
+
+"aa"
+"A"
+= ""
+
+"aa"
+"a"
+= "a"
+
+"ab"
+"A"
+= ""
+
+"ab"
+"a"
+= "a"
+
+"ab"
+"b"
+= "b"
+
+"aa"
+"aa"
+= "aa"
+
+"aa"
+"ab"
+= ""
+
+"ab"
+"aa"
+= ""
+
+"ab"
+"ab"
+= "ab"
+
+"abc"
+"b"
+= "b"
+
+"abc"
+"ac"
+= "abc"
+
+"bba"
+"ab"
+= "ba"
+
+"abc"
+"abc"
+= "abc"
+
+"abc"
+"cba"
+= "abc"
+
+"abcd"
+"bd"
+= "bcd"
+
+"abcde"
+"f"
+= ""
+
+"aaaaaaa"
+"aa"
+= "aa"
+
+"aabbcc"
+"abc"
+= "abbc"
+
+"abcdefg"
+"xyz"
+= ""
+
+"acbbaca"
+"aba"
+= "baca"
+
+"aafffrbb"
+"ffab"
+= "afffrb"
+
+"abcabcabc"
+"aaa"
+= "abcabca"
+
+"zzzzzzzzzzz"
+"z"
+= "z"
+
+"aaaaaaaaaa"
+"aaa"
+= "aaa"
+
+"bancancode"
+"abc"
+= "banc"
+
+"abracadabra"
+"rac"
+= "rac"
+
+"mississippi"
+"issi"
+= "issi"
+
+"abcdeffeghijk"
+"efg"
+= "feg"
+
+"mississippi"
+"issip"
+= "issip"
+
+"abcdefgabcdefg"
+"abcd"
+= "abcd"
+
+"hellohellohello"
+"lle"
+= "ell"
+
+"fgrheahtfeqcrha"
+"harf"
+= "fgrhea"
+
+"abcdabcdeabcdf"
+"abcfed"
+= "eabcdf"
+
+"cabwefgewcwaefgcf"
+"cae"
+= "cwae"
+
+"zzzzzzzzzzzzzzzzz"
+"zzz"
+= "zzz"
+
+"aaabbbaaabbbccc"
+"aabbcc"
+= "aabbbcc"
+
+"abcdefghijk"
+"jihgfedcba"
+= "abcdefghij"
+
+"aaabbcccccccdddeee"
+"abcde"
+= "abbcccccccddde"
+
+"aabbccddeeffgghhii"
+"aabbcc"
+= "aabbcc"
+
+"aaaaaaaaaaaabbbbbcdd"
+"abcdd"
+= "abbbbbcdd"
+
+"aaaaaaaaaabbbbbbcccccc"
+"abc"
+= "abbbbbbc"
+
+"bbaaaaaaabbbbcccc"
+"aabbbccc"
+= "aabbbbccc"
+
+"abababababababababab"
+"aabbcc"
+= ""
+
+"bbaaacccaaaabbbccc"
+"aabbbccc"
+= "aabbbccc"
+
+"aabbccddeeffgghhii"
+"abcdefghi"
+= "abbccddeeffgghhi"
+
+"aaaaaaaaaaaabbbbbbcccccccc"
+"abc"
+= "abbbbbbc"
+
+"zxcvbnmasdfghjklqwertyuiop"
+"opq"
+= "qwertyuiop"
+
+"cbbbaaaaabbbcccccbbaa"
+"aaabbbccc"
+= "aaabbbccc"
+
+"aaaaaaaaaabbbbbbbbbbcccccccccc"
+"abc"
+= "abbbbbbbbbbc"
+
+"abcdefg"
+"zyxwvutsrqponmlkjihgfedcba"
+= ""
+
+"zjwsxeyrhtlnejzjwsxeyrhtlnej"
+"nejxyz"
+= "nejzjwsxey"
+
+"aaaaaaaaaaaabbbbbbbbbbbcccccccccc"
+"abc"
+= "abbbbbbbbbbbc"
+
+"aabbccddeeffgghhii"
+"aabbccddeeffgghhii"
+= "aabbccddeeffgghhii"
+
+"qwertyuiopasdfghjklzxcvbnm"
+"qwertyuiop"
+= "qwertyuiop"
+
+"ababababababababababababababababababab"
+"aba"
+= "aba"
+
+"thisisaverylongstringthatweneedtolookinto"
+"tin"
+= "int"
+
+"abcdefghijklmnopqrstuvwxyz"
+"zyxwvutsrqponmlkjihgfedcba"
+= "abcdefghijklmnopqrstuvwxyz"
+
+"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+"zzzzzzzz"
+= "zzzzzzzz"
+
+"aabbccddeeffgghhiijjkkllmmnnooppqqrrssttuuvvwwxxyyzz"
+"abcdef"
+= "abbccddeef"
+
+"aabbccddeeffgghhiijjkkllmmnnooppqqrrssttuuvvwwxxyyzz"
+"mnopqrstuvwxyz"
+= "mnnooppqqrrssttuuvvwwxxyyz"
+
+"qwertyuiopasdfghjklzxcvbnmqwertyuiopasdfghjklzxcvbnm"
+"qwertyuiopzxcvbnm"
+= "zxcvbnmqwertyuiop"
+
+"aabbccddeeffgghhiijjkkllmmnnooppqqrrssttuuvvwwxxyyzz"
+"zyxwvutsrqponmlkjihgfedcba"
+= "abbccddeeffgghhiijjkkllmmnnooppqqrrssttuuvvwwxxyyz"
+
+"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+"aaaaaaaaaaaaaaaaaaaaaaaaa"
+= "aaaaaaaaaaaaaaaaaaaaaaaaa"
+
+"aabbccddeeffgghhiijjkkllmmnnooppqqrrssttuuvvwwxxyyzzzzzzzzzzzzzzzzzzzz"
+"abcdefghijklmnopqrstuvwxyz"
+= "abbccddeeffgghhiijjkkllmmnnooppqqrrssttuuvvwwxxyyz"
+
+"aaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccccccccccccccccccccccccc"
+"abc"
+= "abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbc"
+
+"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+= ""

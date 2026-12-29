@@ -1,0 +1,232 @@
+Serialize and Deserialize Binary Tree
+input: root
+
+/**
+ * Definition for a binary tree node.
+ * public class TreeNode {
+ *     int val;
+ *     TreeNode left;
+ *     TreeNode right;
+ *     TreeNode(int x) { val = x; }
+ * }
+ */
+public class Codec {
+
+    // Encodes a tree to a single string.
+    public String serialize(TreeNode root) {
+
+    }
+
+    // Decodes your encoded data to tree.
+    public TreeNode deserialize(String data) {
+
+    }
+}
+
+// Your Codec object will be instantiated and called as such:
+// Codec ser = new Codec();
+// Codec deser = new Codec();
+// TreeNode ans = deser.deserialize(ser.serialize(root));
+
+cases:
+
+[1,2,3,null,null,4,5]
+= [1,2,3,null,null,4,5]
+
+[]
+= []
+
+[5]
+= [5]
+
+[6]
+= [6]
+
+[-1]
+= [-1]
+
+[2,3]
+= [2,3]
+
+[252]
+= [252]
+
+[-322]
+= [-322]
+
+[-994]
+= [-994]
+
+[7,null,3]
+= [7,null,3]
+
+[3,null,-6]
+= [3,null,-6]
+
+[-2,null,4,5]
+= [-2,null,4,5]
+
+[-1,null,-2,6]
+= [-1,null,-2,6]
+
+[-7,null,-9,-6]
+= [-7,null,-9,-6]
+
+[-266,null,-848]
+= [-266,null,-848]
+
+[2,7,null,-9,-3]
+= [2,7,null,-9,-3]
+
+[533,87,null,756]
+= [533,87,null,756]
+
+[-5,0,null,null,2]
+= [-5,0,null,null,2]
+
+[4,null,-5,null,-1]
+= [4,null,-5,null,-1]
+
+[231,null,-846,-905]
+= [231,null,-846,-905]
+
+[-178,-640,null,-751]
+= [-178,-640,null,-751]
+
+[-2,8,null,-7,null,8]
+= [-2,8,null,-7,null,8]
+
+[-478,-966,null,-685]
+= [-478,-966,null,-685]
+
+[2,-9,6,null,null,-3]
+= [2,-9,6,null,null,-3]
+
+[8,null,-3,null,3,-5]
+= [8,null,-3,null,3,-5]
+
+[-4,-7,-6,null,null,-2,4]
+= [-4,-7,-6,null,null,-2,4]
+
+[881,-406,null,null,327,856]
+= [881,-406,null,null,327,856]
+
+[7,-6,4,-8,null,null,-9,null,9]
+= [7,-6,4,-8,null,null,-9,null,9]
+
+[8,-8,9,7,null,-7,null,null,-5]
+= [8,-8,9,7,null,-7,null,null,-5]
+
+[6,8,-6,null,null,null,5,null,5]
+= [6,8,-6,null,null,null,5,null,5]
+
+[6,-1,-5,null,null,0,null,-6,7,0]
+= [6,-1,-5,null,null,0,null,-6,7,0]
+
+[-3,1,-8,null,null,5,null,null,-4]
+= [-3,1,-8,null,null,5,null,null,-4]
+
+[792,-579,null,-219,null,663,-565]
+= [792,-579,null,-219,null,663,-565]
+
+[-1,8,-7,null,null,8,-3,null,null,5]
+= [-1,8,-7,null,null,8,-3,null,null,5]
+
+[6,null,1,-7,null,9,null,null,-2,-9]
+= [6,null,1,-7,null,9,null,null,-2,-9]
+
+[4,4,6,null,null,6,4,null,null,null,1]
+= [4,4,6,null,null,6,4,null,null,null,1]
+
+[0,-8,null,4,-7,null,null,null,-7,null,0]
+= [0,-8,null,4,-7,null,null,null,-7,null,0]
+
+[5,-4,5,6,null,null,-3,null,null,null,-3]
+= [5,-4,5,6,null,null,-3,null,null,null,-3]
+
+[-3,-8,-7,null,-3,null,null,null,7,null,-6]
+= [-3,-8,-7,null,-3,null,null,null,7,null,-6]
+
+[4,null,-1,8,8,-8,null,0,-6,-8,-6,2,-1,null,3]
+= [4,null,-1,8,8,-8,null,0,-6,-8,-6,2,-1,null,3]
+
+[-406,-362,-287,null,-493,-336,null,null,null,330]
+= [-406,-362,-287,null,-493,-336,null,null,null,330]
+
+[-6,2,-6,-9,4,null,null,-6,null,-4,1,null,null,-5]
+= [-6,2,-6,-9,4,null,null,-6,null,-4,1,null,null,-5]
+
+[-388,-868,null,275,53,null,null,-95,null,null,-704]
+= [-388,-868,null,275,53,null,null,-95,null,null,-704]
+
+[333,null,-448,-895,null,949,-271,724,-154,null,734]
+= [333,null,-448,-895,null,949,-271,724,-154,null,734]
+
+[8,9,null,4,null,0,null,4,-9,null,6,null,null,null,9]
+= [8,9,null,4,null,0,null,4,-9,null,6,null,null,null,9]
+
+[-1,9,-7,5,-8,-3,null,6,null,-7,null,null,null,null,4]
+= [-1,9,-7,5,-8,-3,null,6,null,-7,null,null,null,null,4]
+
+[0,null,5,8,null,-9,3,5,null,3,7,null,null,null,null,3]
+= [0,null,5,8,null,-9,3,5,null,3,7,null,null,null,null,3]
+
+[1,-2,1,null,8,null,0,null,-6,6,null,-3,null,null,null,-4]
+= [1,-2,1,null,8,null,0,null,-6,6,null,-3,null,null,null,-4]
+
+[-3,-1,null,-1,-7,5,null,0,3,6,null,null,9,null,null,null,6,-8]
+= [-3,-1,null,-1,-7,5,null,0,3,6,null,null,9,null,null,null,6,-8]
+
+[-685,-415,-941,-91,null,null,null,29,93,null,null,831,null,808]
+= [-685,-415,-941,-91,null,null,null,29,93,null,null,831,null,808]
+
+[0,-3,2,3,null,null,3,null,null,-6,null,5,null,0,null,null,4,-7,9]
+= [0,-3,2,3,null,null,3,null,null,-6,null,5,null,0,null,null,4,-7,9]
+
+[-7,-8,5,-4,2,null,2,null,null,4,null,null,-1,null,null,-5,7,null,1]
+= [-7,-8,5,-4,2,null,2,null,null,4,null,null,-1,null,null,-5,7,null,1]
+
+[0,-4,9,null,null,-2,9,null,-3,6,null,null,null,-4,null,-6,-1,null,-6]
+= [0,-4,9,null,null,-2,9,null,-3,6,null,null,null,-4,null,-6,-1,null,-6]
+
+[-3,null,8,-1,-4,null,4,-1,-6,null,null,7,null,-3,null,null,null,null,5]
+= [-3,null,8,-1,-4,null,4,-1,-6,null,null,7,null,-3,null,null,null,null,5]
+
+[-786,-559,-141,-39,922,null,-185,null,null,901,null,null,null,null,986]
+= [-786,-559,-141,-39,922,null,-185,null,null,901,null,null,null,null,986]
+
+[619,null,147,-14,211,null,781,-279,-428,null,992,null,null,186,null,null,292]
+= [619,null,147,-14,211,null,781,-279,-428,null,992,null,null,186,null,null,292]
+
+[7,-3,-2,null,7,-5,null,null,null,-1,7,null,9,null,3,-6,-9,null,null,-8,-5,-6]
+= [7,-3,-2,null,7,-5,null,null,null,-1,7,null,9,null,3,-6,-9,null,null,-8,-5,-6]
+
+[-6,null,-1,8,-9,8,null,-7,-2,null,null,null,null,-9,7,null,-1,null,null,-3,8,null,8]
+= [-6,null,-1,8,-9,8,null,-7,-2,null,null,null,null,-9,7,null,-1,null,null,-3,8,null,8]
+
+[-859,284,null,814,null,-168,null,null,-737,-29,null,null,288,null,856,null,-590,809]
+= [-859,284,null,814,null,-168,null,null,-737,-29,null,null,288,null,856,null,-590,809]
+
+[-2,-2,6,-9,-2,8,9,9,null,null,null,-1,0,null,4,null,null,2,null,null,null,null,null,6]
+= [-2,-2,6,-9,-2,8,9,9,null,null,null,-1,0,null,4,null,null,2,null,null,null,null,null,6]
+
+[-9,-9,null,8,-6,null,null,-3,-8,8,null,-5,-1,null,-1,null,-2,-9,null,2,null,null,null,null,-7]
+= [-9,-9,null,8,-6,null,null,-3,-8,8,null,-5,-1,null,-1,null,-2,-9,null,2,null,null,null,null,-7]
+
+[-9,-7,-9,null,null,1,null,null,-3,-1,-2,7,-1,8,null,0,1,null,null,null,-7,null,null,null,null,8]
+= [-9,-7,-9,null,null,1,null,null,-3,-1,-2,7,-1,8,null,0,1,null,null,null,-7,null,null,null,null,8]
+
+[-395,-268,299,479,-231,-662,-142,null,326,null,411,null,-216,null,null,null,null,null,null,null,-691]
+= [-395,-268,299,479,-231,-662,-142,null,326,null,411,null,-216,null,null,null,null,null,null,null,-691]
+
+[-845,-129,null,528,null,964,-95,-601,null,957,null,null,null,null,-409,-420,-857,null,null,null,-182]
+= [-845,-129,null,528,null,964,-95,-601,null,957,null,null,null,null,-409,-420,-857,null,null,null,-182]
+
+[150,-115,665,null,-18,-876,null,null,-811,-116,515,-331,236,427,null,492,null,null,null,null,null,null,null,null,-265]
+= [150,-115,665,null,-18,-876,null,null,-811,-116,515,-331,236,427,null,492,null,null,null,null,null,null,null,null,-265]
+
+[837,null,100,883,-232,null,342,null,-422,1000,251,null,null,null,-521,-889,null,null,706,null,-706,null,null,null,113]
+= [837,null,100,883,-232,null,342,null,-422,1000,251,null,null,null,-521,-889,null,null,706,null,-706,null,null,null,113]
+
+[447,716,-131,null,-734,-353,168,null,null,976,null,102,705,null,-913,null,null,-748,-605,null,null,null,979,null,null,null,202]
+= [447,716,-131,null,-734,-353,168,null,null,976,null,102,705,null,-913,null,null,-748,-605,null,null,null,979,null,null,null,202]
