@@ -45,7 +45,7 @@ With a test of your own: `solve -t` starts one, `run` runs it, and `debug` shows
 |---|---|
 | `Ctrl+/` | go down to the terminal. It opens if it isn't there |
 | `Ctrl+/` again | go back up to your code. The terminal stays open |
-| `Ctrl+D` | close the terminal, when you're in it |
+| `Ctrl+D` | close the terminal, when you're in it. What's still running goes on: `Ctrl+/` shows it |
 | `Ctrl+T` | start or pause the stopwatch |
 | `Ctrl+6` | switch between your solution and its test |
 | `Ctrl+W`, then `h` or `l` | go to the statement or your code |
@@ -259,7 +259,7 @@ Start `claude` in there and it still reads the project's `CLAUDE.md`. `claude -c
 | `OutOfMemoryError` | your code asked for more than 512 MB. Usually an endless loop |
 | `10 seconds without a new line` in `debug` | an endless loop in the test, or something very slow |
 | `has a table row I can't read` | `attempts.md` was edited or has a merge conflict. Fix that line |
-| `E948: Job still running` | something still runs in the terminal below. Stop it, or quit with `:qa!` |
+| `E948: Job still running` | something still runs in the terminal: `Ctrl+/` shows it. Stop it, or quit with `:qa!` |
 | `cannot find symbol` in `guess_number_higher_or_lower` or `find_in_mountain_array` | normal: they call classes that only exist on LeetCode |
 
 ## Setup on a new machine

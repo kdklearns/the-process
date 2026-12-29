@@ -2,6 +2,7 @@
 
 import os
 import pwd
+import signal
 from pathlib import Path
 
 from harness import TestCase
@@ -131,6 +132,11 @@ class TerminalBelow(TestCase):
         self.press("C-_")
         self.cursor_in("Solution.java")
 
+    def closed(self):
+        """You're back in the code, and its bar is gone."""
+        self.cursor_in("Solution.java")
+        self.gone("^ terminal ")
+
     def test_ctrl_slash_goes_down_and_up_again(self):
         self.down()
         self.see(r"terminal +Ctrl\+/: back to your code   Ctrl\+D: close")
@@ -140,6 +146,7 @@ class TerminalBelow(TestCase):
         self.see(r"The statement of Two Sum\..*│.*")
         self.up()
         self.see("✓ compiles")  # still there to read
+        self.see(r"^ terminal +Ctrl\+/: go down to it *$")  # not Ctrl+D, which scrolls your code up here
         self.down()
         self.type("echo $((6 * 7))")
         self.see("^42$")
@@ -177,8 +184,70 @@ class TerminalBelow(TestCase):
             self.down()
             self.see("^BELOW 1>$")  # a new one every time
             leave()
-            self.cursor_in("Solution.java")
-            self.gone(r"Ctrl\+D: close")
+            self.closed()
+
+    def test_ctrl_d_closes_it_whatever_it_shows(self):
+        for typed, enter, shown in (
+            ("compile tw", False, "^BELOW 1> compile tw$"),  # half a command
+            ("echo 'one", True, "^> *$"),
+            ("compile two pointers", True, "solutions, latest first"),  # a picker
+            ("seq 300 | less", True, "^: *$"),
+        ):
+            for scrolled in (False, True):  # then the keys are nvim's, not the shell's
+                self.down()
+                self.see("^BELOW 1>$")
+                self.type(typed, enter)
+                self.see(shown)
+                if scrolled:
+                    self.press("C-\\", "C-n", "C-u")
+                self.press("C-d")
+                self.closed()
+
+    def test_ctrl_d_closes_it_before_the_shell_is_ready(self):
+        self.project.write("home/.bashrc", "sleep 1\n" + self.project.read("home/.bashrc"))
+        self.down()
+        self.press("C-d")
+        self.closed()
+        self.down()
+        self.see("^BELOW 1>$")
+
+    def test_ctrl_d_lets_what_still_runs_go_on(self):
+        self.down()
+        self.type("sleep 300")
+        self.terminal.wait(lambda: "sleep 300" in self.project.running().values(), "sleep 300 should be running")
+        self.press("C-d")
+        self.closed()
+        self.see(r"Still running in the terminal\. Ctrl\+/ shows it")
+        self.assertIn("sleep 300", self.project.running().values())
+        self.down()
+        self.press("C-c")
+        self.see("^BELOW 2>$")  # the same one
+        self.press("C-d")
+        self.closed()
+        self.down()
+        self.see("^BELOW 1>$")
+
+    def test_ctrl_d_and_ctrl_slash_in_one_go(self):
+        """Over a slow connection, keys can arrive together."""
+        self.down()
+        self.type("echo $((6 * 7))")
+        self.see("^42$")
+        self.press("C-d", "C-_")
+        self.see("^BELOW 1>$")
+        self.cursor_in("terminal")
+        self.press("C-d", "C-_", "C-d")
+        self.closed()
+
+    def test_ctrl_d_keeps_your_history(self):
+        self.down()
+        self.type("echo $((6 * 7))")
+        self.see("^42$")
+        self.press("C-d")
+        self.closed()
+        self.down()
+        self.see("^BELOW 1>$")
+        self.press("Up", "Enter")
+        self.see("^42$")
 
     def test_q_hides_it_and_ctrl_slash_brings_it_back(self):
         self.down()
@@ -186,8 +255,7 @@ class TerminalBelow(TestCase):
         self.see("^42$")
         self.press("C-\\", "C-n")
         self.type(":q")
-        self.cursor_in("Solution.java")
-        self.gone(r"Ctrl\+D: close")
+        self.closed()
         self.down()
         self.see("^42$")
         self.see("^BELOW 2>$")
@@ -231,30 +299,51 @@ class Quitting(TestCase):
         self.back()
         self.assertNotIn("sleep 300", self.project.running().values())
 
+    def close_both_files(self, unsaved=False):
+        self.press("C-_")
+        self.cursor_in("Solution.java")
+        if unsaved:
+            self.type("o// not saved", enter=False)
+            self.press("Escape")
+        self.type(":q")
+        self.cursor_in("problem.md")
+        self.type(":q")
+
     def test_closing_both_files_closes_the_terminal_too(self):
         self.open()
-        self.press("C-_")
-        self.cursor_in("Solution.java")
-        self.type(":q")
-        self.cursor_in("problem.md")
-        self.type(":q")
+        self.close_both_files()
         self.back()
 
+    def test_ctrl_d_when_only_the_terminal_is_left(self):
+        self.open("sleep 300")
+        self.close_both_files()
+        self.gone("The statement of Two Sum")
+        self.press("C-d")
+        self.see(r"Still running\. :qa stops it")  # Ctrl+D doesn't
+        self.press("i")
+        self.see("-- TERMINAL --")
+        self.press("C-d")
+        self.see(r"Still running\. :qa stops it")
+        self.press("i", "C-c")
+        self.see("^BELOW 2>$")
+        self.press("C-d")
+        self.landed_in(TWO_SUM)
+
     def test_unsaved_code_keeps_nvim_open(self):
-        self.open()
-        self.press("C-_")
-        self.cursor_in("Solution.java")
-        self.type("o// not saved", enter=False)
-        self.press("Escape")
-        self.type(":q")
-        self.cursor_in("problem.md")
-        self.type(":q")
-        self.see(r"E\d+: No write since")
-        self.see("// not saved")
-        self.assertNotIn("// not saved", self.project.read(SOLUTION))
-        self.type(":qa!")
-        self.back()
-        self.assertNotIn("// not saved", self.project.read(SOLUTION))
+        for below in (None, "sleep 300"):
+            self.open(below)
+            self.close_both_files(unsaved=True)
+            if below:  # then the terminal is still there
+                self.gone("The statement of Two Sum")
+                os.kill(next(n for n, command in self.project.running().items() if command == below), signal.SIGTERM)
+                self.see("^BELOW 2>$")
+                self.press("C-d")
+            self.see(r"E\d+: No write since")
+            self.see("// not saved")
+            self.assertNotIn("// not saved", self.project.read(SOLUTION))
+            self.type(":qa!")
+            self.back()
+            self.assertNotIn("// not saved", self.project.read(SOLUTION))
 
 
 class CommandsInTheTerminalBelow(TestCase):
@@ -282,7 +371,7 @@ class CommandsInTheTerminalBelow(TestCase):
         self.see("^answer: 5")
         self.type("clear; debug")
         self.see("step 1 of")
-        self.gone(r"Ctrl\+D: close")
+        self.gone("^ terminal ")
         self.press("n")
         self.see("step 2 of")
         self.press("q")

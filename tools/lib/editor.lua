@@ -1,6 +1,6 @@
 -- What next, solve, revise and stats open: the statement on the left, your code on
 -- the right and, with Ctrl+/, a terminal below them. Ctrl+/ again goes back up to the
--- code, while the terminal stays.
+-- code, while the terminal stays. Ctrl+D closes it.
 --
 -- Every tab works in its problem's folder, so `compile`, `run` and `submit` need no
 -- name in that terminal. When you quit, shell.bash goes to the folder of the tab you
@@ -24,6 +24,13 @@ local stopwatch = dofile(lib .. '/stopwatch.lua')
 -- From editor.py and shell.bash, and not for the programs you start in here
 local first_panes, landing = vim.env.DSA_PANES, vim.env.DSA_LAND
 vim.env.DSA_PANES, vim.env.DSA_LAND, vim.env.DSA_EDITOR = nil, nil, nil
+
+-- At the bottom of the screen, until something else is there
+local function hint(text)
+  vim.schedule(function()
+    api.nvim_echo({ { text:sub(1, vim.o.columns - 12), 'Comment' } }, false, {})
+  end)
+end
 
 -- --- the terminal ------------------------------------------------------------
 
@@ -52,6 +59,19 @@ local function busy(t)
   return pid and #api.nvim_get_proc_children(pid) > 0
 end
 
+-- Is it a picker or less that's open? They wait for you as well, so there's nothing to lose.
+local function waiting(t)
+  local pids = api.nvim_get_proc_children(vim.b[t.buf].terminal_job_pid)
+  for _, pid in ipairs(pids) do -- gets longer on the way: compile starts fzf, and git starts less
+    local found, name = pcall(fn.readfile, ('/proc/%d/comm'):format(pid))
+    if found and (name[1] == 'fzf' or name[1] == 'less') then
+      return true
+    end
+    vim.list_extend(pids, api.nvim_get_proc_children(pid))
+  end
+  return false
+end
+
 local function go_to(win)
   if win and api.nvim_win_is_valid(win) then
     api.nvim_set_current_win(win)
@@ -64,6 +84,36 @@ local function up(t)
     go_to(t.from)
   else
     vim.cmd.wincmd('k')
+  end
+end
+
+-- Close this tab, or nvim if there's no other
+local function leave()
+  local done, problem = pcall(vim.cmd, #api.nvim_list_tabpages() > 1 and 'tabclose' or 'qa')
+  if not done then -- something isn't saved
+    api.nvim_echo({ { (problem:gsub('^.-(E%d+:)', '%1')) } }, true, { err = true })
+  end
+end
+
+-- Ctrl+D. The shell only closes at an empty prompt, and once you've scrolled or clicked in
+-- there it doesn't even get the key. So this does it, whatever you were doing. What still
+-- runs goes on, out of sight: you wouldn't want to miss what LeetCode says.
+local function close(t)
+  local win = api.nvim_get_current_win()
+  local goes_on = busy(t) and not waiting(t)
+  if #windows(api.nvim_get_current_tabpage()) > 1 then
+    up(t) -- first, so that a Ctrl+/ right after this one works too
+  elseif goes_on then -- closing nvim would stop it
+    vim.cmd.stopinsert()
+    return hint('Still running. :qa stops it')
+  else
+    leave()
+  end
+  if goes_on then
+    api.nvim_win_hide(win)
+    hint('Still running in the terminal. Ctrl+/ shows it')
+  elseif api.nvim_buf_is_valid(t.buf) then
+    api.nvim_buf_delete(t.buf, { force = true })
   end
 end
 
@@ -82,7 +132,13 @@ local function start_shell(t)
       up(t)
     end, { buffer = buf, desc = 'Back up to the code' })
   end
+  vim.keymap.set({ 't', 'n', 'x' }, '<C-d>', function()
+    close(t)
+  end, { buffer = buf, desc = 'Close the terminal' })
 end
+
+-- Its status line says what the keys do from where you are: up in your code, Ctrl+D scrolls.
+local BAR = " terminal%=%{win_getid() == g:actual_curwin ? 'Ctrl+/: back to your code   Ctrl+D: close' : 'Ctrl+/: go down to it'} "
 
 local function open_terminal(t)
   local fresh = not (t.buf and api.nvim_buf_is_valid(t.buf))
@@ -94,7 +150,7 @@ local function open_terminal(t)
   if fresh then
     start_shell(t)
   end
-  vim.wo[t.win].statusline = ' terminal%=Ctrl+/: back to your code   Ctrl+D: close '
+  vim.wo[t.win].statusline = BAR
   vim.wo[t.win].winfixheight = true
 end
 
@@ -192,10 +248,7 @@ local function set_up()
     for tab, t in pairs(terminals) do
       if visible(t) and #windows(tab) == 1 and not busy(t) then
         api.nvim_set_current_tabpage(tab)
-        local done, problem = pcall(vim.cmd, #api.nvim_list_tabpages() > 1 and 'tabclose' or 'qa')
-        if not done then -- something isn't saved
-          api.nvim_echo({ { (problem:gsub('^.-(E%d+:)', '%1')) } }, true, { err = true })
-        end
+        leave()
       end
     end
   end))
@@ -250,11 +303,8 @@ function M.lay_out(panes)
   if panes.stopwatch then
     stopwatch.attach(panes.stopwatch)
   end
-  local hint = 'Ctrl+/: terminal' .. (panes.other and '   Ctrl+6: ' .. fn.fnamemodify(panes.other, ':t') or '')
-    .. (panes.stopwatch and '   Ctrl+T: stopwatch' or '')
-  vim.schedule(function()
-    api.nvim_echo({ { hint:sub(1, vim.o.columns - 12), 'Comment' } }, false, {})
-  end)
+  hint('Ctrl+/: terminal' .. (panes.other and '   Ctrl+6: ' .. fn.fnamemodify(panes.other, ':t') or '')
+    .. (panes.stopwatch and '   Ctrl+T: stopwatch' or ''))
 end
 
 function M.start()

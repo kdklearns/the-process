@@ -121,6 +121,22 @@ Printed:  seen: 3
         self.assertIn("[On LeetCode](https://leetcode.com/problems/two-sum/submissions/5000/)",
                       self.project.read(f"{TWO_SUM}/attempts.md"))
 
+    def test_closing_the_terminal_does_not_stop_it(self):
+        self.leetcode.judging = float("inf")
+        self.command("solve two sum")
+        self.cursor_in("Solution.java")
+        self.press("C-_")
+        self.cursor_in("terminal")
+        self.type("submit")
+        self.terminal.wait(lambda: self.leetcode.submitted, "it should be submitted")
+        self.press("C-d")
+        self.cursor_in("Solution.java")
+        self.gone("^ terminal ")
+        self.leetcode.judging = 0
+        self.terminal.wait(self.attempts, "the verdict should be in attempts.md")
+        self.press("C-_")
+        self.see("✓ Accepted  66/66 cases")
+
     def test_other_verdicts(self):
         self.leetcode.answers("Accepted", runtimePercentile=None)  # nothing to compare it with
         self.says("submit two sum", "✓ Accepted", "Runtime: 2 ms\n", code=0)

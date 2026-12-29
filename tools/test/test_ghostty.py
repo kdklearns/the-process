@@ -192,6 +192,24 @@ class Keys(GhosttyTest):
         self.press("C-/")
         self.see("^42$")  # not where you had scrolled to
 
+    def test_ctrl_d_closes_the_terminal_after_using_the_mouse(self):
+        """Any touch ends typing in there, even when it looks the same."""
+        self.open("solve two sum ii", "kitty")
+        self.cursor_in("Solution.java")
+        scroll_up, scroll_down = ((64, 40, 44, "M"), "nt"), ((65, 40, 44, "M"), "nt")
+        click, press, select = ((0, 3, 40), "nt"), ((0, 9, 42, "M"), "nt"), ((32, 2, 44, "M"), "v")
+        for touches in ([scroll_up] * 4, [scroll_up] * 4 + [scroll_down] * 9, [click], [press, select]):
+            self.press("C-/")
+            self.cursor_in("terminal")
+            self.type("seq 1 200")
+            self.see("^200$")
+            for touch, mode in touches:
+                self.terminal.mouse(*touch)
+                self.terminal.wait(lambda: self.nvim("mode(1)") == mode, f"wanted mode {mode}")
+            self.press("C-d")
+            self.cursor_in("Solution.java")
+            self.windows(2)
+
 
 class Pictures(GhosttyTest):
     def happens(self, wanted):
