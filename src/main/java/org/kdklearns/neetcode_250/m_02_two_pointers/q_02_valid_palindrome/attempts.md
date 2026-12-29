@@ -1,12 +1,30 @@
 # Attempts: Valid Palindrome
 
-| # | When             | What   | Code    | Result         | Cases   | Runtime         | Memory             |
-|---|------------------|--------|---------|----------------|---------|-----------------|--------------------|
-| 5 | 2026-11-05 17:58 | submit | website | ✓ Accepted     | 492/492 | 2 ms, beats 99% | 43.9 MB, beats 52% |
-| 4 | 2026-11-05 17:54 | submit | website | ✗ Wrong Answer | 487/492 |                 |                    |
-| 3 | 2026-11-05 17:47 | submit | website | ✗ Wrong Answer | 487/492 |                 |                    |
-| 2 | 2026-11-05 17:26 | submit | website | ✓ Accepted     | 492/492 | 4 ms, beats 46% | 46 MB, beats 18%   |
-| 1 | 2026-11-05 17:19 | submit | website | ✗ Wrong Answer | 467/492 |                 |                    |
+| # | When             | What   | Code              | Result         | Cases   | Your time | Runtime         | Memory             |
+|---|------------------|--------|-------------------|----------------|---------|-----------|-----------------|--------------------|
+| 7 | 2026-12-28 10:31 | submit | revise 2026-12-28 | ✓ Accepted     | 494/494 |           | 4 ms, beats 46% | 44.1 MB, beats 42% |
+| 6 | 2026-12-28 10:31 | run    | revise 2026-12-28 | ✓ Passed       | 3/3     |           |                 |                    |
+| 5 | 2026-11-05 17:58 | submit | website           | ✓ Accepted     | 492/492 |           | 2 ms, beats 99% | 43.9 MB, beats 52% |
+| 4 | 2026-11-05 17:54 | submit | website           | ✗ Wrong Answer | 487/492 |           |                 |                    |
+| 3 | 2026-11-05 17:47 | submit | website           | ✗ Wrong Answer | 487/492 |           |                 |                    |
+| 2 | 2026-11-05 17:26 | submit | website           | ✓ Accepted     | 492/492 |           | 4 ms, beats 46% | 46 MB, beats 18%   |
+| 1 | 2026-11-05 17:19 | submit | website           | ✗ Wrong Answer | 467/492 |           |                 |                    |
+
+## 7: Accepted
+
+[On LeetCode](https://leetcode.com/problems/valid-palindrome/submissions/2226334551/)
+
+```text
+Runtime: 4 ms, beats 46%
+
+█
+█
+█
+█   ▂
+█▁▁▂█▂▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+1 ms                                   131 ms
+ ▲ you
+```
 
 ## 5: Accepted
 
