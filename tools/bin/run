@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""run - run your code on your own Test.java, or on LeetCode's example cases.
+"""run - run your code on your own Test.java, on LeetCode's example cases, or on the saved cases.
 
 run <question>        compile and run its Test.java
 run -l <question>     LeetCode's example cases, like its Run button
+run -c <question>     the cases that are saved here, up to 130. Needs no internet
 run -r <question>     one of your revisions instead of your solution
 run                   the question whose folder you're in, else pick one
 
   run two sum ii      run reverse linked list/stack      run -l two sum
-  run -r two sum ii   run -l -r two sum
+  run -r two sum ii   run -l -r two sum                  run -c
 
-Runs on LeetCode are recorded in the question's attempts.md: see stats.
+Runs with -l and -c are recorded in the question's attempts.md: see stats. The saved cases
+are small, so only submit can tell if your code is fast enough.
 """
 
 import sys
@@ -19,16 +21,18 @@ sys.dont_write_bytecode = True  # no __pycache__ in the repo
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 import find
 import java
-from command import arguments, run, say
+from command import arguments, die, run, say
 
 
 def main():
-    flags, words = arguments(__doc__, "lr", lambda flags: find.names(
-        "-r" if "-r" in flags else "" if "-l" in flags else "-t"))
+    flags, words = arguments(__doc__, "lcr", lambda flags: find.names(
+        "-r" if "-r" in flags else "" if flags & {"-l", "-c"} else "-t"))
+    if {"-l", "-c"} <= flags:
+        die("-l asks LeetCode and -c needs no internet, so one of them at a time")
     hits, kind = find.target(words, flags)
-    if "-l" in flags:
-        from leet import judge  # only now: networking is slow to load
-        judge.hand_in(hits, kind, submitting=False)
+    if flags & {"-l", "-c"}:
+        from leet import cases, judge  # only now: Tab and your own tests don't need them
+        judge.hand_in(hits, kind, judge.run if "-l" in flags else cases.run)
 
     if kind == "-r":
         chosen = find.revisions_to_test(hits, several=True)

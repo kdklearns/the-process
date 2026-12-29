@@ -14,6 +14,7 @@ flyto                  back to the question from its tests or revisions, else pi
 There, the other commands need no name: compile, run, submit, stats, ...
 """
 
+import os
 import sys
 from pathlib import Path
 
@@ -113,7 +114,8 @@ def main():
     if not editor.land(there(folder)):
         print(there(folder))
         if sys.stdout.isatty():
-            say("To really go there, your ~/.bashrc needs: source " + str(find.ROOT / "tools/shell.bash"))
+            shell = "zsh" if os.environ.get("SHELL", "").endswith("zsh") else "bash"
+            say(f"To really go there, your ~/.{shell}rc needs: source {find.ROOT}/tools/shell.{shell}")
 
 
 if __name__ == "__main__":

@@ -8,11 +8,12 @@
 | `solve` | open any question: statement on the left, your code on the right |
 | `revise` | solve an old one again, from a blank file |
 | `compile` | check that your code compiles |
-| `run` | run it, on your own test or on LeetCode's examples |
+| `run` | run it, on your own test, LeetCode's examples or the saved cases |
 | `debug` | walk through a run line by line, with lists and trees drawn |
 | `submit` | submit it to LeetCode |
 | `stats` | see every attempt: how long it took, what went wrong and what fixed it |
 | `flyto` | go to a question's folder |
+| `download` | save all 250 questions on this computer, once |
 
 Flags mean the same everywhere:
 
@@ -21,6 +22,7 @@ Flags mean the same everywhere:
 | `-t` | the test | `solve`, `compile`, `flyto` |
 | `-r` | a revision | `solve`, `compile`, `run`, `debug`, `submit`, `flyto` |
 | `-l` | on LeetCode | `run` |
+| `-c` | on the saved cases | `run` |
 | `-n` | new: create it if it's missing | `solve`, `flyto` |
 
 Every command has a short `-h`, and `Tab` completes names.
@@ -30,7 +32,7 @@ Every command has a short `-h`, and `Tab` completes names.
 ```bash
 next          # read it, press Ctrl+T, solve it. Ctrl+/ opens a terminal below your code
 compile       # any typos?
-run -l        # LeetCode's example cases
+run -l        # LeetCode's example cases. Without internet: run -c
 submit        # the real thing
 stats         # what went wrong, and what fixed it
 
@@ -38,6 +40,24 @@ revise two sum    # weeks later: can you still do it?
 ```
 
 With a test of your own: `solve -t` starts one, `run` runs it, and `debug` shows what your code does with it.
+
+## Without internet
+
+Run this once on each computer, while it's online. It's the same in bash and zsh:
+
+```bash
+~/learns/the-process/tools/bin/download
+```
+
+It saves every statement, picture and starter code, about 3 MB. From then on `next`, `solve` and `revise` open any question at once, with or without internet.
+
+**`run -c` checks your code**, on up to 130 cases for each question. They're in the repo, so there's nothing to download.
+
+- **They aren't LeetCode's own**, because those are private. They're small, so code that is too slow can pass. `submit` has the last word.
+- **It stops at the first case that goes wrong** and shows it. LeetCode's examples come first, then the smallest cases.
+- **Only `run -l` and `submit`** still need internet.
+- **The 7 Premium questions** are saved if you're signed in and have Premium. If not, `download` says so.
+- **To get everything afresh**, delete `~/.local/share/the-process` and run `download` again.
 
 ## Keys in nvim
 
@@ -79,7 +99,7 @@ With a test of your own: `solve -t` starts one, `run` runs it, and `debug` shows
 
 **It never starts by itself.** On a blank file, `Ctrl+T: start the clock` reminds you.
 
-**Your times** are in `attempts.md`, next to every `run -l` and `submit`. `stats all` shows how long each question took you, and then its revisions: `41:10 → 12:30`.
+**Your times** are in `attempts.md`, next to every `run -l`, `run -c` and `submit`. `stats all` shows how long each question took you, and then its revisions: `41:10 → 12:30`.
 
 **In the terminal below**, `Ctrl+T` belongs to the shell. Go up with `Ctrl+/` first.
 
@@ -153,8 +173,8 @@ It checks the saved file, so `:w` first. Nothing is run.
 |---|---|
 | `run two sum ii` | compile and run its `Test.java` |
 | `run -l two sum` | run it on LeetCode's example cases, like the Run button there |
-| `run -r two sum ii` | the same test, but on one of your revisions |
-| `run -l -r two sum` | a revision on LeetCode's examples |
+| `run -c two sum` | run it on the saved cases, without internet |
+| `run -r two sum ii` | one of your revisions, on your `Test.java`. Also with `-l` or `-c` |
 
 **More than one test?** `run -r` uses the question's own `Test.java`, or else the one you edited last. To choose, add the variant: `run -r trapping rain water/extra_space`.
 
@@ -221,7 +241,7 @@ The first time a command needs your LeetCode account, it asks for your browser's
 | `stats all` | the same for everything: your times, tries until accepted, why submissions failed, what's getting rusty |
 | `stats all \| less` | print the numbers instead, for another program or an agent |
 
-Every `run -l` and `submit` lands in the question's `attempts.md`: the result, the time on your stopwatch, the case that failed, and for accepted ones how your runtime compares with everyone else's. What you submit on the website is added when you open `stats`.
+Every `run -l`, `run -c` and `submit` lands in the question's `attempts.md`: the result, the time on your stopwatch, the case that failed, and for accepted ones how your runtime compares with everyone else's. What you submit on the website is added when you open `stats`.
 
 - **Failed attempts keep their code.** Once you try again, it turns into a diff: `-` is what you had, `+` what you changed it to. The one before an accepted submission is called "What fixed it" and shows the whole solution.
 - **Your notes are safe.** Write under an attempt or above the table, and they stay there. Leave the table rows and the `## 3:` headings as they are.
@@ -246,13 +266,14 @@ Start `claude` in there and it still reads the project's `CLAUDE.md`. `claude -c
 
 | What you see | What it means |
 |---|---|
-| `command not found`, or you don't land in the folder | `shell.bash` isn't loaded, see below |
+| `command not found`, or you don't land in the folder | `shell.bash` or `shell.zsh` isn't loaded, see below |
 | `nothing matches '...'` | a typo, or it isn't there: `solve all` shows everything |
 | `you haven't started ... yet` | there's no code in it. `solve` starts it |
 | `no Test.java for ... yet` | write one with `solve -t`, or use `run -l` |
-| `could not get an answer from LeetCode` | no connection, or LeetCode is down. Nothing was changed |
+| `could not get an answer from LeetCode` | no connection, or LeetCode is down. Nothing was changed. See [Without internet](#without-internet) |
+| `LeetCode's answer made no sense` | the wifi wants you to sign in first, in a browser |
 | `probably its bot check` | LeetCode blocked the terminal, not your code. Submit on the website |
-| `LeetCode calls a method named ...` | your method has another name than on LeetCode |
+| `LeetCode calls ...` | your method has another name, parameters or return type than on LeetCode |
 | `The test expects something this revision does not have` | `Test.java` calls a method LeetCode's version lacks. Add it to the revision, or take it out of the test |
 | `the class to test should be called ...` | the class in that revision was renamed. Without the right name, your old solution would be tested |
 | `Your solution never ran` in `debug` | `Test.java` doesn't call it yet |
@@ -260,25 +281,25 @@ Start `claude` in there and it still reads the project's `CLAUDE.md`. `claude -c
 | `10 seconds without a new line` in `debug` | an endless loop in the test, or something very slow |
 | `has a table row I can't read` | `attempts.md` was edited or has a merge conflict. Fix that line |
 | `E948: Job still running` | something still runs in the terminal: `Ctrl+/` shows it. Stop it, or quit with `:qa!` |
-| `cannot find symbol` in `guess_number_higher_or_lower` or `find_in_mountain_array` | normal: they call classes that only exist on LeetCode |
+| `cannot find symbol` in `guess_number_higher_or_lower` or `find_in_mountain_array` | normal: they call classes that only exist on LeetCode. `run -c` has them too |
 
 ## Setup on a new machine
 
-Needs `nvim` (0.13 or newer for pictures), `fzf`, `python3`, a JDK (21 or newer), `curl` and `magick` for pictures, and `bat` for coloured previews (optional). Then, once:
+Needs `nvim` (0.13 or newer for pictures), `fzf`, `python3`, a JDK (21 or newer), `curl` and `magick` for pictures, and `bat` for coloured previews (optional). Then, once, and in a new terminal afterwards:
 
 ```bash
-echo 'source ~/learns/the-process/tools/shell.bash' >> ~/.bashrc
-source ~/.bashrc
+echo 'source ~/learns/the-process/tools/shell.bash' >> ~/.bashrc    # Linux, with bash
+echo 'source ~/learns/the-process/tools/shell.zsh' >> ~/.zshrc      # a Mac, with zsh
 ```
 
-It makes the commands work from anywhere, completes names with `Tab`, and lets `next`, `solve`, `revise` and `flyto` change your folder.
+It makes the commands work from anywhere, completes names with `Tab`, and lets `next`, `solve`, `revise` and `flyto` change your folder. Then run `download`.
 
 ## Under the hood
 
 ```text
 tools/
 ├── bin/            the commands. Each only says what is special about it
-├── shell.bash      for your ~/.bashrc
+├── shell.bash      for your ~/.bashrc. shell.zsh is the same for ~/.zshrc
 ├── test/           test/check tests all of it. Run it after changing something here
 └── lib/
     ├── command.py    flags, messages and the picker
@@ -286,12 +307,12 @@ tools/
     ├── editor.py     opens nvim. editor.lua does the layout and the terminal
     ├── java.py       compiling and running, also a revision in place of your solution
     ├── stopwatch.py  where your times are kept. stopwatch.lua shows them in nvim
-    ├── neetcode/     the list, and fetching statements, pictures and starter code
-    ├── leet/         running and submitting on LeetCode, and attempts.md
+    ├── neetcode/     the list, the saved cases, and fetching statements, pictures and starter code
+    ├── leet/         running and submitting on LeetCode, the judge of run -c, and attempts.md
     └── debug/        the recorder and its screen
 ```
 
-- `neetcode/problems.tsv` is the list, in NeetCode's order. Statements come from LeetCode's public API, and pictures are kept in `~/.cache/nvim/problem-images`.
+- `neetcode/problems.tsv` is the list, in NeetCode's order. Statements come from `~/.local/share/the-process` if `download` put them there, else from LeetCode's public API. Pictures are converted for the terminal once, and kept in `~/.cache/nvim/problem-images`.
 - The stopwatch keeps a tiny file for each solution in `~/.config/the-process/stopwatch`. Only an open nvim counts, so nothing runs in the background.
 - `debug` uses the same interface as jdb and IntelliJ. It puts a breakpoint on every line and only reads memory, never calls your code.
 - `compile` does only the first of these two steps, into a folder it throws away. `run` does both:

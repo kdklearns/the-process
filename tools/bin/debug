@@ -25,7 +25,6 @@ import find
 import java
 from command import ROOT, arguments, die, run
 
-TOOLS = ROOT / "target/tools"
 SOURCES = sorted((ROOT / "tools/lib/debug").glob("*.java"))
 
 
@@ -35,11 +34,9 @@ def record(test, width, limit, revision=""):
     out = java.revision_output(ROOT / revision) if revision else java.OUT
     if not (java.compile_revision(ROOT / revision, test) if revision else java.compile_test(test)):
         sys.exit(3)
-    recorder = TOOLS / "Recorder.class"
-    if not recorder.exists() or any(f.stat().st_mtime >= recorder.stat().st_mtime for f in SOURCES):
-        java.javac("-d", TOOLS, *SOURCES, check=True)
+    recorder = java.tool("Recorder", *SOURCES)
     os.chdir(ROOT)
-    os.execvp("java", ["java", "-Xmx128m", java.QUIET, "-XX:TieredStopAtLevel=1", "-XX:+UseSerialGC", "-cp", str(TOOLS),
+    os.execvp("java", ["java", "-Xmx128m", java.QUIET, "-XX:TieredStopAtLevel=1", "-XX:+UseSerialGC", "-cp", str(recorder),
                        "Recorder", java.relative(out), java.class_of(test), width, limit, revision])
 
 

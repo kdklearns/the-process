@@ -8,6 +8,7 @@
 local api, fn = vim.api, vim.fn
 local ns = api.nvim_create_namespace('problem_images')
 local cache = fn.stdpath('cache') .. '/problem-images'
+local saved = vim.env.HOME .. '/.local/share/the-process/pictures/' -- of download, see leetcode.py
 local cell_w = tonumber(vim.env.CELL_WIDTH) or 10
 local cell_h = tonumber(vim.env.CELL_HEIGHT) or 20
 
@@ -102,7 +103,8 @@ local function draw_soon()
   end
 end
 
--- Download once, convert to PNG, keep it in ~/.cache/nvim/problem-images.
+-- Get it from what download has saved, or else from the internet. Convert it to PNG once, and
+-- keep that in ~/.cache/nvim/problem-images.
 -- White background: many diagrams are black lines on transparency.
 local function with_png(url, done)
   local png = ('%s/%s.png'):format(cache, fn.sha256(url))
@@ -112,6 +114,9 @@ local function with_png(url, done)
   fn.mkdir(cache, 'p')
   local part = ('%s.%d'):format(png, fn.getpid())
   local get = { 'curl', '-fsSL', '--max-time', '20', '-o', part, '--', url }
+  if vim.uv.fs_stat(saved .. fn.sha256(url)) then
+    get = { 'cp', saved .. fn.sha256(url), part }
+  end
   local convert = {
     'magick', part .. '[0]', '-background', 'white', '-alpha', 'remove',
     '-resize', '1200x1200>', 'png:' .. part .. '.png',

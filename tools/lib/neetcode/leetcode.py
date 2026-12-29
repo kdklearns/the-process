@@ -1,30 +1,47 @@
-"""What LeetCode knows about a problem: its statement, pictures and starter code."""
+"""What LeetCode knows about a problem: its statement, pictures and starter code.
+
+download saves all of that on this computer. LeetCode is only asked for what isn't there.
+"""
 
 import getpass
+import hashlib
 import html.parser
 import json
 import os
 import re
 import secrets
 import sys
-import urllib.request
 
-from command import SETTINGS, die, say
+from command import NAME, SAVED, SETTINGS, die, say
 from neetcode.problems import PROBLEMS, package_of, without_comments, write_new
 
 API = "https://leetcode.com/graphql"
 SESSION = SETTINGS / "leetcode_session"
 SYNCED = SETTINGS / "last_synced"  # the newest submission that stats has recorded
+QUESTIONS, PICTURES = SAVED / "questions", SAVED / "pictures"  # view.lua knows PICTURES too
 
 
 # --- asking LeetCode ----------------------------------------------------------
 
 
-class NoRedirect(urllib.request.HTTPRedirectHandler):
-    """So the login cookie can't be forwarded to another site."""
+def get(url, data=None, headers=None, redirect=False, timeout=20):
+    """What is at this address, as bytes"""
+    import http.client  # only now: they're slow to load, and most questions don't need them
+    import urllib.request
 
-    def redirect_request(self, *args):
-        return None
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        """So the login cookie can't be forwarded to another site."""
+
+        def redirect_request(self, *args):
+            return None
+
+    headers = headers or {"User-Agent": "Mozilla/5.0"}
+    opener = urllib.request.build_opener(*[] if redirect else [NoRedirect])
+    try:
+        with opener.open(urllib.request.Request(url, data, headers), timeout=timeout) as response:
+            return response.read()
+    except http.client.HTTPException as error:  # it stopped halfway
+        raise OSError(repr(error)) from error
 
 
 def send(url, body=None, session=None, timeout=20):
@@ -38,10 +55,11 @@ def send(url, body=None, session=None, timeout=20):
         token = secrets.token_hex(32)
         headers["Cookie"] = f"csrftoken={token}; LEETCODE_SESSION={session}"
         headers["x-csrftoken"] = token
-    data = None if body is None else json.dumps(body).encode()
-    opener = urllib.request.build_opener(NoRedirect)
-    with opener.open(urllib.request.Request(url, data, headers), timeout=timeout) as response:
-        return json.load(response)
+    return json.loads(get(url, None if body is None else json.dumps(body).encode(), headers, timeout=timeout))
+
+
+class NoAnswer(SystemExit):
+    """Ends the program like die(), unless a command can say what would help."""
 
 
 def ask(query, variables=None, session=None, timeout=20):
@@ -49,25 +67,79 @@ def ask(query, variables=None, session=None, timeout=20):
     try:
         return send(API, {"query": query, "variables": variables or {}}, session, timeout)["data"]
     except (OSError, ValueError, KeyError, TypeError) as error:
-        die(f"could not get an answer from LeetCode ({error}). Nothing was changed.")
+        raise NoAnswer(f"{NAME}: could not get an answer from LeetCode ({error}). Nothing was changed.") from None
 
 
 def fetch(slug):
-    """(statement as HTML, Java starter code)"""
+    """(statement as HTML, Java starter code), from this computer if it's here"""
+    if found := saved(slug):
+        return found
     query = (
         "query q($s: String!) { question(titleSlug: $s) "
         "{ content codeSnippets { langSlug code } } userStatus { isSignedIn } }"
     )
-    answer = ask(query, {"s": slug})
+    try:
+        answer = ask(query, {"s": slug})
+    except NoAnswer as error:
+        sys.exit(f"{error}\n  to open any question without internet, run this once while you're online: download")
     if not answer["question"]:
         die(f"LeetCode doesn't know '{slug}'. Nothing was created.")
     if not answer["question"]["content"]:  # Premium: ask again, signed in
         answer = signed_in(lambda session: ask(query, {"s": slug}, session))
         if not answer["question"] or not answer["question"]["content"]:
             die("this one is for LeetCode Premium, which your account doesn't have. Nothing was created.")
-    question = answer["question"]
+    return answer["question"]["content"], starter_of(answer["question"])
+
+
+def starter_of(question):
     java = [s["code"] for s in question["codeSnippets"] or [] if s["langSlug"] == "java"]
-    return question["content"], (java[0].replace("\r\n", "\n") if java else None)
+    return java[0].replace("\r\n", "\n") if java else None
+
+
+def fetch_several(slugs, session=None):
+    """({slug: (statement, starter code)}, are you signed in?), with a single request. Without
+    those that LeetCode doesn't show you. Raises an error if there's no answer or a strange one."""
+    query = "{ userStatus { isSignedIn } " + " ".join(
+        f'q{i}: question(titleSlug: "{slug}") {{ content codeSnippets {{ langSlug code }} }}'
+        for i, slug in enumerate(slugs)) + " }"
+    answer = send(API, {"query": query, "variables": {}}, session)["data"]
+    signed_in = bool((answer["userStatus"] or {}).get("isSignedIn"))
+    found = {slug: answer[f"q{i}"] for i, slug in enumerate(slugs)}
+    return {slug: (question["content"], starter_of(question)) for slug, question in found.items()
+            if question and question["content"]}, signed_in
+
+
+# --- on this computer ---------------------------------------------------------
+
+
+def saved(slug):
+    """(statement as HTML, Java starter code), or None if it isn't here or damaged"""
+    try:
+        found = json.loads((QUESTIONS / f"{slug}.json").read_text(encoding="utf-8"))
+        statement, starter = found["statement"], found["starter"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return (statement, starter) if statement and isinstance(statement, str) else None
+
+
+def save(slug, statement, starter):
+    keep(QUESTIONS / f"{slug}.json", json.dumps({"statement": statement, "starter": starter}).encode())
+
+
+def picture(url):
+    """Where a picture is saved. view.lua gives it the same name."""
+    return PICTURES / hashlib.sha256(url.encode()).hexdigest()
+
+
+def keep(file, data):
+    """Write it whole or not at all, also if you press Ctrl+C or the disk is full."""
+    file.parent.mkdir(parents=True, exist_ok=True)
+    draft = file.with_name(f"{file.name}.{os.getpid()}")
+    try:
+        draft.write_bytes(data)
+        draft.replace(file)
+    finally:
+        draft.unlink(missing_ok=True)
 
 
 # --- signing in ---------------------------------------------------------------

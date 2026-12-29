@@ -24,7 +24,7 @@ from command import arguments, run
 def main():
     flags, words = arguments(__doc__, "r", lambda flags: find.names(next(iter(flags), "")))
     from leet import judge  # only now: networking is slow to load, and Tab doesn't need it
-    judge.hand_in(*find.target(words, flags), submitting=True)
+    judge.hand_in(*find.target(words, flags), judge.submit)
 
 
 if __name__ == "__main__":

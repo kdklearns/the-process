@@ -1,11 +1,11 @@
-"""Sends a solution to LeetCode and turns the verdict into an Attempt."""
+"""Has a solution judged, and turns the verdict into an Attempt. LeetCode does that for run -l and
+submit, and cases.py for run -c."""
 
 import json
 import re
 import sys
 import tempfile
 import time
-import urllib.error
 from pathlib import Path
 
 import find
@@ -23,7 +23,11 @@ RESULTS = {
 }
 # LeetCode adds these imports to every solution, so code without them is fine.
 IMPLIED = "import java.util.*; import java.util.function.*; import java.util.stream.*; import java.math.*; "
-ONLY_THERE = ("GuessGame", "MountainArray", "VersionControl")  # classes nobody else has
+# Classes that LeetCode doesn't show, so that code with them can be compiled here. Cases.java brings them to life.
+ONLY_THERE = {
+    "GuessGame": "public class GuessGame { static int pick; int guess(int num) { return Integer.compare(pick, num); } }",
+    "MountainArray": "public interface MountainArray { int get(int index); int length(); }",
+}
 
 
 def question(problem):
@@ -31,13 +35,20 @@ def question(problem):
         "query q($s: String!) { userStatus { isSignedIn } question(titleSlug: $s) "
         "{ questionId enableRunCode exampleTestcaseList metaData codeSnippets { langSlug code } } }",
         {"s": problem.slug}, session))["question"]
-    java = [s["code"] for s in (found or {}).get("codeSnippets") or [] if s["langSlug"] == "java"]
-    if not java:
+    starter = found and leetcode.starter_of(found)
+    if not starter:
         die(f"LeetCode didn't show {problem.title}. It may need Premium, which your account doesn't have.")
-    return {**found, "starter": java[0].replace("\r\n", "\n"), "meta": json.loads(found["metaData"] or "{}")}
+    return {**found, "starter": starter, "meta": json.loads(found["metaData"] or "{}")}
 
 
 # --- before sending ----------------------------------------------------------
+
+
+def parameters(given):
+    """int[] nums, Map<String, Integer> sizes -> ["nums", "sizes"]"""
+    while "<" in given:  # a comma in there doesn't count
+        given = re.sub(r"<[^<>]*>", "", given)
+    return [value.split()[-1] for value in given.split(",") if value.strip()]
 
 
 class Source:
@@ -49,6 +60,7 @@ class Source:
         bare = nc.without_comments(starter)
         self.name = re.search(r"^(?:public )?class (\w+)", bare, re.M)[1]
         self.given = leetcode.commented_class(starter)  # ListNode and such
+        self.calls = re.findall(r"^    public (?:([\w<>\[\], ]+?) )?(\w+)\((.*?)\) \{", bare, re.M)
         self.lines, self.numbers = [], []
         for number, line in enumerate(file.read_text().splitlines(), 1):
             line = re.sub(r"^\s*package\s[^;]*;", "", line)
@@ -75,26 +87,45 @@ class Source:
             if not re.search(rf"\bclass\s+{own}\b", code):
                 die(f"LeetCode expects a class called {self.name}, and {self.file.name} has none")
             self.lines = [re.sub(rf"\b{own}\b", self.name, line) for line in self.lines]
-        for method in re.findall(r"^    public [\w<>\[\], ]+? (\w+)\(", starter, re.M):
-            if not re.search(rf"\b{method}\s*\(", code):
+        for returns, method, _ in self.calls:
+            if returns and not re.search(rf"\b{method}\s*\(", code):
                 die(f"LeetCode calls a method named {method}, and {self.file.relative_to(nc.PROBLEMS)} has none")
 
-    def compile(self):
-        """Stop here if it doesn't compile, exactly as LeetCode would see it."""
-        if any(name in self.code for name in ONLY_THERE):
-            return
-        with tempfile.TemporaryDirectory() as folder:
-            files = {self.name: IMPLIED + self.code}
-            if self.given:
-                files[self.given[0]] = IMPLIED + self.given[1]
-            for name, text in files.items():
-                Path(folder, f"{name}.java").write_text(text)
-            javac = java.javac("-proc:none", "-nowarn", "-d", f"{folder}/out",
-                               *(f"{folder}/{name}.java" for name in files), capture_output=True, text=True)
+    @property
+    def caller(self):
+        """Uses the class like LeetCode does, so that a changed parameter or return type doesn't compile"""
+        lines = []
+        for i, (returns, name, given) in enumerate(self.calls):
+            values = ", ".join(parameters(given))
+            lines.append(f"    {returns or 'Object'} call{i}({', '.join(filter(None, [f'{self.name} $', given]))}) throws Throwable {{ "
+                         f"{'return ' * (returns != 'void')}{f'$.{name}' if returns else f'new {name}'}({values}); }}")
+        return "class Caller$ {\n" + "\n".join(lines) + "\n}\n"
+
+    def compile(self, folder, comfort=", so nothing was sent"):
+        """Into this folder, exactly as LeetCode sees it. Stops here if that doesn't work."""
+        files = {self.name: IMPLIED + self.code}
+        if self.given:
+            files[self.given[0]] = IMPLIED + self.given[1]
+        files |= {name: text for name, text in ONLY_THERE.items() if re.search(rf"\b{name}\b", self.code)}
+        files["Caller$"] = IMPLIED + self.caller
+        for name, text in files.items():
+            Path(folder, f"{name}.java").write_text(text, encoding="utf-8")
+        javac = java.javac("-proc:none", "-nowarn", "-encoding", "UTF-8", "-d", folder,
+                           *(f"{folder}/{name}.java" for name in files), capture_output=True, text=True)
         if javac.returncode:
-            errors = re.sub(rf"^{re.escape(folder)}/{self.name}\.java:(\d+)",
-                            lambda m: self.where(self.original(m[1])), javac.stderr, flags=re.M)
-            die("this doesn't compile, so nothing was sent\n\n" + errors.replace(IMPLIED, "").rstrip())
+            self.explain_errors(javac.stderr, str(folder), comfort)
+
+    def explain_errors(self, output, folder, comfort):
+        """Stop with javac's errors in your file. Or if it's fine by itself, with what LeetCode calls."""
+        errors = re.split(rf"^(?={re.escape(folder)}/\S+\.java:\d+: error: )", output, flags=re.M)[1:]
+        yours = [error for error in errors if not error.startswith(f"{folder}/Caller$")]
+        if errors and not yours:
+            returns, name, given = self.calls[int(re.search(r"java:(\d+)", errors[0])[1]) - 2]
+            die(f"LeetCode calls {f'{returns} ' if returns else 'new '}{name}({given}), and yours doesn't fit that{comfort}")
+        if yours:
+            output = re.sub(r"^\d+ errors?\n", "", "".join(yours), flags=re.M) + attempts.count(len(yours), "error")
+        output = re.sub(rf"^{re.escape(folder)}/{self.name}\.java:(\d+)", lambda m: self.where(self.original(m[1])), output, flags=re.M)
+        die(f"this doesn't compile{comfort}\n\n" + output.replace(IMPLIED, "").rstrip())
 
     def original(self, line):
         """LeetCode's line number -> the one in your file"""
@@ -118,7 +149,22 @@ def culprit(error, lines):
 # --- talking to LeetCode -----------------------------------------------------
 
 
+def prepare(place, file, doing):
+    """What LeetCode says about the question, and the solution the way it wants it"""
+    try:
+        asked = question(place.problem)
+    except leetcode.NoAnswer as error:
+        sys.exit(f"{error}\n  to check it without internet: run -c {'-r ' * (file.parent.name == 'revise')}{place.name}")
+    source = Source(file, asked["starter"])
+    with tempfile.TemporaryDirectory() as folder:
+        source.compile(folder)
+    say(f"{doing} {file.relative_to(place.dir)} on LeetCode…")
+    return asked, source
+
+
 def post(problem, action, body):
+    import urllib.error  # only now: networking is slow to load, and run -c doesn't need it
+
     def unclear(error):
         die(f"no clear answer from LeetCode ({error})."
                + (f" It may have arrived, so look before submitting again: stats {problem.number}" if action == "submit" else ""))
@@ -167,8 +213,10 @@ def inputs(testcase, meta):
     return "\n".join(f"{name} = {line}" for name, line in zip(names, lines))
 
 
-def run(problem, asked, source, label):
+def run(place, file):
     """LeetCode's Run button: the example cases only, not kept on your profile."""
+    problem = place.problem
+    asked, source = prepare(place, file, "running")
     if not asked["enableRunCode"]:
         die(f"LeetCode doesn't offer Run for {problem.title}, only submitting")
     cases = asked["exampleTestcaseList"]
@@ -200,11 +248,13 @@ def run(problem, asked, source, label):
         ])
     total = v.get("total_testcases")
     return attempts.Attempt(
-        attempts.timestamp(), "run", label, result, f"{v.get('total_correct') or 0}/{total}" if total else "",
+        attempts.timestamp(), "run", place.label(file), result, f"{v.get('total_correct') or 0}/{total}" if total else "",
         details=details, sent=source.code)
 
 
-def submit(problem, asked, source, label):
+def submit(place, file):
+    problem = place.problem
+    asked, source = prepare(place, file, "submitting")
     number = post(problem, "submit", {
         "lang": "java", "question_id": asked["questionId"], "typed_code": source.code})
     record = None
@@ -218,7 +268,7 @@ def submit(problem, asked, source, label):
     except (SystemExit, KeyboardInterrupt):
         pass  # it's on LeetCode either way, so say how to get it
     if record:
-        return attempt(problem, number, record, asked["meta"], label, source)
+        return attempt(problem, number, record, asked["meta"], place.label(file), source)
     die(f"it was submitted, but the verdict didn't arrive.\n  get it with: stats {problem.number}")
 
 
@@ -334,29 +384,27 @@ def catch_up(problem=None):
         say(f"{error}\n  showing what is recorded here")
 
 
-# --- run -l and submit --------------------------------------------------------
+# --- run -l, run -c and submit ------------------------------------------------
 
 
-def hand_in(hits, kind, submitting):
-    """Send the chosen solution, show the verdict and record it. Ends the program."""
+def hand_in(hits, kind, judge):
+    """Have the chosen solution judged, show the verdict and record it. Ends the program.
+    judge(place, file) gives the verdict: run, submit, or that of cases.py."""
     known = [hit for hit in hits if hit.place.problem]
     if not known:
-        die(f"{hits[0].place.title} isn't in the NeetCode 250, so LeetCode can't judge it here")
-    place, file = find.choose(known, "-r" if kind == "-r" else "", blank=False)[0]
+        die(f"{hits[0].place.title} isn't in the NeetCode 250, so there is nothing to judge it with")
+    comfort = "Nothing was sent." if judge in (run, submit) else "There's nothing to judge yet."
+    place, file = find.choose(known, "-r" if kind == "-r" else "", no_blanks=comfort)[0]
     problem = place.problem
     seconds = stopwatch.read(file)  # already now, so waiting for LeetCode doesn't count
     say(f"{problem.module}/{problem.question}  #{problem.number} {problem.difficulty}")
     attempts.load(problem)  # stops now if the file is damaged, not after submitting
-    asked = question(problem)
-    source = Source(file, asked["starter"])
-    source.compile()
-    say(f"{'submitting' if submitting else 'running'} {file.relative_to(problem.dir)} on LeetCode…")
-    verdict = (submit if submitting else run)(problem, asked, source, place.label(file))
+    verdict = judge(place, file)
     verdict.time = stopwatch.spoken(seconds) if seconds else ""
     show(verdict)
     number = attempts.add(problem, [verdict])
     say(f"\nattempt {number}{verdict.time and f' after {verdict.time}'}, to read them all: stats {place.name}")
-    if submitting and verdict.passed and seconds:
+    if judge is submit and verdict.passed and seconds:
         stopwatch.stop(file, seconds)
     sys.exit(not verdict.passed)
 

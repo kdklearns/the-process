@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""stats - see how it went: every run -l and submit of a question.
+"""stats - see how it went: every run -l, run -c and submit of a question.
 
 stats <question>       open its attempts.md: what failed, and what fixed it
 stats                  the question whose folder you're in, else pick one

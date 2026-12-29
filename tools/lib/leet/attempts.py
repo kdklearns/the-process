@@ -35,7 +35,7 @@ UNSETTLED = re.compile(rf"^\*\*({FAILED}|{NEXT})\*\*\n\n(`{{3,}})(?:java|diff)\n
 @dataclass
 class Attempt:
     when: str      # 2026-12-23 21:14
-    what: str      # run or submit
+    what: str      # run (LeetCode's examples), cases (the saved ones) or submit
     code: str      # Solution, hashmap, revise 2026-12-23, or website
     result: str    # ✓ Accepted
     cases: str = ""
@@ -286,13 +286,14 @@ def statistics(problems):
     today = datetime.date.today()
     questions, failures = [], collections.Counter()
     modules = collections.defaultdict(list)
-    runs = submissions = accepted = 0
+    runs = saved = submissions = accepted = 0
     for p in problems:
         if not path_of(p).exists():
             continue
         attempts = load(p)[2]
         submitted = [a for a in attempts if a.what == "submit"]
-        runs += len(attempts) - len(submitted)
+        saved += sum(a.what == "cases" for a in attempts)
+        runs += sum(a.what == "run" for a in attempts)
         if not submitted:
             continue
         failed = collections.Counter(a.result[2:] for a in submitted if not a.passed)
@@ -304,7 +305,7 @@ def statistics(problems):
         modules[p.module].append((tries, len(submitted)))
         questions.append((last, p, tries, len(submitted), failed, times(attempts)))
     if not questions:
-        return f"No submissions recorded yet, only {count(runs, 'run')}."
+        return f"No submissions recorded yet, only {count(runs + saved, 'run')}."
 
     first = sum(tries == 1 for _, _, tries, *_ in questions)
     solved = sum(tries is not None for _, _, tries, *_ in questions)
@@ -312,7 +313,7 @@ def statistics(problems):
         "# Statistics",
         f"- {count(len(questions), 'question')} submitted, {solved} accepted, {first} of them on the first try\n"
         f"- {count(submissions, 'submission')}, {accepted} accepted ({accepted * 100 // submissions}%)\n"
-        f"- {count(runs, 'run')} on the example cases",
+        f"- {count(runs, 'run')} on the example cases" + (f", and {saved} on the saved ones" if saved else ""),
     ]
     if failures:
         total = failures.total()

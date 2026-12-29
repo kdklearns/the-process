@@ -3,11 +3,14 @@
 import re
 import subprocess
 import sys
+import tempfile
+from pathlib import Path
 
 import find
-from command import ROOT, say
+from command import ROOT, die, say
 
 OUT = ROOT / "target/dsa"
+TOOLS = ROOT / "target/tools"  # programs of our own: the recorder of debug and the judge of run -c
 # A few small files are compiled before Java's usual settings pay off. These start faster and use less memory.
 LIGHT = ["-J-XX:TieredStopAtLevel=1", "-J-XX:+UseSerialGC", "-J-XX:-UsePerfData"]
 SOURCEPATH = ["-sourcepath", "src/main/java:src/test/java"]  # so what a file refers to is compiled too
@@ -27,6 +30,19 @@ def class_of(test):
 def javac(*arguments, **options):
     """--release 21: this project is Java 21, even though the installed JDK is newer."""
     return subprocess.run(["javac", *LIGHT, "--release", "21", *arguments], cwd=ROOT, **options)
+
+
+def tool(name, *sources):
+    """The folder with a program of our own, compiled if it's new or was changed"""
+    compiled = TOOLS / f"{name}.class"
+    if not compiled.exists() or any(source.stat().st_mtime >= compiled.stat().st_mtime for source in sources):
+        TOOLS.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=TOOLS) as folder:  # so another command never sees half of it
+            if javac("-d", folder, *sources).returncode:
+                die(f"Java couldn't compile {name}.java, see above")
+            for file in sorted(Path(folder).iterdir(), key=lambda file: file.name == compiled.name):
+                file.replace(TOOLS / file.name)
+    return TOOLS
 
 
 def compile_test(test):

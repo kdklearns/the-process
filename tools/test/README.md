@@ -1,7 +1,7 @@
 # Tests for tools/
 
 ```bash
-tools/test/check                   # everything, about a minute and a half
+tools/test/check                   # everything, about two minutes
 tools/test/check pickers ctrl_d    # only tests with one of these words in their name
 tools/test/check --live            # also ask the real LeetCode, with your login
 ```
@@ -12,8 +12,9 @@ You get one line per file, and for each failure what was expected and what was o
 
 | Tests | What they check |
 |---|---|
+| `test_check.py` | `check` itself works in a terminal, and not only for an agent that has none. It cleans up when you stop it |
 | `test_names.py` | how a name, number or URL becomes a question, and "did you mean" |
-| `test_shell.py` | landing in the right folder, `Tab`, usage, unknown flags |
+| `test_shell.py` | landing in the right folder, `Tab`, usage, unknown flags. In bash, and in zsh if it's installed |
 | `test_pickers.py` | every command's picker |
 | `test_editor.py` | nvim with the statement beside your code, and the terminal below it |
 | `test_ghostty.py` | the same in a terminal like Ghostty: its keys, the mouse, pictures |
@@ -21,6 +22,8 @@ You get one line per file, and for each failure what was expected and what was o
 | `test_new_questions.py` | `next`, `revise`, `solve -n`, `flyto -n`, and the files they make |
 | `test_compile_and_run.py` | `compile`, `run` and `run -r` |
 | `test_leetcode.py` | signing in, `run -l`, `submit`, `stats` |
+| `test_download.py` | `download`, also on a bad connection, and opening questions without internet |
+| `test_cases.py` | `run -c`: its judge with every kind of answer and crash, and the saved cases of all 250 questions |
 | `test_attempts.py` | what `attempts.md` looks like |
 | `test_debugger.py` | the keys and the screen of `debug` |
 | `test_recorder.py` | what `debug` records: one test for each file in `programs/` |
@@ -32,6 +35,7 @@ You get one line per file, and for each failure what was expected and what was o
 | `harness.py` | what tests are written with: a project, a terminal, LeetCode |
 | `example.py` | the small project that every test gets a copy of |
 | `fake_leetcode.py` | answers in LeetCode's place |
+| `Replay.java` | plays back the saved answers, to test the judge on every question without solving any |
 | `programs/` | small Java programs for the recorder, with what it should show on top |
 
 ## When you change tools/
@@ -61,6 +65,7 @@ For the recorder, add a program to `programs/`. `python3 tools/test/test_recorde
 
 - **Whether it's still fast.** On a busy computer such a test would fail for nothing. Time it before and after your change: `Tab` takes about 0.06 s, `compile` 0.45 s and `run` 0.5 s.
 - **Whether a real submission works.** It would show on the LeetCode profile, so only the user does that.
+- **Whether it works on a Mac.** They run on Linux, and only imitate the one thing in `shell.zsh` that is known to differ there.
 - **Whether every real statement looks right.** `--live` fetches one. If you change how they are converted, look at a few more.
 
 ## Rules

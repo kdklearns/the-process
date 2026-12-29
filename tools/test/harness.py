@@ -36,13 +36,26 @@ __unittest = True  # so that a failure shows the line of the test, not one in he
 FIRST_DAY = 1767225600  # 2026-01-01
 WAIT = 15  # seconds before a test gives up on something it wants to see
 
-signal.signal(signal.SIGTERM, signal.default_int_handler)  # as with Ctrl+C, so that atexit still cleans up
+STOPS = signal.SIGINT, signal.SIGTERM, signal.SIGHUP  # Ctrl+C, check's time limit, and the window that closes
+
+
+def stop(*_):
+    """Python then ends in the normal way, so atexit cleans up. Once is enough: holding Ctrl+C can't interrupt that."""
+    for number in STOPS:
+        signal.signal(number, signal.SIG_IGN)
+    raise KeyboardInterrupt
+
+
+for number in STOPS:
+    if signal.getsignal(number) != signal.SIG_IGN:  # as with nohup, which should go on
+        signal.signal(number, stop)  # in check itself too, because it imports the tests
 
 
 class Project:
     """A copy of tools/ with the example project, in a folder that is deleted afterwards."""
 
-    def __init__(self):
+    def __init__(self, shell="bash"):
+        self.shell = shell
         self.root = Path(tempfile.mkdtemp(prefix="dsa-test-")).resolve()
         atexit.register(self.delete)
         shutil.copytree(TOOLS, self.root / "tools", ignore=shutil.ignore_patterns("test", "__pycache__"))
@@ -55,6 +68,8 @@ class Project:
         # The number goes up with every command. The terminal below your code in nvim says BELOW.
         self.write("home/.bashrc", "PS1='READY \\#> '\n[[ -z $NVIM ]] || PS1='BELOW \\#> '\n"
                                    f"source {self.root}/tools/shell.bash\n")
+        self.write("home/.zshrc", "PS1='READY %!> '\n[[ -z ${NVIM:-} ]] || PS1='BELOW %!> '\n"
+                                  f"source {self.root}/tools/shell.zsh\n")
         # Commands wait for LeetCode's verdict, and longer when it wants a break. Not in here.
         self.write("python/sitecustomize.py", "import time\nwait = time.sleep\ntime.sleep = lambda s: wait(s / 20)\n")
         self.fake_program("curl", "exit 7")  # nvim downloads pictures with it
@@ -62,7 +77,7 @@ class Project:
 
         installed = [p for p in os.environ["PATH"].split(":") if not Path(p, "flyto").exists()]
         self.env = {
-            "HOME": str(self.home), "SHELL": shutil.which("bash"), "LANG": "C.UTF-8", "TERM": "xterm-256color",
+            "HOME": str(self.home), "SHELL": shutil.which(shell), "LANG": "C.UTF-8", "TERM": "xterm-256color",
             "TMPDIR": str(self.temp), "XDG_RUNTIME_DIR": str(self.root / "run"),
             "PYTHONPATH": str(self.root / "python"), "FZF_DEFAULT_OPTS": "--pointer=➤", "PATH": ":".join([str(self.root / "bin"), *installed]),
         }
@@ -160,11 +175,11 @@ class Project:
         return importlib.import_module(module)
 
     def running(self):
-        """Every program that was started in here and is still running: they all have this home."""
+        """Every program that was started in here and is still running: their home is in this folder."""
         found = {}
         for folder in Path("/proc").glob("[0-9]*"):
             try:
-                if f"HOME={self.home}\0".encode() in (folder / "environ").read_bytes() + b"\0":
+                if f"\0HOME={self.root}/".encode() in b"\0" + (folder / "environ").read_bytes():
                     command = (folder / "cmdline").read_bytes().replace(b"\0", b" ").decode(errors="replace").strip()
                     if command and int(folder.name) != os.getpid():
                         found[int(folder.name)] = command
@@ -187,11 +202,11 @@ class Project:
 
 
 class Terminal:
-    """A real terminal, thanks to tmux. The shell in it has loaded shell.bash."""
+    """A real terminal, thanks to tmux. The shell in it has loaded shell.bash, or shell.zsh."""
 
     def __init__(self, project, columns, rows):
         self.project, self.commands, self.last, self.typed = project, 0, "", "nothing"
-        self.tmux("new-session", "-d", "-x", columns, "-y", rows, "-c", "/", "bash")
+        self.tmux("new-session", "-d", "-x", columns, "-y", rows, "-c", "/", project.shell)
         self.see("^READY 1>$")
 
     def tmux(self, *arguments):
@@ -251,15 +266,16 @@ class Terminal:
         if not sockets:
             return ""
         return subprocess.run(["nvim", "--server", sockets[0], "--remote-expr", expression], env=self.project.env,
-                              capture_output=True, text=True, timeout=10).stdout.strip()
+                              stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=10).stdout.strip()
 
 
 class TestCase(unittest.TestCase):
     columns, rows = 170, 45
     online = False  # True: LeetCode answers, see fake_leetcode.py. Otherwise there's no connection
+    shell = "bash"  # or zsh
 
     def setUp(self):
-        self.project = Project()
+        self.project = Project(self.shell)
         self.addCleanup(self.project.delete)
         if self.online:
             self.leetcode = LeetCode()

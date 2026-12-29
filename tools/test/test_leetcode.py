@@ -231,7 +231,7 @@ class Refused(TestCase):
         self.assertNotIn("kdklearns", self.leetcode.submitted[-1])
 
     def test_questions_that_cannot_be_submitted(self):
-        self.refused("submit MyLinkedList", "isn't in the NeetCode 250, so LeetCode can't judge it here")
+        self.refused("submit MyLinkedList", "isn't in the NeetCode 250, so there is nothing to judge it with")
         self.refused("submit lru cache", "you haven't started LRU Cache yet. To start it: solve lru cache")
         self.refused("submit two pointers", "5 solutions, latest first")  # which one?
         self.refused("submit -r two sum", "no revision of Two Sum yet")

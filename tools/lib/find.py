@@ -310,16 +310,16 @@ def table(rows, marks=None):
         for mark, title, module, (place, _) in zip(marks or [""] * len(rows), titles, modules, rows)]
 
 
-def choose(hits, kind="", several=False, blank=True):
+def choose(hits, kind="", several=False, no_blanks=""):
     """The [(place, file)] to work on: solutions, tests (-t) or revisions (-r). Asks if there's
-    a choice. With blank=False only those with code in them."""
+    a choice. With no_blanks only those with code in them, and it's the comfort if there are none."""
     rows = [(hit.place, file) for hit in hits for file in files(hit, kind)]
     if not rows:
         missing(hits, kind)
-    if not blank:
+    if no_blanks:
         first, rows = rows[0][1], [row for row in rows if not nc.is_starter(row[1])]
         if not rows:
-            die(f"{first.relative_to(ROOT)} is still blank. Nothing was sent.")
+            die(f"{first.relative_to(ROOT)} is still blank. {no_blanks}")
     if kind == "-r":
         rows.sort(key=lambda row: row[1].name, reverse=True)
     else:

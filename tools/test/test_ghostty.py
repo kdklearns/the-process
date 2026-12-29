@@ -6,6 +6,7 @@ at the start, and passes on what is typed. What nvim draws is only searched for 
 
 import base64
 import fcntl
+import hashlib
 import os
 import pty
 import re
@@ -239,3 +240,17 @@ printf %s "{PIXEL}" | base64 -d > "${{out:-/dev/stdout}}"''')
         self.happens(lambda seen: "gone" in seen)  # it doesn't stay behind over other windows
         self.type(":q")
         self.happens(lambda seen: any(what[0] == "at" for what in seen))
+
+    def test_a_picture_that_download_has_saved(self):
+        """Without internet: curl never works in the tests, unless one of them changes that."""
+        name = hashlib.sha256(b"https://assets.example/rain.png").hexdigest()
+        saved = self.project.path(f"home/.local/share/the-process/pictures/{name}")
+        saved.parent.mkdir(parents=True)
+        saved.write_bytes(base64.b64decode(PIXEL))
+        for _ in range(2):  # the second time it's converted already
+            self.open("solve trapping rain water/extra_space", "kitty")
+            self.cursor_in("Solution.java")
+            self.assertIn("png", self.happens(lambda seen: any(what[0] == "at" for what in seen)))
+            self.type(":qa")
+            self.terminal.wait(lambda: not self.project.running(), "nvim should have stopped")
+        self.assertEqual(saved.read_bytes(), base64.b64decode(PIXEL))

@@ -7,6 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SETTINGS = Path.home() / ".config/the-process"  # your login and the stopwatch, never in the repo
+SAVED = Path.home() / ".local/share/the-process"  # all statements and pictures, thanks to download
 NAME = Path(sys.argv[0]).stem  # solve, run, ...
 
 PREVIEW = "bat --color=always --style=numbers -- {2} 2>/dev/null || cat -- {2} 2>/dev/null || echo '(not started yet)'"

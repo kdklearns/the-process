@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+"""download - save all 250 questions on this computer, so they open at once, also without internet.
+
+download     get every statement, picture and starter code that isn't here yet
+
+Run it once on each computer, while you're online. It's the same in bash and zsh, and it also
+works before your shell knows the commands: tools/bin/download
+
+After it, next, solve, revise and run -c need no internet. The cases for run -c are in the repo,
+so git brings those. The rest goes to ~/.local/share/the-process. To get it all afresh, delete
+that folder and run this again.
+"""
+
+import concurrent.futures
+import os
+import re
+import sys
+import threading
+import time
+from pathlib import Path
+
+sys.dont_write_bytecode = True  # no __pycache__ in the repo
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+from command import SAVED, arguments, die, run, say
+from neetcode import leetcode
+from neetcode import problems as nc
+
+PART = 25  # questions in one request
+UNCLEAR = (OSError, ValueError, KeyError, TypeError)  # no connection, or something else than an answer
+GONE = (403, 404, 410)  # asking again won't help
+HOPELESS = 10  # pictures in a row that failed, so the rest will too
+WRITING = threading.Lock()  # held while a file is written, and forever once this stops
+PICTURE = re.compile(rb"\x89PNG|\xff\xd8\xff|GIF8|RIFF....WEBP|(?:\s*<[?!][^>]*>)*\s*<svg", re.S)
+
+
+def patiently(ask, *arguments):
+    """A connection can be bad for a moment, so this tries three times."""
+    for pause in (1, 4, 0):
+        try:
+            return ask(*arguments)
+        except UNCLEAR as error:
+            if not pause or getattr(error, "code", 0) in GONE:
+                raise
+            time.sleep(pause)
+
+
+def together(work, parts, at_once, what, total):
+    """work(part) for all of them, a few at a time, with a line that counts up. The first error stops it."""
+    pool, done, results = concurrent.futures.ThreadPoolExecutor(at_once), 0, []
+    try:
+        jobs = {pool.submit(work, part): part for part in parts}
+        for job in concurrent.futures.as_completed(jobs):
+            results.append(job.result())
+            done += len(jobs[job]) if isinstance(jobs[job], list) else 1
+            if sys.stderr.isatty():
+                print(f"\r{what} {done} of {total}", end="\n" * (done == total), file=sys.stderr, flush=True)
+            elif done == total:
+                say(f"{what} {done} of {total}")
+    finally:
+        pool.shutdown(wait=False, cancel_futures=True)
+    return results
+
+
+def statements(problems):
+    """Save the ones that aren't here. Returns those that LeetCode doesn't show you, and why."""
+    missing = [p for p in problems if not leetcode.saved(p.slug)]
+    why = "sign in with: run -l two sum"
+
+    def save(part, session=None):
+        found, signed_in = patiently(leetcode.fetch_several, [p.slug for p in part], session)
+        for slug, question in found.items():
+            with WRITING:
+                leetcode.save(slug, *question)
+        return [p for p in part if p.slug not in found], signed_in
+
+    try:
+        parts = [missing[start:start + PART] for start in range(0, len(missing), PART)]
+        answers = together(save, parts, 3, "statements and starter code:", len(missing))
+        hidden = sorted((p for left_out, _ in answers for p in left_out), key=problems.index)
+        if hidden and leetcode.SESSION.exists():
+            hidden, signed_in = save(hidden, leetcode.session())
+            why = "your account doesn't have it" if signed_in else "your login has expired, get a new one with: run -l two sum"
+    except UNCLEAR as error:
+        here = sum(leetcode.saved(p.slug) is not None for p in problems)
+        die((f"the connection to LeetCode broke ({error})" if isinstance(error, OSError) else
+             "LeetCode's answer made no sense. Does this network want you to sign in first, in a browser?")
+            + f"\n  {here} of {len(problems)} questions are saved. Run it again to go on from there")
+    return hidden, why
+
+
+def addresses(problems):
+    """Every picture that view.lua would look for in a statement"""
+    found = {}
+    for p in problems:
+        question, file = leetcode.saved(p.slug), p.dir / "problem.md"
+        for text in (question and leetcode.problem_md(p, question[0]), file.exists() and file.read_text()):
+            found.update(dict.fromkeys(re.findall(r"!\[.*?\]\((https?://[^\s)]+)\)", text or "")))
+    return found
+
+
+def pictures(problems):
+    """Save the ones that aren't here. Returns how many of them didn't work."""
+    missing = [url for url in addresses(problems) if not leetcode.picture(url).exists()]
+    failed = [0]  # in a row
+
+    def save(url):
+        """Pictures come from several sites, so one that doesn't answer says nothing about the others."""
+        try:
+            data = patiently(lambda: leetcode.get(url, redirect=True)) if failed[0] < HOPELESS else b""
+        except UNCLEAR:
+            data = b""
+        if not PICTURE.match(data):  # it can also be the page of a hotel's wifi
+            failed[0] += 1
+            return False
+        failed[0] = 0
+        with WRITING:
+            leetcode.keep(leetcode.picture(url), data)
+        return True
+
+    return len(missing) - sum(together(save, missing, 8, "pictures:", len(missing)))
+
+
+def main():
+    if arguments(__doc__)[1]:
+        die("it always gets all 250, so it takes no names")
+    problems = nc.load_problems()
+    try:
+        SAVED.mkdir(parents=True, exist_ok=True)
+        (SAVED / ".writable").touch()
+        (SAVED / ".writable").unlink()
+    except OSError as error:
+        die(f"can't save anything in {SAVED} ({error})")
+    hidden, why = statements(problems)
+    gone = pictures(problems)
+
+    if hidden:
+        say(f"✓ {len(problems) - len(hidden)} of {len(problems)} questions open without internet now."
+            f"\n  Not these, because they need LeetCode Premium: {', '.join(p.title for p in hidden)}"
+            f"\n  {why}" + ("" if why.startswith("your account") else ", and then download again"))
+    else:
+        say(f"✓ all {len(problems)} questions open without internet now")
+    if gone:
+        say(f"  {gone} of the pictures didn't come through. To try again: download")
+
+
+if __name__ == "__main__":
+    code = 0
+    try:
+        run(main)
+    except SystemExit as end:
+        code = end.code
+        if isinstance(code, str):  # from die()
+            say(code)
+            code = 1
+    # Python itself would wait for requests that are still under way, and those can hang
+    WRITING.acquire()
+    sys.stdout.flush()
+    os._exit(code or 0)
