@@ -129,6 +129,7 @@ class Zsh(Shell):
     """The same with shell.zsh, for a Mac"""
 
     shell = "zsh"
+    columns = 200  # all the commands have to fit on one line
     online = True
 
     def test_all_commands_are_there_with_help(self):
