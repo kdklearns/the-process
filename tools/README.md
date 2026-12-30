@@ -294,12 +294,13 @@ One clock for everything that isn't a question. Starting something stops whateve
 ```text
 journal/
 ├── log/2026/11/13th_NOV_2026.md              a day
-├── report/2026/11/09th_to_15th_NOV_2026.md   a week, in the month it began in
+├── report/2026/11/09th_to_15th_NOV_2026.md   a week
 ├── report/2026/11/NOV_2026.md                a month
 └── projects.tsv                              your projects and their colours
 ```
 
-Reports are made from the pages of the days, so you can delete one and `show` makes it again.
+- **A month's folder has only its own days.** So a week that runs into the next month is in two parts, `28th_to_31st_DEC_2026.md` and `01st_to_03rd_JAN_2027.md`, and the weeks add up to the month. `show week` always shows all seven days.
+- **You never have to touch a report.** They're made from the pages of the days, so whatever happens to one, or to a page, the next `show` puts it right.
 
 ## flyto
 
@@ -359,10 +360,10 @@ Git keeps them the same: your code, `attempts.md` and the pages in `journal/` ar
 - **Your times add up:** they're on the page, and the other computer only adds its own.
 - **Only on each computer itself:** your LeetCode login, what `download` saved, and the clock. So delete a wrong time on the computer that clocked it, or it comes back.
 
-Forgot to pull, and git reports a conflict in `journal/`? Take the pages that you pushed from the other one. `show today` adds the times of this one again:
+Forgot to pull, and git reports a conflict in `journal/`? If it's only in a report, `show today` puts it right. If it's in a page, take the one that you pushed from the other computer, and `show today` adds the times of this one again:
 
 ```bash
-git checkout origin/main -- journal    # copy what you wrote on this one's page first
+git checkout origin/main -- journal/log    # only for a page: copy what you wrote in this one's first
 show today
 git add journal && git rebase --continue    # or git commit, if git status says you're merging
 ```

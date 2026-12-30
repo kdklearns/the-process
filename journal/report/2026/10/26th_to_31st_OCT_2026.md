@@ -1,4 +1,4 @@
-# 26 October to 1 November 2026
+# 26 to 31 October 2026
 
 **8h 10m** on 2 days
 
@@ -15,5 +15,4 @@ Wed 28  ·
 Thu 29  ·
 Fri 30  ·
 Sat 31  ·
-Sun  1  ·
 ```

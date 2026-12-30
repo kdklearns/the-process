@@ -715,14 +715,16 @@ def new_front(day):
     return f'---\ndate: {day:%d-%m-%Y}\nauthor: "{author}"\nwork model: ""\n---'
 
 
-def write(path, text):
-    """Whole or not at all. Returns whether anything changed."""
-    if path.exists() and path.read_text(encoding="utf-8") == text:
+def write(path, text, stamp=None):
+    """Whole or not at all. Returns whether anything changed. With a stamp, that's the time it gets."""
+    if stamp is None and path.exists() and path.read_text(encoding="utf-8") == text:
         return False
     path.parent.mkdir(parents=True, exist_ok=True)
     draft = path.with_name(f"{path.name}.{os.getpid()}")  # two shows at once don't get in each other's way
     try:
         draft.write_text(text, encoding="utf-8")
+        if stamp is not None:
+            os.utime(draft, ns=(stamp, stamp))
         draft.replace(path)
     finally:
         draft.unlink(missing_ok=True)

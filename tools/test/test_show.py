@@ -1413,8 +1413,8 @@ class Pickers(Show):
         self.see(r"➤ today, Fri 13 November +1h 30m  ███$")
         rows = re.findall(r"^[➤ ▌]*(\S.*?)  .*?(\d.*)$", self.terminal.screen().partition("a month\n")[2].partition("╭")[0], re.M)
         self.assertEqual([name.strip() for name, _ in rows], [
-            "today, Fri 13 November", "November 2026", "9 to 15 November 2026", "Fri 13 November", "26 October to 1 November 2026", "Sun 1 November",
-            "October 2026", "26 October to 1 November 2026", "Sat 31 October", "Tue 27 October"])
+            "today, Fri 13 November", "November 2026", "9 to 15 November 2026", "Fri 13 November", "1 November 2026", "Sun 1 November",
+            "October 2026", "26 to 31 October 2026", "Sat 31 October", "Tue 27 October"])
         self.see(r"^[▌ ]+November 2026 +2h 00m  on 2 days$")
         self.assertRegex(self.terminal.screen(colours=True), r"38[;:]2[;:]+229[;:]200[;:]144m██")
         self.pick("27 oct")
@@ -1427,13 +1427,13 @@ class Pickers(Show):
     def test_a_month(self):
         self.command("show october")
         self.see(r"➤ October 2026 +3h 00m  on 2 days")
-        self.assertNotIn("November 2026  ", self.terminal.screen().replace("1 November 2026", ""))
+        self.assertNotIn("November", self.terminal.screen())
         self.press("Enter")
         self.assertRegex(self.back(), r"October 2026: 3h 00m on 2 days\n\ncore-java +2h 00m +67%  █+\nthe-process +1h 00m +33%  █+\n")
         self.command("show oct")
         self.see("➤ October 2026")
         self.press("Down", "Enter")
-        self.assertIn("26 October to 1 November 2026: 3h 30m on 3 days", self.back())
+        self.assertIn("26 to 31 October 2026: 3h 00m on 2 days", self.back())
 
     def test_esc(self):
         self.command("show")

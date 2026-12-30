@@ -1,13 +1,18 @@
-"""Weeks and months: journal/report/2026/10/26th_OCT_to_01st_NOV_2026.md, and OCT_2026.md for all of it.
+"""Weeks and months: journal/report/2026/10/26th_to_31st_OCT_2026.md, and OCT_2026.md for all of it.
+
+A month's folder has only that month's own days, so a week ends where its month does, and the weeks add
+up to the month. In the terminal, show week has all seven days.
 
 They're made from the pages of the days, so nothing in them is written by hand and any of them can be
 thrown away. In the files every project has its own grey, because Markdown has no colours.
 """
 
 import calendar
+import contextlib
 import datetime
 import functools
-import os
+import itertools
+import re
 
 from clockme import clock, page, projects
 from command import ROOT, say
@@ -17,31 +22,46 @@ GREYS = "█▓▒░"
 OTHER = "other"
 DAY = datetime.timedelta(days=1)
 
-
-# --- where they are -----------------------------------------------------------
-
-
-def monday(day):
-    return day - DAY * day.weekday()
+# What refresh() may take away: a report by its name, also if that has two months in it, as until 30 December 2026,
+# and by all that's in it. If you typed something in there, it stays.
+NAMED = re.compile(r"(?:\d\d[a-z]{2}_(?:\w+_)?)?[A-Z]{3}_\d{4}\.md")
+WRITTEN = re.compile(r"# .*\n\n\*\*.*\*\* on \d+ days?\n\n```text\n[^`]*```\n")
 
 
-def week_path(start):
-    """A week stays with the month it began in."""
-    end = start + DAY * 6
-    first = f"{page.name_of(start)}_{start:%Y}" if start.year != end.year else page.name_of(start) if start.month != end.month \
-        else page.name_of(start).partition("_")[0]
-    return REPORT / f"{start:%Y}/{start:%m}/{first}_to_{page.name_of(end)}_{end:%Y}.md"
+# --- which days, and where they are --------------------------------------------
 
 
-def month_path(first):
-    return REPORT / f"{first:%Y}/{first:%m}/{page.MONTHS[first.month - 1]}_{first:%Y}.md"
+def week_of(day):
+    """All of it, Monday to Sunday"""
+    monday = day - DAY * day.weekday()
+    return tuple(monday + DAY * i for i in range(7))
 
 
-def week_name(start):
-    """9 to 15 November 2026, or 26 October to 1 November 2026"""
-    end = start + DAY * 6
-    first = f"{start.day} {start:%B %Y}" if start.year != end.year else f"{start.day} {start:%B}" if start.month != end.month else start.day
-    return f"{first} to {end.day} {end:%B %Y}"
+def week_in_month(day):
+    """Those of its week that are in the same month"""
+    return tuple(other for other in week_of(day) if other.month == day.month)
+
+
+def month_of(day):
+    return tuple(day.replace(day=number) for number in range(1, calendar.monthrange(day.year, day.month)[1] + 1))
+
+
+def week_path(days):
+    """26th_to_31st_OCT_2026.md, or 01st_NOV_2026.md if the month has only one day of it"""
+    first, last = days[0], days[-1]
+    since = "" if first == last else page.name_of(first).partition("_")[0] + "_to_"
+    return REPORT / f"{last:%Y}/{last:%m}/{since}{page.name_of(last)}_{last:%Y}.md"
+
+
+def month_path(day):
+    return REPORT / f"{day:%Y}/{day:%m}/{page.MONTHS[day.month - 1]}_{day:%Y}.md"
+
+
+def week_name(days):
+    """9 to 15 November 2026, 1 November 2026, or all of it: 28 December 2026 to 3 January 2027"""
+    first, last = days[0], days[-1]
+    since = first.day if first.month == last.month else f"{first.day} {first:%B}" if first.year == last.year else f"{first.day} {first:%B %Y}"
+    return ("" if first == last else f"{since} to ") + f"{last.day} {last:%B %Y}"
 
 
 # --- what's in them -----------------------------------------------------------
@@ -120,8 +140,7 @@ def summary(days):
     return clock.spoken(sum(worked)), f"on {len(worked)} day{'' if len(worked) == 1 else 's'}"
 
 
-def week_lines(start, coloured=False):
-    dates = [start + DAY * i for i in range(7)]
+def week_lines(dates, coloured=False):
     days = [minutes_on(day) for day in dates]
     days = days if coloured else lump(days)
     if not (total := together(days)):
@@ -137,20 +156,17 @@ def week_lines(start, coloured=False):
     return lines
 
 
-def month_lines(first, coloured=False):
+def month_lines(dates, coloured=False):
     """The projects, and a calendar. Everybody can read one."""
-    dates = [first + DAY * i for i in range(calendar.monthrange(first.year, first.month)[1])]
     found = dict(zip(dates, map(minutes_on, dates)))
     days = list(found.values()) if coloured else lump(list(found.values()))
     if not (total := together(days)):
         return []
     colours = projects.load() if coloured else {}
     lines = [*sliders(total, painter(list(total), coloured)), "", " " * 9 + "".join(f"{name:^8}" for name in calendar.day_abbr).rstrip()]
-    for start in dict.fromkeys(map(monday, dates)):
-        week = [start + DAY * i for i in range(7)]
-        own = [day for day in week if day in found]
+    for own in dict.fromkeys(map(week_in_month, dates)):
         row = f"{own[0].day:>2}" + (f" to {own[-1].day:<2} " if len(own) > 1 else " " * 7)
-        for day in week:
+        for day in week_of(own[0]):
             minutes = found.get(day)
             cell = f"{clock.spoken(sum(minutes.values())) if minutes else '·' if day in found else '':^8}"
             row += projects.paint(cell, colours.get(max(minutes, key=minutes.get))) if minutes else cell
@@ -162,33 +178,47 @@ def month_lines(first, coloured=False):
 # --- the files ----------------------------------------------------------------
 
 
-def write(path, title, days, lines):
-    """Without any lines there's nothing in it anymore, so then it goes"""
+def write(path, title, days, lines, stamp):
+    """Without any lines there's nothing in it, so then it goes"""
     if not lines:
         path.unlink(missing_ok=True)
         return
-    total, on = summary(days)
-    if not page.write(path, "\n\n".join([f"# {title}", f"**{total}** {on}", "\n".join(["```text", *lines, "```"])]) + "\n"):
-        os.utime(path)  # it's up to date, so there's no need to look at it the next time
+    total, on = summary([minutes_on(day) for day in days])
+    page.write(path, "\n\n".join([f"# {title}", f"**{total}** {on}", "\n".join(["```text", *lines, "```"])]) + "\n", stamp)
 
 
-def write_week(start):
-    write(week_path(start), week_name(start), [minutes_on(start + DAY * i) for i in range(7)], week_lines(start))
+def changed_at(file):
+    """A page or its folder. This also notices a page from a backup, that has its old date. 0 if it isn't there."""
+    try:
+        return file.stat().st_ctime_ns
+    except FileNotFoundError:
+        return 0
 
 
-def write_month(first):
-    days = [minutes_on(first + DAY * i) for i in range(calendar.monthrange(first.year, first.month)[1])]
-    write(month_path(first), f"{first:%B %Y}", days, month_lines(first))
+def up_to_date(path, changed):
+    """A report has the time of the newest change in the pages of its month, but it was written after that. So if a page
+    changes, comes or goes, or if git or somebody else writes in the report, this isn't true anymore."""
+    try:
+        found = path.stat()
+    except FileNotFoundError:
+        return False
+    return found.st_mtime_ns == changed < found.st_ctime_ns  # git can write a page and a report at the same moment
 
 
 def refresh():
-    """Write those that are older than the page of one of their days"""
-    newest = {}
-    for day in page.days():
-        changed = page.path_of(day).stat().st_mtime
-        for report in ((week_path, write_week, monday(day)), (month_path, write_month, day.replace(day=1))):
-            newest[report] = max(newest.get(report, 0), changed)
-    for (path_of, write_it, start), changed in newest.items():
-        path = path_of(start)
-        if not path.exists() or path.stat().st_mtime < changed:
-            write_it(start)
+    """Make those again that aren't up to date, and take away those without a page."""
+    ours = set()
+    for first, days in itertools.groupby(page.days(), lambda day: day.replace(day=1)):
+        days = list(days)
+        pages = [page.path_of(day) for day in days]
+        changed = max(map(changed_at, (pages[0].parent, *pages)))
+        reports = [(week_path(week), week_name(week), week, week_lines) for week in dict.fromkeys(map(week_in_month, days))]
+        for path, title, dates, draw in (*reports, (month_path(first), f"{first:%B %Y}", month_of(first), month_lines)):
+            ours.add(path)
+            if not up_to_date(path, changed):
+                write(path, title, dates, draw(dates), changed)
+    for path in REPORT.glob("[0-9]*/[0-9]*/*.md"):
+        if path not in ours and NAMED.fullmatch(path.name):
+            with contextlib.suppress(FileNotFoundError):  # another show was first
+                if WRITTEN.fullmatch(path.read_text(encoding="utf-8", errors="replace")):  # you didn't write in it
+                    path.unlink()

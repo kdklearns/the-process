@@ -43,10 +43,10 @@ def names():
 
 
 def meant(words):
-    """("day", date), ("week", monday), ("month", its first day) or ("all", None)"""
+    """("day", date), ("week", its seven days), ("month", its first day) or ("all", None)"""
     today, text = clock.today(), " ".join(words).lower().removesuffix(".md").replace("_", " ").strip()
     simple = {"": ("all", None), "all": ("all", None), "today": ("day", today), "yesterday": ("day", today - DAY),
-              "week": ("week", report.monday(today)), "this week": ("week", report.monday(today))}
+              "week": ("week", report.week_of(today)), "this week": ("week", report.week_of(today))}
     if text in simple:
         return simple[text]
     found = re.fullmatch(r"(?:(\d{1,2})(?:st|nd|rd|th)? )?([a-z]{3,9})(?: (\d{2}|\d{4}))?", text)
@@ -170,39 +170,27 @@ def revise_next():
     return ", ".join(f"{place.title}" + (f" ({date})" if date else "") for date, place in find.neglected(questions)[:3])
 
 
-def show_report(name, days, lines):
-    if not lines:
-        die(f"there's nothing in {name} yet. {EXAMPLES}")
-    total, on = report.summary(days)
+def show_report(name, days, draw):
     coloured = sys.stdout.isatty()
+    if not (lines := draw(days, coloured)):
+        die(f"there's nothing in {name} yet. {EXAMPLES}")
+    total, on = report.summary([report.minutes_on(day) for day in days])
     print(f"\033[1m{name}: {total}\033[0m {on}\n" if coloured else f"{name}: {total} {on}\n")
     print("\n".join(lines))
-
-
-def show_week(start):
-    report.write_week(start)
-    show_report(report.week_name(start), [report.minutes_on(start + DAY * i) for i in range(7)],
-                report.week_lines(start, coloured=sys.stdout.isatty()))
-
-
-def show_month(first):
-    report.write_month(first)
-    days = [report.minutes_on(first + DAY * i) for i in range(31) if (first + DAY * i).month == first.month]
-    show_report(f"{first:%B %Y}", days, report.month_lines(first, coloured=sys.stdout.isatty()))
 
 
 def choose(month):
     """Pick a month, one of its weeks or one of its days. All of them if month is None."""
     colours, today, rows, spent = projects.load(), clock.today(), [], {}
 
-    def row(name, days, file, show, start, bar=False):
+    def row(name, days, file, show, when, bar=False):
         spent.update({day: report.minutes_on(day) for day in days if day not in spent})
         minutes = report.together(spent[day] for day in days)
         rest = ""
         if minutes:
             rest = "".join(projects.paint("█" * size, colours.get(project)) for project, size in report.cells(minutes, 30).items()) if bar \
                 else report.summary([spent[day] for day in days])[1]
-        rows.append((name, clock.spoken(sum(minutes.values())) if minutes else "", rest, file, show, start))
+        rows.append((name, clock.spoken(sum(minutes.values())) if minutes else "", rest, file, show, when))
 
     if month is None:
         row(f"today, {today:%a} {today.day} {today:%B}", [today], page.path_of(today), "day", today, bar=True)
@@ -212,9 +200,9 @@ def choose(month):
     for first in dict.fromkeys(day.replace(day=1) for day in days):
         of_month = [day for day in days if day.replace(day=1) == first]
         row(f"{first:%B %Y}", of_month, report.month_path(first), "month", first)
-        for start in dict.fromkeys(map(report.monday, of_month)):
-            row(f"  {report.week_name(start)}", [start + DAY * i for i in range(7)], report.week_path(start), "week", start)
-            for day in (day for day in of_month if report.monday(day) == start):
+        for week in dict.fromkeys(map(report.week_in_month, of_month)):
+            row(f"  {report.week_name(week)}", week, report.week_path(week), "week", week)
+            for day in (day for day in of_month if day in week):
                 row(f"    {day:%a} {day.day} {day:%B}", [day], page.path_of(day), "day", day, bar=True)
     width, times = max(len(name) for name, *_ in rows), max(len(total) for _, total, *_ in rows)
     lines = [(f"{name:<{width}}  {total:>{times}}  {rest}".rstrip(), file) for name, total, rest, file, *_ in rows]
@@ -253,11 +241,16 @@ def main():
     if sys.argv[1:2] == ["--repaint"] and len(sys.argv) == 3:
         return repaint(sys.argv[2], now)
     _, words = arguments(__doc__, names=lambda flags: names())
-    what, date = meant(words)
+    what, when = meant(words)
     catch_up(now)
     if what == "all" or what == "month":
-        what, date = choose(date)
-    {"day": lambda: show_day(date, now), "week": lambda: show_week(date), "month": lambda: show_month(date)}[what]()
+        what, when = choose(when)
+    if what == "day":
+        show_day(when, now)
+    elif what == "week":
+        show_report(report.week_name(when), when, report.week_lines)
+    else:
+        show_report(f"{when:%B %Y}", report.month_of(when), report.month_lines)
 
 
 if __name__ == "__main__":
