@@ -9,9 +9,9 @@ Essentially, it's `type(module): what`
 | `fix`      | something wrong which works now: an old solution, or a tool                    |
 | `test`     | added or modified a question's `Test.java`                                     |
 | `notes`    | wrote an approach, gotchas or handwrote a note                                 |
-| `refactor` | renamed or tidied some code                                                    |
+| `refactor` | renamed or tidied code or folders                                              |
 | `stats`    | formulated or updated an `attempts.md`, for example after `run -c` on old code |
-| `log`      | added a daily log                                                              |
+| `log`      | added a day's page, or a week's or month's report                              |
 | `tools`    | a command is new or works differently, with its tests and saved cases          |
 
 
