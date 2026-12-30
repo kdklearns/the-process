@@ -11,7 +11,8 @@ show                   pick from everything
 
 Pages are in journal/log, weeks and months in journal/report. show paints them from what Ctrl+T,
 track, run and submit wrote down, also for days you forgot. What you write in a page stays there.
-Open an older day again, and its page gets what came later, like a complexity.
+Your note and the complexity are in attempts.md too. Change them in one, and the other follows.
+Open an older day again, and its page gets what came later, like another try.
 On the picture, e opens the exact times, for when one is wrong.
 """
 
@@ -24,8 +25,9 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True  # no __pycache__ in the repo
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
-from clockme import clock, page, projects, report
+from clockme import clock, notes, page, projects, report
 from command import arguments, die, pick, run, say
+from leet import attempts
 
 MONTHS = [datetime.date(2000, month, 1).strftime("%B").lower() for month in range(1, 13)]
 EXAMPLES = "Like: show today, show 14 nov, show week, show november"
@@ -91,7 +93,7 @@ def catch_up(now):
             if day == today or not new or page.merge(there, new) != there:
                 page.update(day, new)
         except page.Unreadable as error:
-            say(error)
+            page.complain(str(error))
     if today not in found and page.path_of(today).exists():
         page.update(today, [])
     report.refresh()
@@ -99,17 +101,8 @@ def catch_up(now):
 
 def handed_in(since):
     """{day: titles of the questions you handed in}, from that day on"""
-    from leet import attempts
-    from neetcode import problems as nc
-    found, morning = {}, clock.morning(since)
-    for problem in nc.load_problems():
-        file = attempts.path_of(problem)
-        try:
-            if file.stat().st_mtime < morning.timestamp():
-                continue
-            text = file.read_text(encoding="utf-8", errors="replace")
-        except OSError:
-            continue
+    found = {}
+    for problem, text in attempts.texts(clock.morning(since).timestamp()):
         for when in re.findall(r"^\| *\d+ \| (\d{4}-\d\d-\d\d \d\d:\d\d) \|", text, re.M):
             if (day := clock.day_of(datetime.datetime.fromisoformat(when))) >= since:
                 found.setdefault(day, set()).add(problem.title)
@@ -121,33 +114,28 @@ def handed_in(since):
 
 def show_day(day, now):
     path, there = page.path_of(day), page.entries_of(day)
-    new, made_today = page.from_clock(clock.around(day), now).get(day, []), None
+    new = page.from_clock(clock.around(day), now).get(day, [])
     if not path.exists() or page.merge(there, new) != there:
         page.update(day, new)
         report.refresh()
     elif day != clock.today():  # which has just been painted
-        made_today = page.attempts_on(day)
         try:
-            if page.fill_in(day, made_today):
+            if page.fill_in(day, page.attempts_on(day)):
                 report.refresh()
         except OSError as error:  # you can still read it
             say(error)
+    problem = notes.look_around(day, ask=sys.stdout.isatty())
     if not path.exists():
         nothing_on(day)
-    given = {}
-    try:
-        given = page.hand_over(day, made_today=made_today)
-    except OSError as error:  # you can still read it
-        say(error)
     if not sys.stdout.isatty():
         print(page.cut(path.read_text(encoding="utf-8"))[0].rstrip("\n"))
         return
     ask_where(path)
     import editor
-    data = {"colours": projects.load(), "show": str(Path(__file__).resolve()), "given": json.dumps(given)}
+    data = {"colours": projects.load()}
     if day == clock.today():
         data["below"] = revise_next()
-    editor.show(path, path.parent, view="clockme/view.lua", data=data)
+    editor.show(path, path.parent, view="clockme/view.lua", data=data, say=problem)
 
 
 def nothing_on(day):
@@ -217,22 +205,42 @@ def choose(month):
     return rows[pick("Enter opens a day, and prints a week or a month", lines, below=True, colours=True)[0]][4:]
 
 
-# --- for view.lua -------------------------------------------------------------
+# --- for editor.lua -----------------------------------------------------------
 
 
-def repaint(path, now):
-    """After :w in a page. What comes in: its exact times as they were, so what you took away doesn't come back, and
-    a last line with the notes it has given to attempts.md. Prints that line for the next time."""
-    path = Path(path).resolve()
-    day = page.day_of(path) or die(f"{path.name} isn't the page of a day")
+def saved(now):
+    """After :w in nvim. What comes in are the pages and the attempts.md that you changed, as you saw them before that."""
+    files, before = {Path(path).resolve(): text for path, text in json.load(sys.stdin).items()}, {}
+    problems = {attempts.path_of(problem): problem for problem, _ in attempts.files()}
+    for path in sorted(files, key=lambda path: path in problems):
+        if path in problems:
+            found = notes.saved_attempts(problems[path], files[path])
+        else:
+            found = {day: notes.saved_page(day, files[path])} if (day := page.day_of(path)) else {}
+        for day, noted in found.items():
+            titles = before.setdefault(day, {})
+            for title, note in noted.items():
+                titles.setdefault(title, {}).update(note)
+    said = []
+    for day, noted in before.items():
+        repaint(day, files.get(page.path_of(day)), now)
+        said.append(notes.agree(day, before=noted))
+    if any(said):
+        say("\n".join(filter(None, said)))
+    report.refresh()
+
+
+def repaint(day, was, now):
+    """`was` is this page before you changed it, or None if you only changed an attempts.md"""
+    if was is None:
+        page.update(day, []) if day == clock.today() else page.fill_in(day, page.attempts_on(day))
+        return
     there = {entry.start for entry in page.entries_of(day)}  # stops here if there's a time that can't be right
-    times = sys.stdin.read().rstrip("\n").split("\n")
-    given = times.pop() if times[-1].startswith("{") else "{}"
     try:
-        before = page.entries_in(times, day)
+        before = page.entries_in(page.cut(was)[1], day)
     except page.Unreadable:
         before = None  # they were wrong, and that's what you've just corrected
-    gone = {entry.start for entry in before or []} - there
+    gone = {entry.start for entry in before or []} - there  # a time that you took away doesn't come back
     bursts = clock.around(day)
     if dropped := [burst for burst in bursts if clock.local(burst.start).replace(microsecond=0) in gone]:
         clock.add(*((now, "drop", burst.stamp) for burst in dropped))
@@ -240,22 +248,21 @@ def repaint(path, now):
         if not clock.running(clock.recent()):
             clock.tell_prompt()
     page.update(day, page.from_clock(bursts, now).get(day, []), before)
-    print(json.dumps(page.hand_over(day, json.loads(given))))
-    report.refresh()
 
 
 def main():
     now = time.time()
-    if sys.argv[1:2] == ["--repaint"] and len(sys.argv) == 3:
-        return repaint(sys.argv[2], now)
+    if sys.argv[1:] == ["--saved"]:
+        return saved(now)
     _, words = arguments(__doc__, names=lambda flags: names())
     what, when = meant(words)
     catch_up(now)
     if what == "all" or what == "month":
         what, when = choose(when)
     if what == "day":
-        show_day(when, now)
-    elif what == "week":
+        return show_day(when, now)
+    notes.look_around(ask=sys.stdout.isatty())
+    if what == "week":
         show_report(report.week_name(when), when, report.week_lines)
     else:
         show_report(f"{when:%B %Y}", report.month_of(when), report.month_lines)

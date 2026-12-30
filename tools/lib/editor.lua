@@ -26,10 +26,59 @@ local first_panes, landing = vim.env.DSA_PANES, vim.env.DSA_LAND
 vim.env.DSA_PANES, vim.env.DSA_LAND, vim.env.DSA_EDITOR = nil, nil, nil
 
 -- At the bottom of the screen, until something else is there
-local function hint(text)
+local function hint(text, group)
   vim.schedule(function()
-    api.nvim_echo({ { text:sub(1, vim.o.columns - 12), 'Comment' } }, false, {})
+    api.nvim_echo({ { fn.strcharpart(text:match('[^\n]*'), 0, vim.o.columns - 12), group or 'Comment' } }, false, {})
   end)
+end
+
+-- --- your notes --------------------------------------------------------------
+--
+-- What you write about a question is in its attempts.md and on the page of that day. After you save one of
+-- them, show does the same to the other. It gets the text as you saw it, and then it knows what you changed.
+
+local seen = {} -- per buffer: its text when you opened or saved it
+
+local function text_of(buf)
+  return table.concat(api.nvim_buf_get_lines(buf, 0, -1, false), '\n')
+end
+
+local function see(buf)
+  local name = api.nvim_buf_get_name(buf)
+  if vim.startswith(name, repo .. 'journal/log/') or vim.startswith(name, repo) and vim.endswith(name, '/attempts.md') then
+    seen[buf] = text_of(buf)
+  end
+end
+
+local function saved(buf)
+  if not seen[buf] then
+    return
+  end
+  local before, now = {}, {}
+  for one, text in pairs(seen) do
+    local changed = vim.bo[one].modified
+    if changed then -- show writes this file too. If you were still typing in there, nvim wouldn't know which one to keep
+      api.nvim_buf_call(one, function()
+        vim.cmd('silent! write')
+      end)
+    end
+    if one == buf or changed and not vim.bo[one].modified then
+      before[api.nvim_buf_get_name(one)], now[one] = text, text_of(one)
+    end
+  end
+  local show = { fn.fnamemodify(lib, ':h') .. '/bin/show', '--saved' }
+  local done = vim.system(show, { text = true, stdin = vim.json.encode(before) }):wait(20000)
+  if done.code ~= 0 then
+    vim.schedule(function()
+      api.nvim_echo({ { vim.trim(done.stderr ~= '' and done.stderr or 'show took too long, so only this file is saved') } }, true, { err = true })
+    end)
+  else
+    seen = vim.tbl_extend('force', seen, now)
+    if done.stderr ~= '' then -- it's done, but there's something you should know
+      hint(done.stderr, 'WarningMsg')
+    end
+  end
+  vim.cmd('silent! checktime')
 end
 
 -- --- the terminal ------------------------------------------------------------
@@ -49,8 +98,8 @@ local function save()
       api.nvim_buf_call(buf, function()
         vim.cmd('silent! write')
       end)
-      if not vim.bo[buf].modified then -- nvim tells nobody, because this runs in an autocmd. A page of show has to know
-        pcall(api.nvim_exec_autocmds, 'BufWritePost', { group = 'dsa_page_' .. buf, buffer = buf })
+      if not vim.bo[buf].modified then
+        saved(buf) -- nvim doesn't say so itself, because this runs in an autocmd
       end
     end
   end
@@ -212,6 +261,17 @@ local function set_up()
       vim.cmd('silent! checktime')
     end)
   end)
+  on({ 'BufReadPost', 'FileChangedShellPost' }, function(event)
+    see(event.buf)
+  end)
+  on('BufWritePost', function(event)
+    if event.match == api.nvim_buf_get_name(event.buf) then -- and not :w another-file
+      saved(event.buf)
+    end
+  end)
+  on('BufUnload', function(event)
+    seen[event.buf] = nil
+  end)
   on('BufNewFile', function(event)
     local text = new_files[fn.fnamemodify(event.file, ':p')]
     if text then
@@ -309,8 +369,8 @@ function M.lay_out(panes)
   if panes.stopwatch then
     stopwatch.attach(panes.stopwatch)
   end
-  hint('Ctrl+/: terminal' .. (panes.other and '   Ctrl+6: ' .. fn.fnamemodify(panes.other, ':t') or '')
-    .. (panes.stopwatch and '   Ctrl+T: stopwatch' or ''))
+  hint(panes.say or 'Ctrl+/: terminal' .. (panes.other and '   Ctrl+6: ' .. fn.fnamemodify(panes.other, ':t') or '')
+    .. (panes.stopwatch and '   Ctrl+T: stopwatch' or ''), panes.say and 'WarningMsg')
 end
 
 -- For the views: nvim hides the brackets of [15m, 20m], because in Markdown that could be a link.

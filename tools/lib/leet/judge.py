@@ -420,25 +420,30 @@ def ask_for_a_note(place, file, number):
     one goes under this attempt, and on the page of the day. If the question isn't on that yet, show takes it along."""
     if not (sys.stdin.isatty() and sys.stdout.isatty()):
         return
-    from clockme import page  # not at the top, because nothing else in here needs it
+    from clockme import notes, page  # not at the top, because nothing else in here needs them
+
+    def save(*steps):
+        for step in steps:
+            try:
+                step()
+            except (OSError, SystemExit) as error:  # it was accepted, whatever is wrong with a file
+                say(error)
+
+    save(lambda: notes.about(place.problem))  # what you changed in another editor comes first
     *before, this = attempts.load(place.problem)[2][:number]
     day = page.day_of_attempt(this)
     title = page.title_of(place, file, day)
     names = {place.label(file)} | ({"website"} if place.solutions == [file] else set())  # which doesn't say what it was
-    earlier = next((a for a in reversed(before) if a.code in names and a.accepted and attempts.note_of(a)), None)
-    there, here = attempts.note_of(earlier) if earlier else [], page.note_on(day, title)
-    shown = here or there
-    typed, saving = ask(" ".join(" ".join(shown).split())), [lambda: page.hand_over(day)]
-    if typed:
-        rest = [line for line in there if line not in shown]  # you haven't seen those, so they stay
-        moved = [(earlier, there, rest)] if earlier and page.day_of_attempt(earlier) == day else []  # another day keeps its own
-        saving[:0] = [lambda: attempts.change_notes(place.problem, [*moved, (this, [], [typed])]),
-                      lambda: page.change_note(day, title, here, [typed])]
-    for save in saving:
-        try:
-            save()
-        except (OSError, SystemExit) as error:  # it was accepted, whatever is wrong with a file
-            say(error)
+    noted = [(a, note) for a in before if a.code in names and (note := attempts.note_of(a))]
+    earlier = next(((a, note) for a, note in reversed(noted) if a.accepted), None)
+    gist = notes.gist_on_page(day, title) or (attempts.gist(earlier[0].details.split("\n"), earlier[1]) if earlier else [])
+    if typed := ask(" ".join(" ".join(gist).split())):
+        # It takes the place of what you've just seen. The rest stays, and so does the note of another day
+        put = lambda note, instead=[typed]: attempts.follow([note], gist, instead)[0]
+        changes = [(a, note, put(note, [])) for a, note in noted if page.day_of_attempt(a) == day]
+        mine = attempts.note_of(this)
+        save(lambda: attempts.change_notes(place.problem, [*changes, (this, mine, put(mine))]), lambda: page.change_note(day, title, put))
+    save(lambda: notes.agree(day))
 
 
 def ask(note):

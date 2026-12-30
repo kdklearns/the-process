@@ -1,8 +1,7 @@
 -- Loaded by editor.lua for show: paints the page of a day in the colours of your projects. The
 -- file itself has none, because Markdown doesn't.
 --
--- data: colours = project -> #a6d189, below = what stands under the page, show = the command, given =
--- the notes that show copied from this page to attempts.md. It wants that back after :w
+-- data: colours = project -> #a6d189, below = what stands under the page
 
 local api, fn = vim.api, vim.fn
 local ns = api.nvim_create_namespace('dsa_page')
@@ -24,8 +23,6 @@ end
 return function(data)
   local buf, win = api.nvim_get_current_buf(), api.nvim_get_current_win()
   local groups, picture, times = {}, {}, {} -- the first and last line of the picture, and of the exact times
-  local before -- the exact times, as they were painted
-  vim.b[buf].dsa_given = vim.b[buf].dsa_given or data.given
 
   for name, colour in pairs(data.colours) do
     groups[name] = 'DsaProject' .. vim.tbl_count(groups)
@@ -120,15 +117,9 @@ return function(data)
     end
   end
 
-  -- What's in there now. After you save, show compares it with what was there before.
-  local function read_times()
-    return times[2] and api.nvim_buf_get_lines(buf, times[1], times[2] - 1, false) or {}
-  end
-
   local function fresh()
     paint()
     fold()
-    before = read_times()
   end
 
   fresh()
@@ -146,22 +137,4 @@ return function(data)
   local group = api.nvim_create_augroup('dsa_page_' .. buf, {})
   api.nvim_create_autocmd({ 'TextChanged', 'InsertLeave' }, { group = group, buffer = buf, callback = paint })
   api.nvim_create_autocmd({ 'BufReadPost', 'FileChangedShellPost' }, { group = group, buffer = buf, callback = vim.schedule_wrap(fresh) })
-  api.nvim_create_autocmd('BufWritePost', {
-    group = group,
-    buffer = buf,
-    callback = function()
-      paint()
-      local now = read_times()
-      local sent = vim.list_extend(vim.list_slice(before), { vim.b[buf].dsa_given })
-      local done = vim.system({ data.show, '--repaint', api.nvim_buf_get_name(buf) }, { text = true, stdin = sent }):wait(20000)
-      if done.code == 0 then
-        before, vim.b[buf].dsa_given = now, vim.trim(done.stdout)
-      else
-        vim.schedule(function()
-          api.nvim_echo({ { vim.trim(done.stderr ~= '' and done.stderr or 'show took too long, so the page is as you wrote it') } }, true, { err = true })
-        end)
-      end
-      vim.cmd('silent! checktime')
-    end,
-  })
 end

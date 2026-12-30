@@ -1,10 +1,13 @@
 """attempts.md: the file itself. The same functions write it for run -l, submit and stats."""
 
 import datetime
+import itertools
 import json
 import re
 import subprocess
 import sys
+import time
+from collections import Counter
 
 from harness import REPO, TestCase, dice
 
@@ -226,9 +229,9 @@ class Notes(Attempts):
         made = self.made
         self.module.change_notes(self.problem, [(made[number - 1], old, new) for number, old, new in changes])
 
-    def without_note(self, details):
+    def from_the_tools(self, details):
         lines = details.split("\n")
-        return [line for i, line in enumerate(lines) if line and i not in self.module.quote(lines)[0]]
+        return [lines[i] for i in sorted(self.module.ours(lines)) if lines[i]]
 
     def test_a_note_goes_under_its_attempt(self):
         self.add(WRONG, FIRST)
@@ -241,25 +244,34 @@ class Notes(Attempts):
         self.add(PASSED)  # and it stays there
         self.assertEqual(self.notes, [["forgot | duplicates"], ["Aha! 🙄 `r_max` > *l_max*"], []])
 
-    def test_only_your_own_words_are_notes(self):
+    def test_all_your_own_words_are_your_note(self):
+        """With or without > in front, but nothing that the tools put there"""
         code = "class Solution {\n/*\n> no note\n*/\n}"
         self.add(WRONG, code, details=self.module.block([("Printed", "> not this either"), ("Got", "a\n> nor this")]))
         self.assertEqual(self.notes, [[]])
         self.path.write_text(self.file + "\n>\n> mine\n>and this\n>\n>   - indented  \n>\n\nno quote\n")
-        self.assertEqual(self.notes, [["mine", "and this", "", "  - indented"]])
+        self.assertEqual(self.notes, [["mine", "and this", "", "  - indented", "", "", "no quote"]])
 
-    def test_another_one_takes_its_place(self):
-        """Whatever you wrote around it stays, to the letter."""
+    def test_only_what_you_changed_is_written(self):
+        """The rest stays as you wrote it, to the letter."""
         self.add(WRONG, FIRST)
-        around = "above it\n\n%s\n\n- a list\n\n```java\n> not mine\n```\nbelow it"
-        self.path.write_text(self.file + "\n" + around % "> one\n>\n> two" + "\n")
+        yours = "above it\n\n> one\n>\n> two\n\n- a list\n\n```java\n> int a;\n```\nbelow it"
+        self.path.write_text(self.file + f"\n{yours}\n")
         before = self.file
-        for note in (["three"], ["four", "", "- five"], ["one", "", "two"]):
-            old = self.notes[0]
-            self.change((1, old, note))
+        note = ["above it", "", "one", "", "two", "", "- a list", "", "```java", "> int a;", "```", "below it"]
+        self.assertEqual(self.notes, [note])
+        for was, now, written in (("two", "2", ("> two", "> 2")), ("- a list", "- a map", ("- a list", "> - a map")), ("below it", "", ("\nbelow it", "")),
+                                  ("one", "one\nand a half", ("> one", "> one\n> and a half"))):
+            new = "\n".join(note).replace(was, now).rstrip("\n").split("\n")
+            self.change((1, note, new))
+            self.assertEqual(self.notes, [new])
+            self.assertEqual(self.file, before.replace(yours, yours.replace(*written)))
+            self.change((1, new, note))
             self.assertEqual(self.notes, [note])
-            self.assertIn("\n\n" + around % "\n".join(f"> {line}".rstrip() for line in note) + "\n", self.file)
-        self.assertEqual(self.file, before)
+            self.path.write_text(before)
+        self.change((1, note, [line.replace("int a;", "int b;") for line in note]))  # in a block of code, a > would be part of it
+        self.assertEqual(self.notes, [[line.replace("int a;", "int b;") for line in note]])
+        self.assertIn("\n> ```java\n> > int b;\n> ```\n", self.file)
 
     def test_moving_it_to_a_later_attempt(self):
         """Also between two that look the same: submitted twice within a minute."""
@@ -313,25 +325,98 @@ class Notes(Attempts):
         die = dice(11)
         words = ("text {}", "- item {}", "> quote {}", "    code {};", "", "", "```", "```java", "~~~", "## {}: heading", "| {} | b |", "日本語 🙄 {}", "T.C. O({})",
                  "**The code that failed**", "\ttab {}  ", "<b>{}</b>", "---")
-        def some(most):
-            return [die.choice(words).format(die.randrange(100)) for _ in range(die.randrange(most))]
+        tools = ("[On LeetCode](https://leetcode.com/problems/two-sum/submissions/{}/)", "T.C. O({})", "*Same code as the next attempt.*", "**What fixed it**\n\n```diff\n-a\n+{}\n```",
+                 "**The code that failed**\n\n````java\n> {}\n```\n````", "```text\nInput: {}\n\n> no note\n```")
+        def some(most, of=words):
+            return [die.choice(of).format(die.randrange(100)) for _ in range(die.randrange(most))]
         for _ in range(8):
             self.add(die.choice((WRONG, ACCEPTED, PASSED)), die.choice(("", FIRST, SECOND)))
         for turn in range(400):
             number, new = die.randrange(1, 9), self.module.trimmed(some(5))
             if turn % 5 == 0:  # something else of yours under it, with its fences closed
                 above, below, made = self.module.load(self.problem)
-                text = [line for line in some(8) if not line.startswith(("```", "~~~", "##"))] + die.choice(([], ["```text", "> no note", "```"]))
-                made[number - 1].details = "\n".join(text).strip("\n")
+                text = [line for line in some(8) if not line.startswith(("```", "~~~", "##", "T.C."))] + die.choice(([], ["```java", "> in a block", "```"]))
+                parts = ["\n".join(text), *some(4, of=tools)]
+                die.shuffle(parts)
+                made[number - 1].details = "\n\n".join(parts).strip("\n")
                 self.module.save(self.problem, above, below, made)
             before, old = self.made, self.notes
             self.change((number, old[number - 1], new))
             after = self.made
             with self.subTest(turn=turn, old=before[number - 1].details, new=new):
                 self.assertEqual(self.notes, [new if i == number else note for i, note in enumerate(old, 1)])
-                self.assertEqual(*(self.without_note(attempt.details) for attempt in (before[number - 1], after[number - 1])))
+                self.assertEqual(*(self.from_the_tools(attempt.details) for attempt in (before[number - 1], after[number - 1])))
                 self.assertEqual([a.details for i, a in enumerate(after, 1) if i != number], [a.details for i, a in enumerate(before, 1) if i != number])
                 self.assertEqual([(a.when, a.result, a.cases) for a in after], [(a.when, a.result, a.cases) for a in before])
+
+
+class Following(Attempts):
+    """A note changed in one file, and the other one follows. Here `notes` are those under the attempts, or the one on the page."""
+
+    def some(self, die, lines, most):
+        return self.module.trimmed(die.choice(lines) for _ in range(die.randint(0, most)))
+
+    def test_every_change_there_is(self):
+        """Thousands of notes from a few words, so the same line is in there twice, in one file or in both. What only this file had
+        stays, and no line goes to another attempt."""
+        die, count = dice(21), lambda lines: Counter(filter(None, lines))
+        for _ in range(20000):
+            notes = [self.some(die, ["a", "b", "c", "  d", ""], 4) for _ in range(die.randint(1, 3))]
+            flat = sum(notes, [])
+            was = flat if die.random() < 0.6 else self.module.trimmed(line for line in flat if die.random() < 0.8) if die.random() < 0.6 else self.some(die, ["a", "b", "e", ""], 4)
+            here = list(was)
+            for _ in range(die.randint(0, 3)):
+                at = die.randint(0, len(here))
+                here[at:at + die.randint(0, 2)] = self.some(die, ["a", "b", "new", "newer", ""], 2)
+            here, best = self.module.trimmed(here), die.randrange(len(notes))
+            after = self.module.follow(notes, was, here, best)
+            there, before, now, then = map(count, (flat, was, here, sum(after, [])))
+            with self.subTest(notes=notes, was=was, here=here, best=best, after=after):
+                self.assertEqual(after, [self.module.trimmed(note) for note in after])
+                if here == was:
+                    self.assertEqual(after, notes)
+                if len(notes) == 1 and was == flat:
+                    self.assertEqual(after, [here])  # to the letter
+                for line in {*there, *before, *now}:
+                    if there[line] >= before[line]:  # less than that: you took it out of this file too
+                        gone, new = max(0, before[line] - now[line]), max(0, now[line] - before[line])
+                        self.assertEqual(then[line], there[line] - gone + max(0, new - (there[line] - before[line])), line)
+                for i, (note, new) in enumerate(zip(notes, after)):
+                    for line in {*note} & {*here} - {""}:
+                        if there[line] >= before[line] and not any(line in other for j, other in enumerate(notes) if j != i):
+                            self.assertIn(line, new)
+
+    def test_one_change_is_the_same_change_there(self):
+        """With notes under a few attempts, one line that you change, add, move or take out does just that in its own note."""
+        die = dice(22)
+        for _ in range(5000):
+            count = itertools.count()
+            notes = [[f"line {next(count)}" for _ in range(die.randint(0, 4))] for _ in range(die.randint(1, 4))]
+            if not (full := [i for i, note in enumerate(notes) if note]):
+                continue
+            wanted, mine = [list(note) for note in notes], die.choice(full)
+            at, change = die.randrange(len(notes[mine])), die.choice(("change", "add below", "take out", "move"))
+            if change == "change":  # into one or more, and maybe the next line too
+                wanted[mine][at:at + die.randint(1, 2)] = ["new", "", "and more", "and the end"][:die.choice((1, 3, 4))]
+            elif change == "add below":
+                wanted[mine][at + 1:at + 1] = ["new", "", "and more"][:die.choice((1, 3))]
+            elif change == "take out":
+                del wanted[mine][at]
+            else:
+                wanted[mine].insert(die.randint(0, len(wanted[mine]) - 1), wanted[mine].pop(at))
+            with self.subTest(change=change, notes=notes, wanted=wanted):
+                self.assertEqual(self.module.follow(notes, sum(notes, []), sum(wanted, []), die.randrange(len(notes))), wanted)
+
+    def test_an_empty_line_says_nothing(self):
+        """This note has nothing in common with the other file, except that empty line. Then a new one doesn't go into the middle of it."""
+        self.assertEqual(self.module.follow([["mine", "", "and more"], []], ["theirs", "", "too"], ["theirs", "", "too", "new"], 1), [["mine", "", "and more"], ["new"]])
+
+    def test_a_line_that_is_there_often(self):
+        """3000 lines, all the same. That's the slowest there is."""
+        for lines in (["same"] * 3000, [f"line {i % 700}" for i in range(3000)]):
+            start = time.monotonic()
+            self.assertEqual(self.module.follow([lines[:1500], lines[1500:]], lines, [*lines, "new"]), [lines[:1500], [*lines[1500:], "new"]])
+            self.assertLess(time.monotonic() - start, 5)
 
 
 class Complexity(Attempts):

@@ -251,7 +251,7 @@ The first time a command needs your LeetCode account, it asks for your browser's
 Every `run -l`, `run -c` and `submit` lands in the question's `attempts.md`: the result, the time on your stopwatch, the case that failed, and for accepted ones how your runtime compares with everyone else's. What you submit on the website is added when you open `stats`.
 
 - **Failed attempts keep their code.** Once you try again, it turns into a diff: `-` is what you had, `+` what you changed it to. The one before an accepted submission is called "What fixed it" and shows the whole solution.
-- **Your notes are safe.** Write under an attempt or above the table, and they stay there. The lines with a `>` in front are the note that `submit` shows. Leave the table rows and the `## 3:` headings as they are.
+- **Your notes are safe.** What you write under an attempt is on the page of that day too, see [show](#show). What you write above the table is only here. Leave the table rows and the `## 3:` headings as they are.
 - **It shows your old code**, so don't open it before a revision.
 
 ## track
@@ -284,8 +284,10 @@ One clock for everything that isn't a question. Starting something stops whateve
 `show` paints a page from what `Ctrl+T`, `track`, `run` and `submit` wrote down while you worked. Run it as often as you like. It also paints the days you forgot.
 
 - **What you write in a page stays there.** `show` only changes its own lines: the total and picture at the top, the line under a heading, and the commits.
-- **A note can wait until the evening.** Write it under the question, and `:w` copies it to `attempts.md`. It only adds what's missing there. So to change or delete an older note, do that in both files.
-- **Something came later?** Open that day again, and it's on the page: a complexity where it said `T.C. ?`, a commit, a submission on the website. What the page already said stays, even if your code has changed since. Is a complexity wrong? Correct it in `attempts.md`, or on the page if it isn't in there.
+- **A note can wait until the evening.** Write it under the question. So can the complexity: type it where it says `T.C. ?`.
+- **The page and `attempts.md` say the same.** Change or delete your note or the complexity in one of them, and the other follows. If `show`, `stats` or `solve` opened it, that's right after `:w`. After a plain `nvim attempts.md`, or a change on GitHub, it's at your next `show` or `stats`, whatever you open with that.
+- **Would something get lost?** Then you see both, and pick the one you keep.
+- **Something came later?** Open that day again, and it's on the page: a complexity, a commit, a submission on the website. What the page already said stays, even if your code has changed since.
 - **A time is wrong?** Press `e` on the picture for the exact times, which GitHub doesn't show. Correct or delete a line, and `:w` paints the page again.
 - **The time is red** when it's over the limit: `1h 15m of 25m`.
 - **`no time`** means that you handed something in without `Ctrl+T`.
@@ -382,7 +384,7 @@ tools/
     ├── editor.py     opens nvim. editor.lua does the layout and the terminal
     ├── java.py       compiling and running, also a revision in place of your solution
     ├── stopwatch.py  where your times are kept. stopwatch.lua shows them in nvim
-    ├── clockme/      track and show: the clock, the pages, the reports and their colours
+    ├── clockme/      track and show: the clock, the pages, your notes, the reports and their colours
     ├── neetcode/     the list, the saved cases, and fetching statements, pictures and starter code
     ├── leet/         running and submitting on LeetCode, the judge of run -c, and attempts.md
     └── debug/        the recorder and its screen
@@ -391,6 +393,7 @@ tools/
 - `neetcode/problems.tsv` is the list, in NeetCode's order. Statements come from `~/.local/share/the-process` if `download` put them there, else from LeetCode's public API. Pictures are converted for the terminal once, and kept in `~/.cache/nvim/problem-images`.
 - The stopwatch keeps a tiny file for each solution in `~/.config/the-process/stopwatch`. Only an open nvim counts, so nothing runs in the background.
 - The clock is a text file per month in `~/.config/the-process/clock`. Starting and stopping only add a line to it. So nothing runs in the background here either, and a crash can't undo anything. `clockme/clock.py` explains the lines.
+- `~/.config/the-process/notes.json` has what your pages and `attempts.md` said the last time, so `show` can tell which one you changed. `clockme/notes.py` explains it.
 - `debug` uses the same interface as jdb and IntelliJ. It puts a breakpoint on every line and only reads memory, never calls your code.
 - `compile` does only the first of these two steps, into a folder it throws away. `run` does both:
 

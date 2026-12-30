@@ -2,8 +2,7 @@
 
 show paints it from the clock, attempts.md and git. It only writes the lines that are its own: the
 total and the picture at the top, the line of facts under a heading, and the commits. Everything else
-is yours and stays as it is. What you write under a question goes to attempts.md too, if it isn't
-there yet.
+is yours and stays as it is. What you write under a question is in attempts.md too, see notes.py.
 
 The page of an older day only gets what came later, see fill_in(). Your code and its folders are those
 of now, so about that day the page knows best. Most complexities of the first weeks are nowhere else.
@@ -12,8 +11,11 @@ The exact times are in a comment at the bottom, which GitHub doesn't show. That'
 there counts, also after you changed it, and the clock only adds what's new.
 """
 
+import contextlib
 import datetime
+import functools
 import itertools
+import json
 import os
 import re
 import subprocess
@@ -23,13 +25,14 @@ from dataclasses import dataclass, field
 import find
 import stopwatch
 from clockme import clock, projects
-from command import NAME, ROOT, say
+from command import NAME, ROOT, SETTINGS, say
 from leet import attempts
 from leet.attempts import in_code
 from leet.attempts import width as wide
 from neetcode import problems as nc
 
 LOG = ROOT / "journal/log"
+SEEN = SETTINGS / "notes.json"  # what you had written about each question when show was last done with it
 MONTHS = "JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split()
 COMMENT = "<!-- clock: the exact times. Change one here if it's wrong, and show does the rest."
 ENTRY = re.compile(r"(\d?\d:\d\d(?::\d\d)?)\s+(\d?\d:\d\d(?::\d\d)?)(\+?)\s+(solve|track)\s+(\S+)(?:\s+(\S.*?))?\s*")
@@ -43,7 +46,7 @@ TOTAL = re.compile(rf"\*\*{SPENT}\*\* (?:between \d\d:\d\d and \d\d:\d\d|on the 
 ROW = re.compile(rf"\S+  {SPENT}  \d+%")  # of a project, in the picture
 LANE = re.compile(r"([·▐▌█]+) +((?:\d+h )?\d+m)$")  # of something you did, without its name
 SOLVED = re.compile(r"(?:Easy|Medium|Hard) · (?:(?P<mark>[✓✗]) (?P<tries>\d+) tr(?:y|ies)|not submitted) · "
-                    rf"(?P<time>{SPENT}(?: of (?P<limit>\d+m))?{BURSTS})(?: · (?P<complexity>T\.C\. .*))?")
+                    rf"(?P<time>{SPENT}(?: of (?P<limit>\d+m))?{BURSTS})(?: · (?P<complexity>.+))?")
 TRACKED = re.compile(rf"{SPENT}{BURSTS}")
 COUNTED = r"([A-Z0-9][\w ]*): \d+ (?:question|revision)s?(?:, \d+ (?:solution|revision)s?)*"
 COMMIT = re.compile(r"- `([0-9a-f]{7,40})` ")
@@ -91,6 +94,8 @@ class Thing:
     place: find.Place | None = None
     file: object = None
     attempts: list = field(default_factory=list)
+    last: str = ""  # the complexity that show painted the last time
+    said: str = ""  # and the one it paints now, unless that's yours
 
     @property
     def minutes(self):
@@ -274,28 +279,30 @@ def fit_in(entry, others):
 
 
 def attempts_on(day):
-    """{problem: [(moment, attempt)]}"""
+    """{problem: attempts}"""
     morning, found = clock.morning(day), {}
     night = morning + datetime.timedelta(days=1)
-    for problem in nc.load_problems():
-        file = attempts.path_of(problem)
-        try:
-            if file.stat().st_mtime < morning.timestamp():
-                continue
-            text = file.read_text(encoding="utf-8", errors="replace")
-        except OSError:
-            continue
+    for problem, text in attempts.texts(morning.timestamp()):
         if f"| {day} " not in text and f"| {night.date()} 0" not in text:
             continue
-        try:
-            made = attempts.load(problem)[2]
-        except SystemExit as error:
-            say(error)
-            continue
-        timed = [(datetime.datetime.fromisoformat(attempt.when), attempt) for attempt in made]
-        if today := [(when, attempt) for when, attempt in timed if morning <= when < night]:
-            found[problem] = today
+        if made := [attempt for attempt in readable(problem) if day_of_attempt(attempt) == day]:
+            found[problem] = made
     return found
+
+
+def readable(problem):
+    """The attempts at a question, or none if something is wrong with the file. Then you hear what."""
+    try:
+        return attempts.load(problem)[2]
+    except SystemExit as error:
+        complain(str(error))
+        return []
+
+
+@functools.cache
+def complain(error):
+    """say(), but only once"""
+    say(error)
 
 
 def at_work_on(things, when):
@@ -325,7 +332,8 @@ def things_of(day, entries, made_today):
     for problem, made in made_today.items():
         place = find.Place(problem.dir, problem)
         mine = [thing for thing in solutions if thing.place.dir == place.dir]
-        for when, attempt in made:
+        for attempt in made:
+            when = datetime.datetime.fromisoformat(attempt.when)
             thing = next((t for t in mine if place.label(t.file) == attempt.code), None)
             if not thing and attempt.code == "website":
                 thing = at_work_on(mine, when)
@@ -335,6 +343,9 @@ def things_of(day, entries, made_today):
                 mine.append(thing)
                 found["solve", str(file)] = thing
             thing.attempts.append(attempt)
+    last = seen().get(str(day), {})
+    for thing in found.values():
+        thing.last = last.get(thing.title, {}).get("painted", "")
     return sorted((t for t in found.values() if t.minutes or t.attempts), key=lambda thing: thing.first)
 
 
@@ -380,21 +391,43 @@ def facts_of(thing, before="", past=False):
             time += f" of {limit}"
     said.append(time + (f" [{', '.join(f'{minutes}m' for minutes in bursts)}]" if len(bursts) > 1 else ""))
     if problem and passed:
-        said.append(complexity_of(thing, was and was["complexity"], past))
+        on_page = said_on(before)
+        said.append(complexity_of(thing, on_page, past))
+        thing.said = "" if changed(thing, on_page) else said[-1]
     return " · ".join(said)
 
 
 def complexity_of(thing, page, past):
     """From your last accepted attempt, else your code as it is now, else what the page said already. On a day that's past, the
-    page goes before your code. A ? in it is filled in by the next one that begins the same."""
-    attempt = next((found[0] for attempt in reversed(thing.attempts)
-                    if attempt.passed and (found := attempts.COMPLEXITY.search(attempt.details))), "")
+    page goes before your code. If you changed it on the page yourself, that one goes first, and notes.py takes it to attempts.md.
+    A ? in it is filled in by the next one that begins the same."""
     code = attempts.complexity(thing.file.read_text(encoding="utf-8", errors="replace")) if thing.file.exists() else ""
-    said = "T.C. ?"
-    for one in (attempt, page, code) if past else (attempt, code, page):
+    said, there = attempts.UNKNOWN, said_by(thing)[1]
+    for one in (page, there, code) if changed(thing, page) else (there, page, code) if past else (there, code, page):
         if one and "?" in said and one.startswith(said.partition("?")[0]):
             said = one
     return said
+
+
+def changed(thing, page):
+    """Isn't this complexity what show painted the last time? Then it's yours."""
+    return bool(page and thing.last and page != thing.last)
+
+
+def said_by(thing):
+    """(the attempt that a complexity belongs to, what it says there): the last one that passed, if possible one that has it"""
+    passed = [attempt for attempt in reversed(thing.attempts) if attempt.passed]
+    said = [(attempt, found[0].rstrip()) for attempt in passed if (found := attempts.COMPLEXITY.search(attempt.details))]
+    return next(iter(said), (next((attempt for attempt in passed if attempt.accepted), None), attempts.UNKNOWN))
+
+
+def said_on(line):
+    """The complexity on our line about a question. You can write O(N) there too, or take it away."""
+    found = SOLVED.fullmatch(line.strip())
+    if not found:
+        return ""
+    said = (found["complexity"] or "").strip() or attempts.UNKNOWN
+    return said if said.startswith("T.C. ") else attempts.spelled_out([said]) or f"T.C. {said}"
 
 
 def count(things):
@@ -537,12 +570,11 @@ def with_commits(lines, rows):
 # --- painting it --------------------------------------------------------------
 
 
-def paint(day, text, entries, made_today, before=None):
+def paint(day, text, entries, things, before=None):
     """The page as it should be. `text` is what's there now, or None. `before` are the entries it had when that
     was painted. They tell which lines are ours, because you could write 45m or Linked List: 2 questions too."""
     front, page = split(cut(text)[0]) if text is not None else ("", Part(""))
     past = day < clock.today()
-    things = things_of(day, entries, made_today)
     was = {(thing.project, thing.title): thing for thing in things_of(day, entries if before is None else before, {})}
     gone = was.keys() - {(thing.project, thing.title) for thing in things}  # you took them off the page
     modules = {spelled(thing.place.module) for thing in [*things, *was.values()] if thing.place and thing.place.problem}
@@ -654,7 +686,7 @@ def add_commits(day, page):
         section.lines = lines
 
 
-# --- your notes, which are in attempts.md too -----------------------------------
+# --- what's where on a page -----------------------------------------------------
 
 
 def day_of_attempt(attempt):
@@ -687,69 +719,99 @@ def facts_in(part):
     return next((i for i, (line, code) in enumerate(zip(part, in_code(part))) if not code and SOLVED.fullmatch(line.strip())), None)
 
 
-def written_in(part):
-    """(the numbers of the lines that you wrote under a question, what they say)"""
-    facts, (quoted, _) = facts_in(part), attempts.quote(part)
-    yours = [i for i, line in enumerate(part) if line.strip() and i != facts]
-    at = [i for i in range(yours[0], yours[-1] + 1) if i != facts] if yours else []
-    return at, attempts.trimmed(part[i][1:].removeprefix(" ") if i in quoted else part[i] for i in at)
+def our_line(part):
+    return {facts_in(part)}
 
 
 def note_in(part):
-    """The same for your note, the one thing that submit can change: what has a > in front, or else all of it"""
-    at, note = attempts.quote(part)
-    return (at, note) if at else written_in(part)
+    """What you wrote under a question, line by line"""
+    return attempts.yours(part, our_line)[1]
+
+
+def said_in(part):
+    """The complexity under a question"""
+    return said_on(part[facts_in(part)])
+
+
+def change_note(day, title, changed):
+    """Under a question on the page of that day. `changed` makes the new note of the one that's there now."""
+    lines = lines_of(day)
+    if where := questions(lines).get(title):
+        part = lines[slice(*where)]
+        lines[slice(*where)] = attempts.put(part, our_line, changed(note_in(part)), facts_in(part) + 1)
+        write(path_of(day), "\n".join(lines))
+
+
+def change_complexity(day, title, said):
+    """The one on the page. Nothing else on that line changes."""
+    lines = lines_of(day)
+    if where := questions(lines).get(title):
+        at = where[0] + facts_in(lines[slice(*where)])
+        found = SOLVED.fullmatch(lines[at].strip())
+        lines[at] = f"{found[0][:found.end('time')]} · {said}"
+        write(path_of(day), "\n".join(lines))
+
+
+@functools.cache
+def seen():
+    """{day: {title: {page: your note there, attempts: the one in attempts.md, painted: the complexity on the page, said: the
+    one in attempts.md}}}, as it was the last time. Not everything has to be in there."""
+    try:
+        found = json.loads(SEEN.read_text(encoding="utf-8"))
+        return {day: {title: dict(what) for title, what in titles.items()} for day, titles in found.items()}
+    except (OSError, ValueError, TypeError, AttributeError):  # there's none yet, or it's damaged. Then it starts again
+        return {}
+
+
+def remember(day, now):
+    """{title: what's different, as in seen()}"""
+    known = seen().get(str(day))
+    if known is not None and all(known.get(title, {}) | what == known.get(title) for title, what in now.items()):
+        return
+    SEEN.parent.mkdir(parents=True, exist_ok=True)
+    with attempts.alone(SEEN.parent):
+        seen.cache_clear()  # another show could have written something in the meantime
+        stamp = SEEN.stat().st_mtime_ns if seen() else 0
+        known = seen().setdefault(str(day), {})
+        for title, what in now.items():
+            known[title] = known.get(title, {}) | what
+        write(SEEN, json.dumps(seen(), ensure_ascii=False), stamp)
+
+
+def last_look():
+    """(when show last looked at everything you wrote, what time it is now), both by the clock that files get their time from. The
+    first one is the time of notes.json itself."""
+    if not (SEEN.exists() and seen()):  # there's none yet, or it's damaged
+        write(SEEN, "{}", stamp=0)
+    last = SEEN.stat().st_mtime_ns
+    looked(last)
+    now = SEEN.stat().st_ctime_ns
+    return last if last <= now else 0, now  # if the clock was ahead then, it says nothing
+
+
+def looked(moment):
+    os.utime(SEEN, ns=(moment, moment))
+
+
+def changed_at(file):
+    """This also notices one from a backup, that has its old date. It works for folders too. 0 if it isn't there."""
+    try:
+        return file.stat().st_ctime_ns
+    except FileNotFoundError:
+        return 0
 
 
 def lines_of(day):
     """[] if there's no page, or if it can't be read. show says what's wrong with it."""
     try:
-        text = path_of(day).read_text(encoding="utf-8")
+        return lines_in(path_of(day).read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError):
         return []
+
+
+def lines_in(text):
+    """[] if git left a conflict in this page, because then it says two things at once"""
     return [] if CONFLICT.search(text) else text.split("\n")
-
-
-def note_on(day, title):
-    """Your note under a question on the page of that day, line by line"""
-    lines = lines_of(day)
-    where = questions(lines).get(title)
-    return note_in(lines[slice(*where)])[1] if where else []
-
-
-def change_note(day, title, old, new):
-    """The same, after you changed it at submit"""
-    lines = lines_of(day)
-    if where := questions(lines).get(title):
-        part = lines[slice(*where)]
-        lines[slice(*where)] = attempts.exchange(part, *note_in(part), old, new, facts_in(part) + 1)
-        write(path_of(day), "\n".join(lines))
-
-
-def hand_over(day, given=None, made_today=None):
-    """What you wrote under a question goes to attempts.md, under your last accepted attempt of that day. Only what isn't
-    there yet, so it never changes a line that it finds there. Except for the lines that this page has `given` it since
-    you opened it, {title: lines}, because you could still be typing them. Returns what it has given now."""
-    given, lines = dict(given or {}), lines_of(day)
-    where = questions(lines)
-    for thing in things_of(day, entries_of(day), attempts_on(day) if made_today is None else made_today) if where else []:
-        if not thing.attempts or thing.title not in where:
-            continue
-        here, ours = written_in(lines[slice(*where[thing.title])])[1], given.get(thing.title, [])
-        notes = [(attempt, attempts.note_of(attempt)) for attempt in thing.attempts]
-        there = [line for _, note in notes for line in note if line]
-        yours, page = Counter(line for line in there if line not in ours), Counter(filter(None, here))
-        if page == Counter(there) or yours - page:
-            continue
-        begun = [(attempt, note) for attempt, note in notes if any(line in ours for line in note)]
-        accepted = [(attempt, note) for attempt, note in notes if attempt.accepted]
-        under, old = (begun or [(attempt, note) for attempt, note in accepted if note] or accepted or notes)[-1]
-        new = list(here)
-        for line in (line for attempt, note in notes if attempt is not under for line in note if line in new):
-            new.remove(line)  # that's under another attempt already
-        attempts.change_notes(thing.place.problem, [(under, old, attempts.trimmed(new))])
-        given[thing.title] = list((page - yours).elements())
-    return given
 
 
 def new_front(day):
@@ -788,7 +850,10 @@ def update(day, new, before=None):
     entries = merge(there, new)
     if text is None and not entries and not made_today:
         return False
-    return write(path, paint(day, text, entries, made_today, there if before is None else before))
+    things = things_of(day, entries, made_today)
+    changed = write(path, paint(day, text, entries, things, there if before is None else before))
+    painted(day, things)
+    return changed
 
 
 def fill_in(day, made_today):
@@ -797,7 +862,7 @@ def fill_in(day, made_today):
     path = path_of(day)
     text = path.read_text(encoding="utf-8")
     entries, lines = times_on(text, day), text.split("\n")
-    things, where = things_of(day, entries, made_today), questions(lines)
+    things, where, done = things_of(day, entries, made_today), questions(lines), []
 
     # These two are all over the page, so then it's painted. Not if it has a question that nobody here knows, which would get lost
     there, right = drawn(lines), drawn([total_of(things), *picture(things)])
@@ -812,8 +877,10 @@ def fill_in(day, made_today):
             at = where[thing.title][0] + facts_in(lines[slice(*where[thing.title])])
             was = SOLVED.fullmatch(lines[at].strip())
             now = SOLVED.fullmatch(facts_of(thing, was[0], past=True))
-            if now and now["time"] == was["time"] and now[0] != was[0]:  # another time: it's something else with that name, or its folder moved
-                lines[at] = now[0]
+            if now and now["time"] == was["time"]:  # another time: it's something else with that name, or its folder moved
+                done.append(thing)
+                if now[0] != was[0]:
+                    lines[at] = now[0]
 
     under = {title: (start, after) for size, title, start, after in reversed(headings(lines)) if size == "##"}
     above_notes = under["Notes"][0] - 1 if "Notes" in under else end_of(lines)
@@ -821,4 +888,12 @@ def fill_in(day, made_today):
     rows, numbers = commits(day), {found[1][:7] for line in lines[start:after] if (found := COMMIT.match(line))}
     if any(number[:7] not in numbers for number, *_ in rows):
         lines[start:after] = [*["## Commits"] * ("Commits" not in under), *with_commits(lines[start:after], rows), ""]
-    return write(path, "\n".join(lines))
+    changed = write(path, "\n".join(lines))
+    painted(day, done)
+    return changed
+
+
+def painted(day, things):
+    """From now on, another complexity than this one is one that you changed"""
+    with contextlib.suppress(OSError):  # the page is right. If this can't be saved, notes.py says so
+        remember(day, {thing.title: {"painted": thing.said} for thing in things if thing.said})

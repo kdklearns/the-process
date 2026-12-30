@@ -8,8 +8,8 @@ stats <module>, all    pick from a list. Its first line adds them all up: your t
 
   stats two sum        stats 42        stats sliding window        stats all | less
 
-Submissions from the website are added by themselves. Notes you write under an
-attempt stay there.
+Submissions from the website are added by themselves. What you write under an attempt
+is on the page of that day too. Change it in one of them, and the other follows.
 """
 
 import re
@@ -21,6 +21,7 @@ sys.dont_write_bytecode = True  # no __pycache__ in the repo
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 import editor
 import find
+from clockme import notes
 from command import arguments, die, pick, run, say
 from leet import attempts
 
@@ -35,8 +36,9 @@ def latest(place):
 def show(place):
     file = attempts.path_of(place.problem)
     say(f"{place.problem.module}/{place.problem.question}  #{place.problem.number} {place.problem.difficulty}")
+    problem = notes.look_around(place.problem, ask=sys.stdout.isatty())
     if sys.stdout.isatty():
-        editor.show(file, place.dir, view="leet/view.lua")
+        editor.show(file, place.dir, view="leet/view.lua", say=problem)
     else:
         print(file.read_text(), end="")
 

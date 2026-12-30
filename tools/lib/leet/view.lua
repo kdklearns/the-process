@@ -33,4 +33,4 @@ local function paint()
 end
 
 paint()
-vim.api.nvim_create_autocmd({ 'TextChanged', 'InsertLeave' }, { buffer = buf, callback = paint })
+vim.api.nvim_create_autocmd({ 'TextChanged', 'InsertLeave', 'FileChangedShellPost' }, { buffer = buf, callback = vim.schedule_wrap(paint) })

@@ -3,6 +3,7 @@
 import datetime
 import difflib
 import itertools
+import json
 import re
 import shutil
 import subprocess
@@ -52,6 +53,36 @@ class Show(Track):
 
     def times(self, path=PAGE):
         return self.page(path).partition("<!--")[2].splitlines()[1:-1]
+
+    def saved(self, before=None, file=PAGE):
+        """:w in nvim, without nvim. `before` is the file as you saw it, if you've changed it since. Returns what show says."""
+        return self.saved_both({file: self.project.read(file) if before is None else before})
+
+    def saved_both(self, before):
+        """The same with more than one file: {file: what you saw}"""
+        self.project.write("before", json.dumps({str(self.project.path(file)): text for file, text in before.items()}))
+        return self.says(f"show --saved < {self.project.path('before')}", code=0)
+
+    def open(self, command="show today", work_model=None):
+        if work_model is None:
+            self.says("show today", code=0)
+            self.project.replace(PAGE, 'work model: ""', 'work model: "home"')
+        self.command(command)
+        if work_model:
+            self.see("where did you work\\? Esc skips this")
+            self.pick(work_model)
+        self.cursor_in("13th_NOV_2026.md")
+
+    def quit(self):
+        self.type(":qa!")
+        self.back()
+
+    def save(self):
+        """:w in nvim, and wait until show is done with it. Only then nvim does what you type next."""
+        self.saves = getattr(self, "saves", 0) + 1
+        self.type(":w")
+        self.type(f":echo 'save {self.saves} is done'")
+        self.see(f"^save {self.saves} is done$")
 
 
 class ThePage(Show):
@@ -155,16 +186,19 @@ Easy · ✗ 1 try · 30m of 15m
                       ("09:40", "submit", "website", "✗ Wrong Answer"), ("09:50", "submit", "website", "✗ Wrong Answer"), ("10:00", "submit", "website", "✓ Accepted"))
         self.says("show today", "### Valid Palindrome\nEasy · ✓ 2 tries", "### Valid Palindrome / constant_space\nEasy · ✓ 3 tries", code=0)
 
-    def test_the_complexity_comes_from_the_attempt_or_your_code_or_you(self):
+    def test_the_complexity_comes_from_your_code_or_from_you(self):
+        """What you write on the page or in attempts.md goes first. For those two, see test_notes.py."""
         self.book(("09:00", "solve", QUESTION), ("09:30", "stop", "09:00"))
         self.attempts(TWO_SUM, ("09:30", "submit", "Solution", "✓ Accepted"))
         self.says("show today", " · T.C. ?\n", code=0)
-        self.project.replace(PAGE, "T.C. ?", "T.C. O(mine), S.C. O(1)")
-        self.says("show today", " · T.C. O(mine), S.C. O(1)\n", code=0)
         self.project.replace(f"{TWO_SUM}/Solution.java", "    public int[]", "    // T.C. O(code), S.C. O(1)\n    public int[]")
         self.says("show today", " · T.C. O(code), S.C. O(1)\n", code=0)
-        self.attempts(TWO_SUM, ("09:30", "submit", "Solution", "✓ Accepted"), notes={1: "T.C. O(attempt), S.C. O(1)"})
-        self.says("show today", " · T.C. O(attempt), S.C. O(1)\n", code=0)
+        self.project.replace(f"{TWO_SUM}/Solution.java", "O(code)", "O(newer)")
+        self.says("show today", " · T.C. O(newer), S.C. O(1)\n", code=0)
+        self.project.replace(PAGE, "O(newer)", "O(mine)")
+        self.says("show today", " · T.C. O(mine), S.C. O(1)\n", code=0)
+        self.project.replace(f"{TWO_SUM}/Solution.java", "O(newer)", "O(newest)")
+        self.says("show today", " · T.C. O(mine), S.C. O(1)\n", code=0)
 
     def test_what_is_still_going_on(self):
         self.book(("22:00", "track", "core-java\tL28"))
@@ -397,10 +431,11 @@ class WhatYouWrite(Show):
             for word, place in zip(mine, sorted(die.sample(places, len(mine)), reverse=True)):
                 lines[place:place] = die.choice(typed).format(word).split("\n")
             text = "\n".join(lines)
-            once = page.paint(DAY, text, [*original, new], made, before=original)
+            things = lambda: page.things_of(DAY, [*original, new], made)
+            once = page.paint(DAY, text, [*original, new], things(), before=original)
             for word in mine:
                 self.assertEqual(once.count(word), 1, f"{word}\n{text}\n--------\n{once}")
-            self.assertEqual(page.paint(DAY, once, [*original, new], made), once, text)
+            self.assertEqual(page.paint(DAY, once, [*original, new], things()), once, text)
             for ours in ("^the-process  30m", "^\\*\\*1h 30m\\*\\* between", "^Easy · "):
                 self.assertEqual(len(re.findall(ours, once, re.M)), 1, f"{ours}\n{text}\n--------\n{once}")
             self.assertEqual(page.entries_in(page.cut(once)[1], DAY), [*original, new])
@@ -578,12 +613,6 @@ class AnOlderDay(Show):
 
     def written(self):
         return {file: file.stat().st_ctime_ns for file in self.project.path("journal").rglob("*")}
-
-    def saved(self):
-        """:w in nvim, without nvim"""
-        lines = [line for line in self.times() if line]
-        self.project.write("times", "\n".join(lines) + "\n{}\n")
-        self.says(f"show --repaint {self.project.path(PAGE)} < {self.project.path('times')}", code=0)
 
     def test_a_complexity_that_you_wrote_down_later(self):
         line = f"Easy · ✓ 2 tries · {self.TIMES} · T.C. "
@@ -1109,292 +1138,11 @@ class Commits(Show):
         self.says("show today", code=0)
 
 
-class NotesInBothPlaces(Show):
-    """What you write under a question goes to attempts.md too. That only gets what's missing: nothing that's there may
-    change. The question that submit asks is in test_leetcode.py."""
-
-    FACTS = "Easy · ✓ 2 tries · 30m of 15m · T.C. ?\n"
-
-    def setUp(self):
-        super().setUp()
-        self.book(("09:00", "solve", QUESTION), ("09:30", "track", "core-java\tL28"), ("10:00", "stop", "09:30"))
-        self.attempts(TWO_SUM, ("09:10", "submit", "Solution", "✗ Wrong Answer"), ("09:29", "submit", "Solution", "✓ Accepted"),
-                      ("09:40", "run", "Solution", "✓ Passed"), ("2026-11-14 09:00", "submit", "Solution", "✓ Accepted"))
-        self.says("show today", code=0)
-
-    def notes(self, folder=TWO_SUM):
-        """{number: the lines with a > under that attempt}"""
-        parts = re.split(r"^## (\d+): .*\n", self.project.read(f"{folder}/attempts.md"), flags=re.M)
-        found = {int(number): re.findall(r"^>.*", text, re.M) for number, text in zip(parts[1::2], parts[2::2])}
-        return {number: lines for number, lines in sorted(found.items()) if lines}
-
-    def under_it(self, text):
-        """Write this on the page, under Two Sum, in the place of what's there"""
-        self.project.write(PAGE, re.sub(rf"({re.escape(self.FACTS)})(.*?)(?=\n## )", lambda found: found[1] + text, self.page(), count=1, flags=re.S))
-
-    def shown(self):
-        """Twice, because the second time there's nothing left to do. The page is as you wrote it."""
-        for _ in range(2):
-            before, attempts = self.page(), self.project.path(f"{TWO_SUM}/attempts.md")
-            self.says("show today", code=0)
-            self.assertEqual(self.page(), before)
-        written = attempts.stat().st_mtime_ns
-        self.says("show today", code=0)
-        self.assertEqual(attempts.stat().st_mtime_ns, written)
-
-    def test_whatever_you_write(self):
-        """With or without > in front. It goes under the last accepted attempt of that day."""
-        for text, noted in (("> The complement!\n", ["> The complement!"]), ("just some words\nand more\n", ["> just some words", "> and more"]),
-                            (">no space\n>\n>   - a list\n", ["> no space", ">", ">   - a list"]),
-                            ("> gist\n\n- a list\n  - in it\n\n```java\nint a;  \n    // > 1\n> b\n## no heading\n```\n",
-                             ["> gist", ">", "> - a list", ">   - in it", ">", "> ```java", "> int a;", ">     // > 1", "> > b", "> ## no heading", "> ```"])):
-            with self.subTest(text):
-                self.attempts(TWO_SUM, ("09:10", "submit", "Solution", "✗ Wrong Answer"), ("09:29", "submit", "Solution", "✓ Accepted"),
-                              ("09:40", "run", "Solution", "✓ Passed"), ("2026-11-14 09:00", "submit", "Solution", "✓ Accepted"))
-                self.under_it(text)
-                self.shown()
-                self.assertEqual(self.notes(), {2: noted})
-        self.project.replace(PAGE, self.FACTS, f"above the facts\n\n{self.FACTS}")
-        self.says("show today", f"### Two Sum\n{self.FACTS}above the facts\n", code=0)
-        self.shown()
-        self.assertEqual(self.notes(), {2: ["> above the facts", ">", *noted]})
-
-    def test_what_is_there_never_changes(self):
-        for there, here, after in (("> typed at submit", "> another note\n", ["> typed at submit"]), ("> typed at submit", "", ["> typed at submit"]),
-                                   ("> typed at submit", "> typed at submit\n> and a thought\n", ["> typed at submit", "> and a thought"]),
-                                   ("> typed at submit", "> Typed at submit\n> and a thought\n", ["> typed at submit"]),
-                                   ("> twice\n> twice", "> twice\n", ["> twice", "> twice"]), ("> a\n> b", "> b\n> a\n", ["> a", "> b"])):
-            with self.subTest(there=there, here=here):
-                self.attempts(TWO_SUM, ("09:29", "submit", "Solution", "✗ Wrong Answer"), ("09:30", "submit", "Solution", "✓ Accepted"), notes={2: f"[link](x)\n\n{there}"})
-                self.under_it(here)
-                self.shown()
-                self.assertEqual(self.notes(), {2: after})
-                self.assertIn("\n\n[link](x)\n\n> ", self.project.read(f"{TWO_SUM}/attempts.md"))
-
-    def test_notes_under_more_than_one_attempt(self):
-        """Yours stay where they are. What's new goes to the accepted one."""
-        self.attempts(TWO_SUM, ("09:10", "submit", "Solution", "✗ Wrong Answer"), ("09:20", "submit", "Solution", "✓ Accepted"), ("09:29", "submit", "Solution", "✓ Accepted"),
-                      notes={1: "> forgot duplicates", 2: "> a map"})
-        self.under_it("> forgot duplicates\n> a map\n> sleep more\n")
-        self.shown()
-        self.assertEqual(self.notes(), {1: ["> forgot duplicates"], 2: ["> a map", "> sleep more"]})
-
-    def test_only_what_is_under_the_question(self):
-        """Not what's under a heading of your own with the same name, nor the exact times if the question comes last."""
-        page = self.page()
-        front, rest = page.split("## the-process\n")
-        question, rest = rest.split("## core-java\n")
-        java, rest = rest.split("## Notes\n")
-        self.project.write(PAGE, f"{front}## Notes\n\n### Two Sum\na longer story\n\n## core-java\n{java}## the-process\n{question.rstrip()}\n> mine\n{rest}")
-        self.shown()
-        self.assertRegex(self.page(), r"T\.C\. \?\n> mine\n\n<!-- clock")
-        self.assertEqual(self.notes(), {2: ["> mine"]})
-
-    def test_to_get_rid_of_one(self):
-        self.under_it("> nonsense\n")
-        self.shown()
-        self.under_it("")
-        self.shown()
-        self.assertEqual(self.notes(), {2: ["> nonsense"]})  # taking it off the page is not enough
-        self.project.replace(f"{TWO_SUM}/attempts.md", "\n> nonsense\n", "")
-        self.shown()
-        self.assertEqual(self.notes(), {})
-
-    def test_nothing_accepted_that_day(self):
-        self.attempts(TWO_SUM, ("09:10", "submit", "Solution", "✗ Wrong Answer"), ("09:29", "run", "Solution", "✗ Wrong Answer"), ("2026-11-12 09:00", "submit", "Solution", "✓ Accepted"))
-        self.says("show today", code=0)
-        self.project.replace(PAGE, " · 30m of 15m\n", " · 30m of 15m\n> what am I missing?\n")
-        self.shown()
-        self.assertEqual(self.notes(), {2: ["> what am I missing?"]})
-
-    def test_it_waits_for_an_attempt(self):
-        """You could write something before you've handed anything in."""
-        self.project.path(f"{TWO_SUM}/attempts.md").unlink()
-        self.project.path(PAGE).unlink()
-        self.says("show today", code=0)
-        self.project.replace(PAGE, "### Two Sum\nEasy · not submitted · 30m of 15m\n", "### Two Sum\nEasy · not submitted · 30m of 15m\n> try a map\n")
-        self.says("show today", code=0)
-        self.attempts(TWO_SUM, ("09:29", "submit", "Solution", "✓ Accepted"))
-        self.says("show today", " · T.C. ?\n> try a map\n", code=0)
-        self.assertEqual(self.notes(), {1: ["> try a map"]})
-
-    def test_every_solution_has_its_own(self):
-        """Also when they came from the website, which doesn't say which one it was. Then the clock tells."""
-        folder = f"main/{PALINDROME}"
-        self.book(("09:00", "solve", f"{PALINDROME}/Solution"), ("09:30", "solve", f"{PALINDROME}/constant_space/Solution"), ("10:00", "stop", "09:30"))
-        for codes in (("Solution", "constant_space"), ("website", "website")):
-            self.project.path(PAGE).unlink()
-            self.attempts(folder, ("09:29", "submit", codes[0], "✓ Accepted"), ("09:59", "submit", codes[1], "✓ Accepted"))
-            self.says("show today", code=0)
-            for title, note in (("Valid Palindrome", "a new string"), ("Valid Palindrome / constant_space", "two pointers")):
-                self.project.write(PAGE, re.sub(rf"(### {title}\n.*\n)", rf"\1> {note}\n", self.page()))
-            self.shown()
-            self.assertEqual(self.notes(folder), {1: ["> a new string"], 2: ["> two pointers"]})
-
-    def test_a_solution_that_you_renamed(self):
-        """attempts.md still has the old name. So its heading stays, and no other solution gets its attempts or its note."""
-        folder, made = f"main/{PALINDROME}", (("09:29", "submit", "Solution", "✓ Accepted"), ("09:59", "submit", "constant_space", "✓ Accepted"))
-        self.attempts(folder, *made, notes={2: "T.C. O(N), S.C. O(1)"})
-        self.says("show today", "### Valid Palindrome / constant_space\nEasy · ✓ 1 try · no time · T.C. O(N), S.C. O(1)\n", code=0)
-        for title, note in (("Valid Palindrome", "a new string"), ("Valid Palindrome / constant_space", "two pointers")):
-            self.project.write(PAGE, re.sub(rf"(### {title}\n.*\n)", rf"\1> {note}\n", self.page()))
-        self.project.path(f"{folder}/constant_space").rename(self.project.path(f"{folder}/in_place"))
-        self.shown()
-        self.assertEqual(self.notes(folder), {1: ["> a new string"], 2: ["> two pointers"]})
-
-    def test_a_class_that_you_renamed(self):
-        """The same, for a question where LeetCode wants a class of another name"""
-        folder = f"{MODULES}/m_01_arrays_and_hashing/q_09_design_hashset"
-        self.attempts(folder, ("09:29", "submit", "MyHashSet", "✓ Accepted"))
-        self.says("show today", "### Design HashSet\nEasy · ✓ 1 try · no time", code=0)
-        self.project.write(PAGE, re.sub(r"(### Design HashSet\n.*\n)", r"\1> buckets\n", self.page()))
-        self.project.path(f"{folder}/MyHashSet.java").rename(self.project.path(f"{folder}/WithLists.java"))
-        self.shown()
-        self.assertEqual(re.findall("^### Design.*", self.page(), re.M), ["### Design HashSet"])
-        self.assertEqual(self.notes(folder), {1: ["> buckets"]})
-
-    def test_a_revision(self):
-        folder = f"main/{REVERSE}"
-        self.book(("09:00", "solve", f"{REVERSE}/revise/2026_02_02_Revision"), ("09:30", "stop", "09:00"))
-        self.attempts(folder, ("09:29", "submit", "revise 2026-02-02", "✓ Accepted"))
-        self.project.path(PAGE).unlink()
-        self.says("show today", code=0)
-        self.project.write(PAGE, re.sub(r"(### Reverse Linked List / revision of 2026-02-02\n.*\n)", r"\1from memory!\n", self.page()))
-        self.shown()
-        self.assertEqual(self.notes(folder), {1: ["> from memory!"]})
-
-    def test_an_older_day(self):
-        """Opening it is enough, also for what you wrote long ago."""
-        self.under_it("> long ago\n")
-        self.project.set_time("2026-12-24 20:00")
-        self.says("show 13 nov", "> long ago\n", code=0)
-        self.assertEqual(self.notes(), {2: ["> long ago"]})
-
-    def test_a_heading_of_your_own(self):
-        """If you made it before show did, what you wrote there is the note. Without a word, the one from attempts.md comes."""
-        for mine, there, page, notes in (("> mine\n", {}, "> mine\n", {1: ["> mine"]}), ("", {1: "> typed"}, "> typed\n", {1: ["> typed"]}),
-                                         ("> mine\n", {1: "> typed"}, "> mine\n", {1: ["> typed"]})):
-            self.attempts(TWO_SUM, ("09:29", "submit", "Solution", "✓ Accepted"), notes=there)
-            self.project.write(PAGE, f"# 13\n\n## the-process\n\n### Two Sum\n{mine}")
-            self.says("show today", f"### Two Sum\nEasy · ✓ 1 try · 30m of 15m · T.C. ?\n{page}\n", code=0)
-            self.assertEqual(self.notes(), notes)
-
-    def test_you_can_read_a_page_that_you_may_not_write_down(self):
-        self.under_it("> mine\n")
-        folder = self.project.path(TWO_SUM)
-        self.addCleanup(folder.chmod, 0o700)
-        folder.chmod(0o500)
-        self.says("show today", "Permission denied", "> mine\n", code=0)
-
-    def test_in_any_order(self):
-        """Thousands of steps: you write, change and delete on the page and in attempts.md, hand something in, change your note
-        there, save and close. After every one, everything that you typed is still where it was, unless you changed it yourself."""
-        page, judge = self.project.load("clockme.page"), self.project.load("leet.judge")
-        attempts, find = page.attempts, page.find
-        page.git = lambda *arguments: subprocess.CompletedProcess(arguments, 128, "", "")
-        judge.say = lambda message: self.fail(message)
-        die, file, count = dice(12), self.project.path(f"{TWO_SUM}/Solution.java"), itertools.count()
-        place = find.at(file)[0][0].place
-        path, given, minute = self.project.path(PAGE), None, itertools.count(1)
-        gave = Counter()  # what the page has added to attempts.md since you opened it
-
-        def there():
-            """{number: lines}, of the solution on that day"""
-            made = attempts.load(place.problem)[2]
-            return {a.number: list(filter(None, attempts.note_of(a))) for a in made if a.when.startswith(str(DAY))}
-
-        def here():
-            lines = page.lines_of(DAY)
-            return list(filter(None, page.written_in(lines[slice(*page.questions(lines)["Two Sum"])])[1]))
-
-        def words():
-            return die.choice(("words {}", "- item {}", "> > nested {}", "`code` {}", "    deep {}")).format(next(count))
-
-        def on_the_page(change):
-            lines = page.lines_of(DAY)
-            begin, end = page.questions(lines)["Two Sum"]
-            facts = begin + page.facts_in(lines[begin:end])
-            yours = [i for i in range(facts + 1, end) if lines[i].strip()]
-            if change == "add":
-                lines.insert(die.choice([facts, *yours]) + 1, die.choice(("> ", "")) + words())
-            elif yours:
-                lines[(one := die.choice(yours)):one + 1] = ["> " + words()] if change == "change" else []
-            path.write_text("\n".join(lines))
-
-        def by_hand(change):
-            made = [a for a in attempts.load(place.problem)[2] if a.when.startswith(str(DAY))]
-            one = die.choice(made)
-            note = attempts.note_of(one)
-            new = [*note, words()] if change == "add" else [words() if change == "change" else "", *note[1:]] if note else []
-            attempts.change_notes(place.problem, [(one, note, attempts.trimmed(new))])
-
-        for step in range(1500):
-            action = die.choice(("add here", "add here", "change here", "delete here", "add there", "change there", "delete there", "submit", "show", "show", "save", "save", "close"))
-            text, record, mine = page.path_of(DAY).read_text(), there(), here()
-            with self.subTest(step=step, action=action, here=mine, there=record, given=given):
-                if action.endswith("here"):
-                    on_the_page(action.split()[0])
-                elif action.endswith("there"):
-                    by_hand(action.split()[0])
-                elif action == "submit":
-                    when = datetime.datetime(2026, 11, 13, 10) + datetime.timedelta(minutes=next(minute) // 3)
-                    number = attempts.add(place.problem, [attempts.Attempt(f"{when:%Y-%m-%d %H:%M}", "submit", "Solution", "✓ Accepted")])
-                    typed, asked = die.choice(("", words())).strip(), []
-                    judge.ask = lambda note: asked.append(note) or typed
-                    with mock.patch.multiple(judge.sys, stdin=mock.Mock(isatty=lambda: True), stdout=mock.Mock(isatty=lambda: True)):
-                        judge.ask_for_a_note(place, file, number)
-                    after, seen = there(), set(asked[0].split())
-                    for before, now in ((sum(record.values(), []), sum(after.values(), [])), (mine, here())):
-                        for line in Counter(before) - Counter(now):  # only what you saw, and then typed something else for
-                            self.assertTrue(typed and set(line.split()) <= seen, f"{line} is gone")
-                    if typed:
-                        self.assertEqual(after[number], [typed])
-                        self.assertIn(typed, here())
-                    self.assertLessEqual(set(sum(after.values(), [])), {*sum(record.values(), []), *mine, typed})
-                elif action in ("show", "save", "close"):
-                    if action == "close":
-                        given = None
-                        continue
-                    if action == "save" and given is None:
-                        continue  # it isn't open
-                    if action == "show":
-                        gave.clear()
-                    page.update(DAY, [])
-                    given = page.hand_over(DAY, given if action == "save" else None)
-                    after = there()
-                    self.assertEqual(here(), mine)
-                    yours = {number: [line for line in lines if line not in gave] for number, lines in record.items()}
-                    gave += Counter(sum(after.values(), [])) - Counter(sum(record.values(), []))
-                    for number, lines in yours.items():
-                        self.assertEqual([line for line in after[number] if line in lines], lines)
-                    if not Counter(sum(yours.values(), [])) - Counter(mine):  # nothing is in the way, so now they're the same
-                        self.assertEqual(Counter(sum(after.values(), [])), Counter(mine))
-                    else:
-                        self.assertEqual(after, record)
-                    before = there()
-                    page.hand_over(DAY, given)
-                    self.assertEqual(there(), before)
-
-
 class InNvim(Show):
     def setUp(self):
         super().setUp()
         self.book(("09:00", "solve", QUESTION), ("09:30", "stop", "09:00"), ("10:00", "track", "core-java\tL28"), ("11:00", "stop", "10:00"))
         self.attempts(TWO_SUM, ("09:29", "submit", "Solution", "✓ Accepted"))
-
-    def open(self, command="show today", work_model=None):
-        if work_model is None:
-            self.says("show today", code=0)
-            self.project.replace(PAGE, 'work model: ""', 'work model: "home"')
-        self.command(command)
-        if work_model:
-            self.see("where did you work\\? Esc skips this")
-            self.pick(work_model)
-        self.cursor_in("13th_NOV_2026.md")
-
-    def quit(self):
-        self.type(":qa!")
-        self.back()
 
     def coloured(self, text):
         """The colour of the first block in the row with this text, or of the text itself"""
@@ -1434,7 +1182,7 @@ class InNvim(Show):
         self.press("Escape")
         self.save()
         self.see("O\\(N\\)$\n(.*\n)?.*Of course, a map$")
-        self.assertEqual(self.noted, ["> Of course, a map"])
+        self.assertIn("\n> Of course, a map\n", self.project.read(f"{TWO_SUM}/attempts.md"))
         self.assertIn("### Two Sum\nEasy · ✓ 1 try · 30m of 15m · T.C. O(N), S.C. O(N)\n> Of course, a map\n", self.page())
         self.quit()
 
@@ -1469,120 +1217,6 @@ class InNvim(Show):
         self.type(":w")
         self.see("^good! day, see you tomorrow$")
         self.terminal.wait(lambda: "good! day, see you tomorrow\n\n<!--" in self.page(), "it should be saved")
-        self.quit()
-
-    def save(self):
-        """And wait until show is done with it. Only then nvim does what you type next."""
-        self.saves = getattr(self, "saves", 0) + 1
-        self.type(":w")
-        self.type(f":echo 'save {self.saves} is done'")
-        self.see(f"^save {self.saves} is done$")
-
-    @property
-    def noted(self):
-        """What attempts.md has under the attempt"""
-        return re.findall(r"^>.*", self.project.read(f"{TWO_SUM}/attempts.md"), re.M)
-
-    def test_a_note_while_you_are_still_writing_it(self):
-        """:w halfway a sentence, and attempts.md has half a sentence. It gets the rest too, as long as you have the page open."""
-        self.open()
-        self.type("/^Easy")
-        self.type("o> This pupy", enter=False)
-        self.press("Escape")
-        self.save()
-        self.assertEqual(self.noted, ["> This pupy"])
-        for keys, noted in (("A cost me a few hairs", ["> This pupy cost me a few hairs"]), (":s/pupy/puppy", ["> This puppy cost me a few hairs"]),
-                            ("o> and sleep", ["> This puppy cost me a few hairs", "> and sleep"]), ("kdd", ["> and sleep"]), ("ccplain words", ["> plain words"]),
-                            ("dd", []), ("O> A new one", ["> A new one"])):
-            self.type(keys, enter=keys.startswith(":"))
-            self.press("Escape")
-            self.save()
-            self.assertEqual(self.noted, noted, keys)
-        self.assertIn("T.C. ?\n> A new one\n", self.page())
-        self.quit()
-
-        # Now it's just a note that was there. The page is yours, but it doesn't change that any more.
-        self.command("show today")
-        self.cursor_in("13th_NOV_2026.md")
-        self.type(":%s/A new one/Another one/")
-        self.save()
-        self.assertEqual(self.noted, ["> A new one"])
-        self.assertIn("T.C. ?\n> Another one\n", self.page())
-        self.quit()
-
-    def test_a_note_from_submit_is_not_the_pages_to_change(self):
-        self.attempts(TWO_SUM, ("09:29", "submit", "Solution", "✓ Accepted"), notes={1: "> typed at submit"})
-        self.open()
-        self.see("typed at submit$")
-        self.type("/^> typed")
-        self.type("o> and a thought", enter=False)
-        self.press("Escape")
-        self.save()
-        self.assertEqual(self.noted, ["> typed at submit", "> and a thought"])
-        self.type(":%s/typed at submit/polished/")
-        self.save()
-        self.assertEqual(self.noted, ["> typed at submit", "> and a thought"])
-        self.assertIn("\n> polished\n", self.page())
-        self.type(":g/polished/d")
-        self.save()
-        self.assertEqual(self.noted, ["> typed at submit", "> and a thought"])
-        self.assertNotIn("typed at submit", self.page())  # and it doesn't come back either
-        self.quit()
-
-    def test_a_note_that_began_under_a_failed_attempt(self):
-        """You finish the sentence after it was accepted. It stays where it began, instead of half here and whole there."""
-        self.attempts(TWO_SUM, ("09:10", "submit", "Solution", "✗ Wrong Answer"))
-        self.open()
-        self.type("/^Easy")
-        self.type("o> What am I", enter=False)
-        self.press("Escape")
-        self.save()
-        self.assertEqual(self.noted, ["> What am I"])
-        self.attempts(TWO_SUM, ("09:10", "submit", "Solution", "✗ Wrong Answer"), ("09:29", "submit", "Solution", "✓ Accepted"), notes={1: "> What am I"})
-        self.type("/^> What")
-        self.type("A missing?", enter=False)
-        self.press("Escape")
-        self.save()
-        self.assertEqual(self.noted, ["> What am I missing?"])
-        self.assertIn("## 1: Wrong Answer\n\n> What am I missing?\n", self.project.read(f"{TWO_SUM}/attempts.md"))
-        self.quit()
-
-    def test_showing_it_again_from_below(self):
-        """It's still the same page, so what you began writing is still yours to finish."""
-        self.open()
-        self.type("/^Easy")
-        self.type("ohalf a", enter=False)
-        self.press("Escape")
-        self.press("C-_")  # saves it
-        self.cursor_in("terminal")
-        self.terminal.wait(lambda: self.noted == ["> half a"], "attempts.md should have it")
-        self.type("clear; show today")
-        self.cursor_in("13th_NOV_2026.md")
-        self.type(":%s/half a/half a sentence/")
-        self.save()
-        self.assertEqual(self.noted, ["> half a sentence"])
-        self.quit()
-
-    def test_closing_the_page_and_opening_it_again(self):
-        """In the same nvim, next to your code. That's still the same evening."""
-        self.command("solve two sum")
-        self.cursor_in("Solution.java")
-        self.press("C-_")
-        self.cursor_in("terminal")
-        for line, keys, noted in (("Easy", "ohalf a", ["> half a"]), ("half", "A sentence", ["> half a sentence"])):
-            self.type("clear; show today")
-            self.see("where did you work")
-            self.press("Escape")
-            self.cursor_in("13th_NOV_2026.md")
-            self.type(f"/^{line}")
-            self.type(keys, enter=False)
-            self.press("Escape")
-            self.save()
-            self.assertEqual(self.noted, noted)
-            self.type(":q")
-            self.cursor_in("terminal")
-        self.press("C-_")
-        self.cursor_in("Solution.java")
         self.quit()
 
     def test_a_time_that_was_wrong_when_it_was_loaded(self):
@@ -1822,8 +1456,9 @@ class OneDay(Show):
             self.assertNotRegex(self.terminal.screen(), "W1[1-6]|Press ENTER")
         self.type(":g/first and/s/$/, and mine")
         self.type(":w")
-        self.terminal.wait(lambda: "\n> first and second, and mine\n" in page.read_text(), "it should be saved")
-        self.assertEqual(re.findall(r"^>.*", self.project.read(f"{TWO_SUM}/attempts.md"), re.M), ["> first and second"])
+        attempts = self.project.path(f"{TWO_SUM}/attempts.md")
+        self.terminal.wait(lambda: re.findall(r"^>.*", attempts.read_text(), re.M) == ["> first and second, and mine"], "attempts.md should have it")
+        self.assertIn("\n> first and second, and mine\n", page.read_text())
         self.type(":qa!")
         self.back()
 

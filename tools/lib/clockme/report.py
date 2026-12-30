@@ -187,14 +187,6 @@ def write(path, title, days, lines, stamp):
     page.write(path, "\n\n".join([f"# {title}", f"**{total}** {on}", "\n".join(["```text", *lines, "```"])]) + "\n", stamp)
 
 
-def changed_at(file):
-    """A page or its folder. This also notices a page from a backup, that has its old date. 0 if it isn't there."""
-    try:
-        return file.stat().st_ctime_ns
-    except FileNotFoundError:
-        return 0
-
-
 def up_to_date(path, changed):
     """A report has the time of the newest change in the pages of its month, but it was written after that. So if a page
     changes, comes or goes, or if git or somebody else writes in the report, this isn't true anymore."""
@@ -211,7 +203,7 @@ def refresh():
     for first, days in itertools.groupby(page.days(), lambda day: day.replace(day=1)):
         days = list(days)
         pages = [page.path_of(day) for day in days]
-        changed = max(map(changed_at, (pages[0].parent, *pages)))
+        changed = max(map(page.changed_at, (pages[0].parent, *pages)))
         reports = [(week_path(week), week_name(week), week, week_lines) for week in dict.fromkeys(map(week_in_month, days))]
         for path, title, dates, draw in (*reports, (month_path(first), f"{first:%B %Y}", month_of(first), month_lines)):
             ours.add(path)

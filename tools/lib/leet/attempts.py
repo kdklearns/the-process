@@ -74,15 +74,33 @@ def path_of(problem):
     return problem.dir / "attempts.md"
 
 
-def load(problem):
-    """(text above the table, text below it, attempts from old to new)"""
+def files():
+    """(problem, what the disk knows about its attempts.md), for every question that has one"""
+    for problem in nc.load_problems():
+        try:  # with path_of() this would take five times as long
+            yield problem, os.stat(f"{nc.PROBLEMS}/{problem.module}/{problem.question}/attempts.md")
+        except OSError:
+            pass
+
+
+def texts(since):
+    """(problem, the text of its attempts.md), if it was written after that"""
+    for problem, disk in files():
+        if disk.st_mtime >= since:
+            with contextlib.suppress(OSError):
+                yield problem, path_of(problem).read_text(encoding="utf-8", errors="replace")
+
+
+def load(problem, text=None):
+    """(text above the table, text below it, attempts from old to new). From the file, or from this text"""
     path = path_of(problem)
-    if not path.exists():
-        return f"# Attempts: {problem.title}", "", []
-    try:
-        text = path.read_text()
-    except UnicodeDecodeError:
-        die(f"{path.relative_to(ROOT)} isn't text any more, so I left the file alone")
+    if text is None:
+        if not path.exists():
+            return f"# Attempts: {problem.title}", "", []
+        try:
+            text = path.read_text()
+        except UnicodeDecodeError:
+            die(f"{path.relative_to(ROOT)} isn't text any more, so I left the file alone")
     top, *sections = re.split(r"^(?=## \d+: )", text, flags=re.M)
     details = {}
     for section in sections:
@@ -117,9 +135,9 @@ def load(problem):
 
 
 @contextlib.contextmanager
-def alone(problem):
-    """submit, stats and show can all write the file of a question. One at a time, or they undo each other's work."""
-    folder = os.open(problem.dir, os.O_RDONLY)
+def alone(folder):
+    """submit, stats and show can all write the same file. One at a time, or they undo each other's work."""
+    folder = os.open(folder, os.O_RDONLY)
     try:
         fcntl.flock(folder, fcntl.LOCK_EX)
         yield
@@ -129,7 +147,7 @@ def alone(problem):
 
 def add(problem, new):
     """Write attempts to the file, sorted by time. Returns the last one's number."""
-    with alone(problem):
+    with alone(problem.dir):
         above, below, attempts = load(problem)
         attempts = sorted(attempts + new, key=lambda a: a.when)  # keeps the order within a minute
         show_code(attempts)
@@ -153,8 +171,13 @@ def save(problem, above, below, attempts):
 
 # --- notes --------------------------------------------------------------------
 #
-# Your own words about a solution: lines with a > in front. submit asks for a note and puts it under the
-# attempt. It's on the page of the day too, see clockme/page.py.
+# Your own words about a solution: whatever you write under an attempt, with a > in front or without. submit asks for
+# a note and puts it there. The page of that day has the same one, see clockme/notes.py.
+
+# What the tools write under an attempt. All the rest is yours.
+OURS = re.compile(rf"^(?:\[On LeetCode\]\(.*|T\.C\. .*|{re.escape(SAME)}"
+                  rf"|\*\*(?:{FAILED}|{NEXT}|{FIXED}|{REWRITTEN})\*\*\n\n(`{{3,}})(?:java|diff)\n[\s\S]*?\n\1"
+                  r"|```text\n(?:(?:Error|Line \d+|Call|Input|Expected|Got|Printed|Runtime):[\s\S]*?)?\n```)$", re.M)
 
 
 def in_code(lines):
@@ -183,31 +206,145 @@ def trimmed(lines):
     return text.split("\n") if text else []
 
 
+def ours(lines):
+    """The numbers of the lines under an attempt that are from the tools"""
+    text, found = "\n".join(lines), set()
+    for match in OURS.finditer(text):
+        first = text.count("\n", 0, match.start())
+        found.update(range(first, first + match[0].count("\n") + 1))
+    return found
+
+
+def yours(lines, others):
+    """(the numbers of the lines that are yours, what they say): all but the ones that `others` finds, with the empty ones in between"""
+    quotes, skipped, at, empty = {*quote(lines)[0]}, others(lines), [], None
+    said = [(line[1:].removeprefix(" ") if i in quotes else line).rstrip() for i, line in enumerate(lines)]
+    for i, words in enumerate(said):
+        if i in skipped:
+            empty = None
+        elif words:
+            at += [*(empty or []), i]
+            empty = []
+        elif empty is not None:
+            empty.append(i)
+    return at, [said[i] for i in at]
+
+
+def put(lines, others, note, first):
+    """These lines with this as your note. What you didn't change keeps its place and its form, and the rest gets a > in
+    front. A whole new one goes to number `first`."""
+    at, words = yours(lines, others)
+    new, gone = {}, set()
+    for what, a, b, c, d in difflib.SequenceMatcher(None, words, note, False).get_opcodes():
+        if what != "equal":
+            gone.update(at[a:b])
+            for i, line in enumerate(note[c:d], a):  # where the line is that it replaces, or below the one above it
+                spot = at[min(i, b - 1)] if b > a else at[a - 1] + 1 if a else at[0] if at else first
+                new.setdefault(spot, []).append(f"> {line}".rstrip())
+    done = [line for i in range(len(lines) + 1) for line in [*new.get(i, []), *(lines[i:i + 1] if i not in gone else [])]]
+    if yours(done, others)[1] == note:
+        return done
+    start = min(at, default=first)  # it would end up in your block of code, where a > is no quote
+    return [*lines[:start], *(f"> {line}".rstrip() for line in note), *(line for i, line in enumerate(lines) if i >= start and i not in at)]
+
+
 def note_of(attempt):
     """What you wrote under it, line by line"""
-    return quote(attempt.details.split("\n"))[1]
+    return yours(attempt.details.split("\n"), ours)[1]
 
 
-def exchange(lines, at, note, old, new, first):
-    """These lines with a `new` note in the place of the one they have, which stands `at` these numbers. If that isn't
-    the `old` one any more, you wrote something else in the meantime, and then both stay. `first` is where it goes if
-    there's none."""
-    if at and note != old:
-        at, first = [], at[-1] + 1
-    first = at[0] if at else first
-    return [*lines[:first], *(f"> {line}".rstrip() for line in new), *(line for i, line in enumerate(lines) if i >= first and i not in at)]
+def gist(lines, note):
+    """The part of this note that submit asks about: what has a > in front in these lines, or else all of it"""
+    return quote(lines)[1] or note
+
+
+def follow(notes, was, here, best=0):
+    """These notes, after you made what's `here` of what it `was` in the other file. What you didn't touch stays as it is, and a
+    line that you moved stays under its own attempt. A new one goes where the line was that it replaces, or else below the one
+    above it. Only a whole new note goes to the `best`."""
+    lines = [(line, one) for one, note in enumerate(notes) for line in note]
+    place = found_in(was, [line for line, _ in lines])
+    steps = difflib.SequenceMatcher(None, was, here, False).get_opcodes()
+    gone = {place[i] for what, a, b, *_ in steps if what != "equal" for i in range(a, b) if i in place}
+    moved, more = {}, {}  # {line: its numbers}, of what you took out, and of what the other file didn't have
+    for i in sorted({*range(len(lines))} - ({*place.values()} - gone), reverse=True):
+        (moved if i in gone else more).setdefault(lines[i][0], []).append(i)
+
+    new, first = {}, next((place[i] for i in range(len(was)) if i in place), None)
+    spot, one = (len(lines), best) if first is None else (first, lines[first][1])
+    for what, a, b, c, d in steps:
+        if what == "equal":
+            if (last := next((place[i] for i in reversed(range(a, b)) if i in place), None)) is not None:
+                spot, one = last + 1, lines[last][1]
+            continue
+        for i, line in enumerate(here[c:d], a):
+            if b > a and (old := place.get(min(i, b - 1))) is not None:
+                spot, one = old, lines[old][1]
+            if line and moved.get(line):
+                one = lines[moved[line].pop()][1]
+            elif line and more.get(line):  # you wrote the same thing in both
+                spot = more[line].pop() + 1
+                one = lines[spot - 1][1]
+                continue
+            new.setdefault(spot, []).append((line, one))
+
+    done = [[] for _ in notes]
+    for i, old in enumerate([*lines, None]):
+        for line, one in [*new.get(i, []), *([old] if old and i not in gone else [])]:
+            done[one].append(line)
+    return [trimmed(note) for note in done]
+
+
+def found_in(was, lines):
+    """{the number of a line that was there: its number in these lines}, also if they're in another order"""
+    if was == lines:
+        return dict(enumerate(range(len(lines))))
+    place, rest = {}, {}
+    for a, b, size in difflib.SequenceMatcher(None, was, lines, False).get_matching_blocks():
+        if any(was[a:a + size]):  # an empty line on its own could be anywhere
+            place.update(zip(range(a, a + size), range(b, b + size)))
+    for i in sorted({*range(len(lines))} - {*place.values()}, reverse=True):
+        rest.setdefault(lines[i], []).append(i)
+    for i, line in enumerate(was):
+        if i not in place and line and rest.get(line):
+            place[i] = rest[line].pop()
+    return place
 
 
 def change_notes(problem, changes):
     """[(attempt, the note it had when you saw it, the new one)], all in one go"""
-    with alone(problem):
+    def changed(details, old, new):
+        lines = [*details.split("\n"), ""]
+        there = yours(lines, ours)[1]  # maybe you wrote something else in the meantime. Then that stays
+        return "\n".join(put(lines, ours, new if there == old else follow([there], old, new)[0], len(lines))).strip("\n")
+
+    change(problem, [(attempt, lambda details, old=old, new=new: changed(details, old, new)) for attempt, old, new in changes])
+
+
+def change_complexity(problem, attempt, said):
+    """T.C. O(N), S.C. O(1), where submit puts it: under the link. UNKNOWN takes it out."""
+    def changed(details):
+        if said == UNKNOWN:
+            return re.sub(r"^T\.C\. .*\n*", "", details, count=1, flags=re.M).strip("\n")
+        if COMPLEXITY.search(details):
+            return COMPLEXITY.sub(lambda _: said, details, count=1)
+        link, rest = re.fullmatch(r"(\[On LeetCode\]\(.*\))?\n*(.*)", details, re.S).groups()
+        return "\n\n".join(filter(None, [link, said, rest]))
+
+    change(problem, [(attempt, changed)])
+
+
+def change(problem, changes):
+    """[(attempt, what makes new details of the old ones)]"""
+    with alone(problem.dir):
         above, below, attempts = load(problem)
-        for attempt, old, new in changes if attempts else []:
+        before = [attempt.details for attempt in attempts]
+        for attempt, changed in changes if attempts else []:
             alike = [a for a in attempts if (a.when, a.what, a.code) == (attempt.when, attempt.what, attempt.code)]
             one = next((a for a in alike if a.number == attempt.number), (alike or attempts)[-1])
-            lines = [*one.details.split("\n"), ""]
-            one.details = "\n".join(exchange(lines, *quote(lines), old, new, len(lines))).strip("\n")
-        save(problem, above, below, attempts)
+            one.details = changed(one.details)
+        if [attempt.details for attempt in attempts] != before:
+            save(problem, above, below, attempts)
 
 
 def width(text):
@@ -314,6 +451,7 @@ def code_block(title, language, code):
 # --- the complexity ------------------------------------------------------------
 
 COMPLEXITY = re.compile(r"^T\.C\. .*", re.M)
+UNKNOWN = "T.C. ?"  # what a page says if nobody knows it yet
 TIME = re.compile(r"(?:\bT\.? ?C\b\.?|\btime complexity\b)\W{0,5}?(O ?\(.*)", re.I)
 SPACE = re.compile(r"[,;.\s]*(?:\bS\.? ?C\b\.?|\bspace complexity\b)\W{0,5}?(O ?\(.*)", re.I)
 

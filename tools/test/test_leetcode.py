@@ -251,7 +251,7 @@ class YourNote(TestCase):
         attempts.write_text(attempts.read_text().replace("> typed", "> changed"))
         self.type("!")
         self.back()
-        self.assertEqual(self.notes, {1: ["> by hand", "> changed"], 2: ["> by hand typed!"]})  # both, because you wrote both
+        self.assertEqual(self.notes, {1: ["> changed"], 2: ["> by hand typed!"]})  # what you hadn't seen stays where it is
 
     def test_on_a_mac(self):
         """Python uses libedit there. It can't fill in the old one, so you see that above the question."""
@@ -270,7 +270,8 @@ class YourNote(TestCase):
     def on_the_page(self, text):
         """Today's page, with only this on it. Returns its path."""
         page = self.project.load("clockme.page").path_of(self.project.load("clockme.clock").today())
-        self.project.path(f"{TWO_SUM}/attempts.md").unlink(missing_ok=True)
+        for file in (f"{TWO_SUM}/attempts.md", "home/.config/the-process/notes.json"):
+            self.project.path(file).unlink(missing_ok=True)
         return self.project.write(str(page.relative_to(self.project.root)), f"## the-process\n\n### Two Sum\n{text}")
 
     def test_one_that_is_only_on_the_page_yet(self):
