@@ -1,13 +1,13 @@
 # Attempts: Contains Duplicate II
 
-| # | When             | What   | Code    | Result                | Cases | Runtime          | Memory              |
-|---|------------------|--------|---------|-----------------------|-------|------------------|---------------------|
-| 6 | 2026-11-10 17:56 | submit | website | ✓ Accepted            | 72/72 | 33 ms, beats 38% | 104.6 MB, beats 75% |
-| 5 | 2026-11-10 14:32 | submit | website | ✗ Time Limit Exceeded | 69/72 |                  |                     |
-| 4 | 2026-11-10 14:30 | submit | website | ✗ Wrong Answer        | 64/72 |                  |                     |
-| 3 | 2026-11-10 14:29 | submit | website | ✗ Wrong Answer        | 62/72 |                  |                     |
-| 2 | 2026-11-10 13:45 | submit | website | ✗ Wrong Answer        | 64/72 |                  |                     |
-| 1 | 2026-11-10 13:37 | submit | website | ✗ Wrong Answer        | 56/72 |                  |                     |
+| # | When             | What   | Code    | Result                | Cases | Your time | Runtime          | Memory              |
+|---|------------------|--------|---------|-----------------------|-------|-----------|------------------|---------------------|
+| 6 | 2026-11-10 17:56 | submit | website | ✓ Accepted            | 72/72 |           | 33 ms, beats 38% | 104.6 MB, beats 75% |
+| 5 | 2026-11-10 14:32 | submit | website | ✗ Time Limit Exceeded | 69/72 |           |                  |                     |
+| 4 | 2026-11-10 14:30 | submit | website | ✗ Wrong Answer        | 64/72 |           |                  |                     |
+| 3 | 2026-11-10 14:29 | submit | website | ✗ Wrong Answer        | 62/72 |           |                  |                     |
+| 2 | 2026-11-10 13:45 | submit | website | ✗ Wrong Answer        | 64/72 |           |                  |                     |
+| 1 | 2026-11-10 13:37 | submit | website | ✗ Wrong Answer        | 56/72 |           |                  |                     |
 
 ## 6: Accepted
 
@@ -24,6 +24,8 @@ Runtime: 33 ms, beats 38%
 0 ms                                39 ms
                                  ▲ you
 ```
+
+> Took me on a trip, this one!
 
 ## 5: Time Limit Exceeded
 

@@ -1,11 +1,11 @@
 # Attempts: First Missing Positive
 
-| # | When             | What   | Code    | Result         | Cases   | Runtime         | Memory             |
-|---|------------------|--------|---------|----------------|---------|-----------------|--------------------|
-| 4 | 2026-11-05 10:24 | submit | website | ✓ Accepted     | 183/183 | 2 ms, beats 87% | 85.4 MB, beats 45% |
-| 3 | 2026-11-05 10:23 | submit | website | ✗ Wrong Answer | 171/183 |                 |                    |
-| 2 | 2026-11-05 10:15 | submit | website | ✗ Wrong Answer | 152/183 |                 |                    |
-| 1 | 2026-11-05 10:13 | submit | website | ✗ Wrong Answer | 151/183 |                 |                    |
+| # | When             | What   | Code    | Result         | Cases   | Your time | Runtime         | Memory             |
+|---|------------------|--------|---------|----------------|---------|-----------|-----------------|--------------------|
+| 4 | 2026-11-05 10:24 | submit | website | ✓ Accepted     | 183/183 |           | 2 ms, beats 87% | 85.4 MB, beats 45% |
+| 3 | 2026-11-05 10:23 | submit | website | ✗ Wrong Answer | 171/183 |           |                 |                    |
+| 2 | 2026-11-05 10:15 | submit | website | ✗ Wrong Answer | 152/183 |           |                 |                    |
+| 1 | 2026-11-05 10:13 | submit | website | ✗ Wrong Answer | 151/183 |           |                 |                    |
 
 ## 4: Accepted
 
@@ -22,6 +22,8 @@ Runtime: 2 ms, beats 87%
 1 ms                       31 ms
  ▲ you
 ```
+
+> So many blunders even after knowing the solution! Cyclic sort.
 
 ## 3: Wrong Answer
 

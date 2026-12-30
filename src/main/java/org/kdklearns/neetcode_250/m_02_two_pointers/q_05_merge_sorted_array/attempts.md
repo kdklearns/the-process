@@ -1,10 +1,10 @@
 # Attempts: Merge Sorted Array
 
-| # | When             | What   | Code    | Result          | Cases | Runtime          | Memory             |
-|---|------------------|--------|---------|-----------------|-------|------------------|--------------------|
-| 3 | 2026-11-06 16:20 | submit | website | ✓ Accepted      | 63/63 | 0 ms, beats 100% | 42.8 MB, beats 95% |
-| 2 | 2026-11-06 15:44 | submit | website | ✓ Accepted      | 63/63 | 1 ms, beats 23%  | 43.3 MB, beats 41% |
-| 1 | 2026-11-06 15:40 | submit | website | ✗ Runtime Error | 4/63  |                  |                    |
+| # | When             | What   | Code    | Result          | Cases | Your time | Runtime          | Memory             |
+|---|------------------|--------|---------|-----------------|-------|-----------|------------------|--------------------|
+| 3 | 2026-11-06 16:20 | submit | website | ✓ Accepted      | 63/63 |           | 0 ms, beats 100% | 42.8 MB, beats 95% |
+| 2 | 2026-11-06 15:44 | submit | website | ✓ Accepted      | 63/63 |           | 1 ms, beats 23%  | 43.3 MB, beats 41% |
+| 1 | 2026-11-06 15:40 | submit | website | ✗ Runtime Error | 4/63  |           |                  |                    |
 
 ## 3: Accepted
 
@@ -22,6 +22,8 @@ Runtime: 0 ms, beats 100%
 ▲ you
 ```
 
+> In place, starting from the end and comparing larger values, was easier.
+
 ## 2: Accepted
 
 [On LeetCode](https://leetcode.com/problems/merge-sorted-array/submissions/2190630366/)
@@ -37,6 +39,8 @@ Runtime: 1 ms, beats 23%
 0  1  2  3  4 ms
    ▲ you
 ```
+
+> Son of a biscuit, indexing gave me so much hell.
 
 ## 1: Runtime Error
 

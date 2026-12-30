@@ -1,10 +1,10 @@
 # Attempts: 4Sum
 
-| # | When             | What   | Code    | Result         | Cases   | Runtime          | Memory             |
-|---|------------------|--------|---------|----------------|---------|------------------|--------------------|
-| 3 | 2026-11-07 21:07 | submit | website | ✓ Accepted     | 295/295 | 23 ms, beats 17% | 45.4 MB, beats 30% |
-| 2 | 2026-11-07 20:59 | submit | website | ✗ Wrong Answer | 292/295 |                  |                    |
-| 1 | 2026-11-07 20:49 | submit | website | ✗ Wrong Answer | 208/295 |                  |                    |
+| # | When             | What   | Code    | Result         | Cases   | Your time | Runtime          | Memory             |
+|---|------------------|--------|---------|----------------|---------|-----------|------------------|--------------------|
+| 3 | 2026-11-07 21:07 | submit | website | ✓ Accepted     | 295/295 |           | 23 ms, beats 17% | 45.4 MB, beats 30% |
+| 2 | 2026-11-07 20:59 | submit | website | ✗ Wrong Answer | 292/295 |           |                  |                    |
+| 1 | 2026-11-07 20:49 | submit | website | ✗ Wrong Answer | 208/295 |           |                  |                    |
 
 ## 3: Accepted
 
@@ -21,6 +21,8 @@ Runtime: 23 ms, beats 17%
 1 ms                                 165 ms
      ▲ you
 ```
+
+> Made me scratch my soul.
 
 ## 2: Wrong Answer
 

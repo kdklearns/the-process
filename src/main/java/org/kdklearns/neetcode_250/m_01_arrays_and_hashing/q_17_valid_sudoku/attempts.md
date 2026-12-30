@@ -1,10 +1,10 @@
 # Attempts: Valid Sudoku
 
-| # | When             | What   | Code    | Result         | Cases   | Runtime         | Memory             |
-|---|------------------|--------|---------|----------------|---------|-----------------|--------------------|
-| 3 | 2026-11-04 20:24 | submit | website | ✓ Accepted     | 507/507 | 2 ms, beats 92% | 45.9 MB, beats 51% |
-| 2 | 2026-11-04 20:18 | submit | website | ✗ Wrong Answer | 487/507 |                 |                    |
-| 1 | 2026-11-04 19:42 | submit | website | ✗ Wrong Answer | 473/507 |                 |                    |
+| # | When             | What   | Code    | Result         | Cases   | Your time | Runtime         | Memory             |
+|---|------------------|--------|---------|----------------|---------|-----------|-----------------|--------------------|
+| 3 | 2026-11-04 20:24 | submit | website | ✓ Accepted     | 507/507 |           | 2 ms, beats 92% | 45.9 MB, beats 51% |
+| 2 | 2026-11-04 20:18 | submit | website | ✗ Wrong Answer | 487/507 |           |                 |                    |
+| 1 | 2026-11-04 19:42 | submit | website | ✗ Wrong Answer | 473/507 |           |                 |                    |
 
 ## 3: Accepted
 
@@ -21,6 +21,8 @@ Runtime: 2 ms, beats 92%
 1  2  3  4  5  6  7  8  9  10 11 12 13 14 ms
    ▲ you
 ```
+
+> Have to learn the bit manipulation implementation as well
 
 ## 2: Wrong Answer
 

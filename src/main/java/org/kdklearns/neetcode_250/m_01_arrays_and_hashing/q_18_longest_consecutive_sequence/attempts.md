@@ -1,12 +1,12 @@
 # Attempts: Longest Consecutive Sequence
 
-| # | When             | What   | Code    | Result         | Cases | Runtime          | Memory             |
-|---|------------------|--------|---------|----------------|-------|------------------|--------------------|
-| 5 | 2026-11-04 21:24 | submit | website | ✓ Accepted     | 85/85 | 33 ms, beats 33% | 94.9 MB, beats 72% |
-| 4 | 2026-11-04 21:24 | submit | website | ✗ Wrong Answer | 84/85 |                  |                    |
-| 3 | 2026-11-04 20:59 | submit | website | ✓ Accepted     | 85/85 | 85 ms, beats 5%  | 90.3 MB, beats 88% |
-| 2 | 2026-11-04 20:58 | submit | website | ✗ Wrong Answer | 84/85 |                  |                    |
-| 1 | 2026-11-04 20:52 | submit | website | ✗ Wrong Answer | 42/85 |                  |                    |
+| # | When             | What   | Code    | Result         | Cases | Your time | Runtime          | Memory             |
+|---|------------------|--------|---------|----------------|-------|-----------|------------------|--------------------|
+| 5 | 2026-11-04 21:24 | submit | website | ✓ Accepted     | 85/85 |           | 33 ms, beats 33% | 94.9 MB, beats 72% |
+| 4 | 2026-11-04 21:24 | submit | website | ✗ Wrong Answer | 84/85 |           |                  |                    |
+| 3 | 2026-11-04 20:59 | submit | website | ✓ Accepted     | 85/85 |           | 85 ms, beats 5%  | 90.3 MB, beats 88% |
+| 2 | 2026-11-04 20:58 | submit | website | ✗ Wrong Answer | 84/85 |           |                  |                    |
+| 1 | 2026-11-04 20:52 | submit | website | ✗ Wrong Answer | 42/85 |           |                  |                    |
 
 ## 5: Accepted
 
@@ -23,6 +23,10 @@ Runtime: 33 ms, beats 33%
 3 ms                    58 ms
                ▲ you
 ```
+
+> Finding the longest consecutive sequence in linear time without sorting felt new!
+>
+> It took longer than this: Clockify was off from 20:31 to 21:19.
 
 ## 4: Wrong Answer
 

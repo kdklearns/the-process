@@ -1,9 +1,9 @@
 # Attempts: Remove Duplicates from Sorted Array
 
-| # | When             | What   | Code    | Result          | Cases   | Runtime         | Memory           |
-|---|------------------|--------|---------|-----------------|---------|-----------------|------------------|
-| 2 | 2026-11-06 19:51 | submit | website | ✓ Accepted      | 362/362 | 1 ms, beats 99% | 46 MB, beats 86% |
-| 1 | 2026-11-06 19:46 | submit | website | ✗ Runtime Error | 2/362   |                 |                  |
+| # | When             | What   | Code    | Result          | Cases   | Your time | Runtime         | Memory           |
+|---|------------------|--------|---------|-----------------|---------|-----------|-----------------|------------------|
+| 2 | 2026-11-06 19:51 | submit | website | ✓ Accepted      | 362/362 |           | 1 ms, beats 99% | 46 MB, beats 86% |
+| 1 | 2026-11-06 19:46 | submit | website | ✗ Runtime Error | 2/362   |           |                 |                  |
 
 ## 2: Accepted
 
@@ -20,6 +20,8 @@ Runtime: 1 ms, beats 99%
 0  1  2  3  4 ms
    ▲ you
 ```
+
+> Good question.
 
 ## 1: Runtime Error
 

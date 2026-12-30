@@ -42,6 +42,8 @@ Runtime: 2 ms, beats 99%
 ▲ you
 ```
 
+> Checking whether uppercase and lowercase characters match correctly was nice.
+
 ## 4: Wrong Answer
 
 [On LeetCode](https://leetcode.com/problems/valid-palindrome/submissions/2190047308/)
@@ -160,6 +162,8 @@ Runtime: 4 ms, beats 46%
 1 ms                                   131 ms
  ▲ you
 ```
+
+> Used extra space; will try constant space next.
 
 ## 1: Wrong Answer
 

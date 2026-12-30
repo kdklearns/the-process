@@ -1,13 +1,13 @@
 # Attempts: Encode and Decode Strings
 
-| # | When             | What   | Code    | Result          | Cases   | Runtime          | Memory             |
-|---|------------------|--------|---------|-----------------|---------|------------------|--------------------|
-| 6 | 2026-11-04 18:10 | submit | website | ✓ Accepted      | 316/316 | 10 ms, beats 34% | 47.2 MB, beats 18% |
-| 5 | 2026-11-04 17:47 | submit | website | ✗ Runtime Error | 116/316 |                  |                    |
-| 4 | 2026-11-04 17:18 | submit | website | ✓ Accepted      | 316/316 | 14 ms, beats 20% | 47 MB, beats 49%   |
-| 3 | 2026-11-04 13:57 | submit | website | ✓ Accepted      | 316/316 | 24 ms, beats 7%  | 47.3 MB, beats 15% |
-| 2 | 2026-11-04 13:31 | submit | website | ✗ Wrong Answer  | 307/316 |                  |                    |
-| 1 | 2026-11-04 13:05 | submit | website | ✗ Wrong Answer  | 305/316 |                  |                    |
+| # | When             | What   | Code    | Result          | Cases   | Your time | Runtime          | Memory             |
+|---|------------------|--------|---------|-----------------|---------|-----------|------------------|--------------------|
+| 6 | 2026-11-04 18:10 | submit | website | ✓ Accepted      | 316/316 |           | 10 ms, beats 34% | 47.2 MB, beats 18% |
+| 5 | 2026-11-04 17:47 | submit | website | ✗ Runtime Error | 116/316 |           |                  |                    |
+| 4 | 2026-11-04 17:18 | submit | website | ✓ Accepted      | 316/316 |           | 14 ms, beats 20% | 47 MB, beats 49%   |
+| 3 | 2026-11-04 13:57 | submit | website | ✓ Accepted      | 316/316 |           | 24 ms, beats 7%  | 47.3 MB, beats 15% |
+| 2 | 2026-11-04 13:31 | submit | website | ✗ Wrong Answer  | 307/316 |           |                  |                    |
+| 1 | 2026-11-04 13:05 | submit | website | ✗ Wrong Answer  | 305/316 |           |                  |                    |
 
 ## 6: Accepted
 
@@ -24,6 +24,8 @@ Runtime: 10 ms, beats 34%
 0 ms                         32 ms
           ▲ you
 ```
+
+> `YEET!` Easily the most exciting problem for today. Learned about different strategies including chunking!
 
 ## 5: Runtime Error
 

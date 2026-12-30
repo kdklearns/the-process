@@ -2,8 +2,8 @@
 
 | # | When             | What   | Code              | Result     | Cases   | Your time | Runtime         | Memory             |
 |---|------------------|--------|-------------------|------------|---------|-----------|-----------------|--------------------|
-| 3 | 2026-12-29 23:02 | submit | revise 2026-12-29 | ✓ Accepted | 126/126 | 16:34     | 1 ms, beats 61% | 42.8 MB, beats 45% |
-| 2 | 2026-12-29 23:02 | run    | revise 2026-12-29 | ✓ Passed   | 2/2     | 16:22     |                 |                    |
+| 3 | 2026-12-29 23:02 | submit | revise 2026-12-29 | ✓ Accepted | 126/126 | 16m 34s   | 1 ms, beats 61% | 42.8 MB, beats 45% |
+| 2 | 2026-12-29 23:02 | run    | revise 2026-12-29 | ✓ Passed   | 2/2     | 16m 22s   |                 |                    |
 | 1 | 2026-11-03 19:22 | submit | website           | ✓ Accepted | 126/126 |           | 1 ms, beats 61% | 42.8 MB, beats 45% |
 
 ## 3: Accepted

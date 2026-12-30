@@ -1,10 +1,10 @@
 # Attempts: Permutation in String
 
-| # | When             | What   | Code    | Result          | Cases   | Runtime         | Memory             |
-|---|------------------|--------|---------|-----------------|---------|-----------------|--------------------|
-| 3 | 2026-11-12 15:57 | submit | website | ✓ Accepted      | 111/111 | 8 ms, beats 53% | 43.2 MB, beats 94% |
-| 2 | 2026-11-12 15:53 | submit | website | ✗ Runtime Error | 17/111  |                 |                    |
-| 1 | 2026-11-12 15:52 | submit | website | ✗ Wrong Answer  | 11/111  |                 |                    |
+| # | When             | What   | Code    | Result          | Cases   | Your time | Runtime         | Memory             |
+|---|------------------|--------|---------|-----------------|---------|-----------|-----------------|--------------------|
+| 3 | 2026-11-12 15:57 | submit | website | ✓ Accepted      | 111/111 |           | 8 ms, beats 53% | 43.2 MB, beats 94% |
+| 2 | 2026-11-12 15:53 | submit | website | ✗ Runtime Error | 17/111  |           |                 |                    |
+| 1 | 2026-11-12 15:52 | submit | website | ✗ Wrong Answer  | 11/111  |           |                 |                    |
 
 ## 3: Accepted
 
@@ -21,6 +21,8 @@ Runtime: 8 ms, beats 53%
 5 ms                                  765 ms
 ▲ you
 ```
+
+> Follow-up: Can I check each window without comparing all 26 letter counts?
 
 ## 2: Runtime Error
 

@@ -1,9 +1,9 @@
 # Attempts: Best Time to Buy and Sell Stock
 
-| # | When             | What   | Code    | Result         | Cases   | Runtime         | Memory             |
-|---|------------------|--------|---------|----------------|---------|-----------------|--------------------|
-| 2 | 2026-11-10 18:11 | submit | website | ✓ Accepted     | 213/213 | 1 ms, beats 99% | 93.8 MB, beats 79% |
-| 1 | 2026-11-10 18:11 | submit | website | ✗ Wrong Answer | 34/213  |                 |                    |
+| # | When             | What   | Code    | Result         | Cases   | Your time | Runtime         | Memory             |
+|---|------------------|--------|---------|----------------|---------|-----------|-----------------|--------------------|
+| 2 | 2026-11-10 18:11 | submit | website | ✓ Accepted     | 213/213 |           | 1 ms, beats 99% | 93.8 MB, beats 79% |
+| 1 | 2026-11-10 18:11 | submit | website | ✗ Wrong Answer | 34/213  |           |                 |                    |
 
 ## 2: Accepted
 
@@ -20,6 +20,8 @@ Runtime: 1 ms, beats 99%
 0  1  2  3  4 ms
    ▲ you
 ```
+
+> Fairly simple.
 
 ## 1: Wrong Answer
 

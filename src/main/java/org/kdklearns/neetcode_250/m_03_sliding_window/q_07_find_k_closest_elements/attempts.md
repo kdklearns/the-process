@@ -1,9 +1,9 @@
 # Attempts: Find K Closest Elements
 
-| # | When             | What   | Code    | Result          | Cases | Runtime          | Memory             |
-|---|------------------|--------|---------|-----------------|-------|------------------|--------------------|
-| 2 | 2026-11-13 15:00 | submit | website | ✓ Accepted      | 70/70 | 13 ms, beats 37% | 46.4 MB, beats 99% |
-| 1 | 2026-11-13 14:58 | submit | website | ✗ Runtime Error | 5/70  |                  |                    |
+| # | When             | What   | Code    | Result          | Cases | Your time | Runtime          | Memory             |
+|---|------------------|--------|---------|-----------------|-------|-----------|------------------|--------------------|
+| 2 | 2026-11-13 15:00 | submit | website | ✓ Accepted      | 70/70 |           | 13 ms, beats 37% | 46.4 MB, beats 99% |
+| 1 | 2026-11-13 14:58 | submit | website | ✗ Runtime Error | 5/70  |           |                  |                    |
 
 ## 2: Accepted
 
@@ -20,6 +20,8 @@ Runtime: 13 ms, beats 37%
 0 ms                         65 ms
       ▲ you
 ```
+
+> The intuition came without much struggle. Feeling blessed. Next: binary search for the best window start.
 
 ## 1: Runtime Error
 

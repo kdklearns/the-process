@@ -1,9 +1,9 @@
 # Attempts: Two Sum II - Input Array Is Sorted
 
-| # | When             | What   | Code    | Result         | Cases | Runtime         | Memory             |
-|---|------------------|--------|---------|----------------|-------|-----------------|--------------------|
-| 2 | 2026-11-06 23:13 | submit | website | ✓ Accepted     | 26/26 | 2 ms, beats 98% | 47.9 MB, beats 59% |
-| 1 | 2026-11-06 23:06 | submit | website | ✗ Wrong Answer | 25/26 |                 |                    |
+| # | When             | What   | Code    | Result         | Cases | Your time | Runtime         | Memory             |
+|---|------------------|--------|---------|----------------|-------|-----------|-----------------|--------------------|
+| 2 | 2026-11-06 23:13 | submit | website | ✓ Accepted     | 26/26 |           | 2 ms, beats 98% | 47.9 MB, beats 59% |
+| 1 | 2026-11-06 23:06 | submit | website | ✗ Wrong Answer | 25/26 |           |                 |                    |
 
 ## 2: Accepted
 
@@ -20,6 +20,8 @@ Runtime: 2 ms, beats 98%
 0  1  2  3  4  5  6  7 ms
       ▲ you
 ```
+
+> Simple as the sunflower; I was over-engineering it, should cut on coffee lol
 
 ## 1: Wrong Answer
 

@@ -1,15 +1,15 @@
 # Attempts: Sliding Window Maximum
 
-| # | When             | What   | Code    | Result          | Cases | Runtime          | Memory              |
-|---|------------------|--------|---------|-----------------|-------|------------------|---------------------|
-| 8 | 2026-11-14 17:37 | submit | website | ✓ Accepted      | 53/53 | 41 ms, beats 15% | 142.9 MB, beats 78% |
-| 7 | 2026-11-14 15:24 | submit | website | ✗ Wrong Answer  | 21/53 |                  |                     |
-| 6 | 2026-11-14 11:52 | submit | website | ✓ Accepted      | 53/53 | 483 ms, beats 5% | 157.8 MB, beats 7%  |
-| 5 | 2026-11-14 11:50 | submit | website | ✗ Wrong Answer  | 34/53 |                  |                     |
-| 4 | 2026-11-14 11:26 | submit | website | ✗ Wrong Answer  | 44/53 |                  |                     |
-| 3 | 2026-11-14 11:05 | submit | website | ✗ Wrong Answer  | 23/53 |                  |                     |
-| 2 | 2026-11-14 11:00 | submit | website | ✗ Wrong Answer  | 23/53 |                  |                     |
-| 1 | 2026-11-14 10:54 | submit | website | ✗ Runtime Error | 2/53  |                  |                     |
+| # | When             | What   | Code    | Result          | Cases | Your time | Runtime          | Memory              |
+|---|------------------|--------|---------|-----------------|-------|-----------|------------------|---------------------|
+| 8 | 2026-11-14 17:37 | submit | website | ✓ Accepted      | 53/53 |           | 41 ms, beats 15% | 142.9 MB, beats 78% |
+| 7 | 2026-11-14 15:24 | submit | website | ✗ Wrong Answer  | 21/53 |           |                  |                     |
+| 6 | 2026-11-14 11:52 | submit | website | ✓ Accepted      | 53/53 |           | 483 ms, beats 5% | 157.8 MB, beats 7%  |
+| 5 | 2026-11-14 11:50 | submit | website | ✗ Wrong Answer  | 34/53 |           |                  |                     |
+| 4 | 2026-11-14 11:26 | submit | website | ✗ Wrong Answer  | 44/53 |           |                  |                     |
+| 3 | 2026-11-14 11:05 | submit | website | ✗ Wrong Answer  | 23/53 |           |                  |                     |
+| 2 | 2026-11-14 11:00 | submit | website | ✗ Wrong Answer  | 23/53 |           |                  |                     |
+| 1 | 2026-11-14 10:54 | submit | website | ✗ Runtime Error | 2/53  |           |                  |                     |
 
 ## 8: Accepted
 
@@ -26,6 +26,8 @@ Runtime: 41 ms, beats 15%
 1 ms                         98 ms
              ▲ you
 ```
+
+> Watched a video to understand the algorithm and pseudocode. Follow-up: What if the window size changes while numbers stream in?
 
 ## 7: Wrong Answer
 
@@ -128,6 +130,8 @@ Runtime: 483 ms, beats 5%
 1 ms                                122 ms
                                         ▲ you (off the chart)
 ```
+
+> Failed enough tests with `TreeSet` to rethink the approach. Switched to a `TreeMap` to track duplicates. LeetCode AI suggested a monotonic deque for linear time.
 
 ## 5: Wrong Answer
 

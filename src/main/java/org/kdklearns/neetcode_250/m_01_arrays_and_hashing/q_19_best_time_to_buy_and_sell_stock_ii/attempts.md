@@ -1,9 +1,9 @@
 # Attempts: Best Time to Buy and Sell Stock II
 
-| # | When             | What   | Code    | Result                | Cases   | Runtime         | Memory           |
-|---|------------------|--------|---------|-----------------------|---------|-----------------|------------------|
-| 2 | 2026-11-05 15:59 | submit | website | ✓ Accepted            | 203/203 | 1 ms, beats 30% | 46 MB, beats 48% |
-| 1 | 2026-11-05 15:54 | submit | website | ✗ Time Limit Exceeded | 7/203   |                 |                  |
+| # | When             | What   | Code    | Result                | Cases   | Your time | Runtime         | Memory           |
+|---|------------------|--------|---------|-----------------------|---------|-----------|-----------------|------------------|
+| 2 | 2026-11-05 15:59 | submit | website | ✓ Accepted            | 203/203 |           | 1 ms, beats 30% | 46 MB, beats 48% |
+| 1 | 2026-11-05 15:54 | submit | website | ✗ Time Limit Exceeded | 7/203   |           |                 |                  |
 
 ## 2: Accepted
 
@@ -20,6 +20,8 @@ Runtime: 1 ms, beats 30%
 0  1  2  3  4  5 ms
    ▲ you
 ```
+
+> Needs intuition, but once the pattern strikes, easy to implement.
 
 ## 1: Time Limit Exceeded
 

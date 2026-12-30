@@ -1,11 +1,11 @@
 # Attempts: Valid Palindrome II
 
-| # | When             | What   | Code    | Result         | Cases   | Runtime         | Memory             |
-|---|------------------|--------|---------|----------------|---------|-----------------|--------------------|
-| 4 | 2026-11-06 13:46 | submit | website | ✓ Accepted     | 477/477 | 5 ms, beats 40% | 46.7 MB, beats 97% |
-| 3 | 2026-11-05 18:48 | submit | website | ✗ Wrong Answer | 203/477 |                 |                    |
-| 2 | 2026-11-05 18:11 | submit | website | ✗ Wrong Answer | 382/477 |                 |                    |
-| 1 | 2026-11-05 18:08 | submit | website | ✗ Wrong Answer | 191/477 |                 |                    |
+| # | When             | What   | Code    | Result         | Cases   | Your time | Runtime         | Memory             |
+|---|------------------|--------|---------|----------------|---------|-----------|-----------------|--------------------|
+| 4 | 2026-11-06 13:46 | submit | website | ✓ Accepted     | 477/477 |           | 5 ms, beats 40% | 46.7 MB, beats 97% |
+| 3 | 2026-11-05 18:48 | submit | website | ✗ Wrong Answer | 203/477 |           |                 |                    |
+| 2 | 2026-11-05 18:11 | submit | website | ✗ Wrong Answer | 382/477 |           |                 |                    |
+| 1 | 2026-11-05 18:08 | submit | website | ✗ Wrong Answer | 191/477 |           |                 |                    |
 
 ## 4: Accepted
 
@@ -22,6 +22,8 @@ Runtime: 5 ms, beats 40%
 2  3  4  5  6  7 ms
          ▲ you
 ```
+
+> After failed tries, saw the correct approach and built the algorithm.
 
 ## 3: Wrong Answer
 

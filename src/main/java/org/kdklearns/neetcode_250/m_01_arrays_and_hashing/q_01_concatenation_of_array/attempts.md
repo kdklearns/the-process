@@ -2,10 +2,10 @@
 
 | # | When             | What   | Code              | Result          | Cases | Your time | Runtime         | Memory             |
 |---|------------------|--------|-------------------|-----------------|-------|-----------|-----------------|--------------------|
-| 6 | 2026-12-28 08:58 | submit | revise 2026-12-24 | ✓ Accepted      | 92/92 | 7:06      | 2 ms, beats 9%  | 46.7 MB, beats 33% |
-| 5 | 2026-12-28 08:58 | run    | revise 2026-12-24 | ✓ Passed        | 2/2   | 7:06      |                 |                    |
-| 4 | 2026-12-28 08:55 | run    | revise 2026-12-24 | ✗ Wrong Answer  | 1/2   | 7:06      |                 |                    |
-| 3 | 2026-12-28 08:53 | run    | revise 2026-12-24 | ✗ Runtime Error | 0/2   | 7:06      |                 |                    |
+| 6 | 2026-12-28 08:58 | submit | revise 2026-12-24 | ✓ Accepted      | 92/92 | 7m 06s    | 2 ms, beats 9%  | 46.7 MB, beats 33% |
+| 5 | 2026-12-28 08:58 | run    | revise 2026-12-24 | ✓ Passed        | 2/2   | 7m 06s    |                 |                    |
+| 4 | 2026-12-28 08:55 | run    | revise 2026-12-24 | ✗ Wrong Answer  | 1/2   | 7m 06s    |                 |                    |
+| 3 | 2026-12-28 08:53 | run    | revise 2026-12-24 | ✗ Runtime Error | 0/2   | 7m 06s    |                 |                    |
 | 2 | 2026-12-24 17:53 | run    | revise 2026-12-24 | ✗ Wrong Answer  | 1/2   |           |                 |                    |
 | 1 | 2026-11-03 17:46 | submit | website           | ✓ Accepted      | 92/92 |           | 1 ms, beats 97% | 46.5 MB, beats 83% |
 

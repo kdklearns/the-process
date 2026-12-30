@@ -1,16 +1,16 @@
 # Attempts: Longest Substring Without Repeating Characters
 
-| # | When             | What   | Code    | Result         | Cases     | Runtime          | Memory             |
-|---|------------------|--------|---------|----------------|-----------|------------------|--------------------|
-| 9 | 2026-11-12 14:58 | submit | website | ✓ Accepted     | 1036/1036 | 46 ms, beats 73% | 47.5 MB, beats 41% |
-| 8 | 2026-11-12 14:47 | submit | website | ✗ Wrong Answer | 848/1036  |                  |                    |
-| 7 | 2026-11-12 13:33 | submit | website | ✗ Wrong Answer | 692/1036  |                  |                    |
-| 6 | 2026-11-12 13:25 | submit | website | ✗ Wrong Answer | 613/1036  |                  |                    |
-| 5 | 2026-11-12 13:21 | submit | website | ✗ Wrong Answer | 551/1036  |                  |                    |
-| 4 | 2026-11-12 13:05 | submit | website | ✓ Accepted     | 1036/1036 | 39 ms, beats 81% | 47.3 MB, beats 73% |
-| 3 | 2026-11-10 18:54 | submit | website | ✗ Wrong Answer | 560/1036  |                  |                    |
-| 2 | 2026-11-10 18:49 | submit | website | ✗ Wrong Answer | 513/1036  |                  |                    |
-| 1 | 2026-11-10 18:43 | submit | website | ✗ Wrong Answer | 508/1036  |                  |                    |
+| # | When             | What   | Code    | Result         | Cases     | Your time | Runtime          | Memory             |
+|---|------------------|--------|---------|----------------|-----------|-----------|------------------|--------------------|
+| 9 | 2026-11-12 14:58 | submit | website | ✓ Accepted     | 1036/1036 |           | 46 ms, beats 73% | 47.5 MB, beats 41% |
+| 8 | 2026-11-12 14:47 | submit | website | ✗ Wrong Answer | 848/1036  |           |                  |                    |
+| 7 | 2026-11-12 13:33 | submit | website | ✗ Wrong Answer | 692/1036  |           |                  |                    |
+| 6 | 2026-11-12 13:25 | submit | website | ✗ Wrong Answer | 613/1036  |           |                  |                    |
+| 5 | 2026-11-12 13:21 | submit | website | ✗ Wrong Answer | 551/1036  |           |                  |                    |
+| 4 | 2026-11-12 13:05 | submit | website | ✓ Accepted     | 1036/1036 |           | 39 ms, beats 81% | 47.3 MB, beats 73% |
+| 3 | 2026-11-10 18:54 | submit | website | ✗ Wrong Answer | 560/1036  |           |                  |                    |
+| 2 | 2026-11-10 18:49 | submit | website | ✗ Wrong Answer | 513/1036  |           |                  |                    |
+| 1 | 2026-11-10 18:43 | submit | website | ✗ Wrong Answer | 508/1036  |           |                  |                    |
 
 ## 9: Accepted
 
@@ -27,6 +27,8 @@ Runtime: 46 ms, beats 73%
 9 ms                                  858 ms
  ▲ you
 ```
+
+> (jump past the previous occurrence) I am just a dot floating in the sky...
 
 ## 8: Wrong Answer
 
@@ -189,6 +191,8 @@ Runtime: 39 ms, beats 81%
 9 ms                                  858 ms
  ▲ you
 ```
+
+> Made me question my life choices. What in the world, bro!
 
 ## 3: Wrong Answer
 
