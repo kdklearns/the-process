@@ -21,7 +21,7 @@ You get one line per file, and for each failure what was expected and what was o
 | `test_stopwatch.py` | `Ctrl+T`, breaks, crashes, and that the clock never disturbs what you're doing |
 | `test_clock.py` | what the clock's files mean, also when many programs write at once, and that Python and nvim agree on it |
 | `test_track.py` | `track`, the one clock it shares with `Ctrl+T`, and your prompt |
-| `test_show.py` | the page of a day: that it's right, that what you write in it stays, and that your notes reach `attempts.md` |
+| `test_show.py` | the page of a day: that it's right, that what you write in it stays, that an older one only gets what came later, and that your notes reach `attempts.md` |
 | `test_report.py` | weeks and months, and that every number adds up |
 | `test_new_questions.py` | `next`, `revise`, `solve -n`, `flyto -n`, and the files they make |
 | `test_compile_and_run.py` | `compile`, `run` and `run -r` |

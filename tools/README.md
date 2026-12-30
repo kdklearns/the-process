@@ -281,11 +281,12 @@ One clock for everything that isn't a question. Starting something stops whateve
 | `show november` | pick the whole month, one of its weeks or one of its days |
 | `show` | pick from everything, with today on top |
 
-`show` paints a page from what `Ctrl+T`, `track`, `run` and `submit` wrote down while you worked. Run it as often as you like. There's no last command of the day to forget: it also paints the days before.
+`show` paints a page from what `Ctrl+T`, `track`, `run` and `submit` wrote down while you worked. Run it as often as you like. It also paints the days you forgot.
 
 - **What you write in a page stays there.** `show` only changes its own lines: the total and picture at the top, the line under a heading, and the commits.
 - **A note can wait until the evening.** Write it under the question, and `:w` copies it to `attempts.md`. It only adds what's missing there. So to change or delete an older note, do that in both files.
-- **A time is wrong?** Press `e` on the picture. That opens the exact times, which are in a comment that GitHub doesn't show. Correct or delete a line, and `:w` paints the page again.
+- **Something came later?** Open that day again, and it's on the page: a complexity where it said `T.C. ?`, a commit, a submission on the website. What the page already said stays, even if your code has changed since. Is a complexity wrong? Correct it in `attempts.md`, or on the page if it isn't in there.
+- **A time is wrong?** Press `e` on the picture for the exact times, which GitHub doesn't show. Correct or delete a line, and `:w` paints the page again.
 - **The time is red** when it's over the limit: `1h 15m of 25m`.
 - **`no time`** means that you handed something in without `Ctrl+T`.
 - **A day ends at 4 in the morning.** At 00:30, `show today` is still the day you worked on.
@@ -300,7 +301,7 @@ journal/
 ```
 
 - **A month's folder has only its own days.** So a week that runs into the next month is in two parts, `28th_to_31st_DEC_2026.md` and `01st_to_03rd_JAN_2027.md`, and the weeks add up to the month. `show week` always shows all seven days.
-- **You never have to touch a report.** They're made from the pages of the days, so whatever happens to one, or to a page, the next `show` puts it right.
+- **You never have to touch a report.** The next `show` makes it again from the pages of the days.
 
 ## flyto
 

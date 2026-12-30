@@ -11,7 +11,8 @@ show                   pick from everything
 
 Pages are in journal/log, weeks and months in journal/report. show paints them from what Ctrl+T,
 track, run and submit wrote down, also for days you forgot. What you write in a page stays there.
-On its picture, e opens the exact times, for when one is wrong.
+Open an older day again, and its page gets what came later, like a complexity.
+On the picture, e opens the exact times, for when one is wrong.
 """
 
 import datetime
@@ -119,16 +120,23 @@ def handed_in(since):
 
 
 def show_day(day, now):
-    path = page.path_of(day)
-    new = page.from_clock(clock.around(day), now).get(day, [])
-    if not path.exists() or page.merge(page.entries_of(day), new) != page.entries_of(day):
+    path, there = page.path_of(day), page.entries_of(day)
+    new, made_today = page.from_clock(clock.around(day), now).get(day, []), None
+    if not path.exists() or page.merge(there, new) != there:
         page.update(day, new)
         report.refresh()
+    elif day != clock.today():  # which has just been painted
+        made_today = page.attempts_on(day)
+        try:
+            if page.fill_in(day, made_today):
+                report.refresh()
+        except OSError as error:  # you can still read it
+            say(error)
     if not path.exists():
         nothing_on(day)
     given = {}
     try:
-        given = page.hand_over(day)
+        given = page.hand_over(day, made_today=made_today)
     except OSError as error:  # you can still read it
         say(error)
     if not sys.stdout.isatty():

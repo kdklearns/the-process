@@ -5,6 +5,9 @@ total and the picture at the top, the line of facts under a heading, and the com
 is yours and stays as it is. What you write under a question goes to attempts.md too, if it isn't
 there yet.
 
+The page of an older day only gets what came later, see fill_in(). Your code and its folders are those
+of now, so about that day the page knows best. Most complexities of the first weeks are nowhere else.
+
 The exact times are in a comment at the bottom, which GitHub doesn't show. That's the record: what is
 there counts, also after you changed it, and the clock only adds what's new.
 """
@@ -38,7 +41,9 @@ SPENT = r"(?:(?:\d+h )?\d+m|no time)"
 BURSTS = r"(?: \[\d+m(?:, \d+m)+\])?"
 TOTAL = re.compile(rf"\*\*{SPENT}\*\* (?:between \d\d:\d\d and \d\d:\d\d|on the clock)")
 ROW = re.compile(rf"\S+  {SPENT}  \d+%")  # of a project, in the picture
-SOLVED = re.compile(rf"(?:Easy|Medium|Hard) · (?:[✓✗] \d+ tr(?:y|ies)|not submitted) · {SPENT}(?: of \d+m)?{BURSTS}(?: · T\.C\. .*)?")
+LANE = re.compile(r"([·▐▌█]+) +((?:\d+h )?\d+m)$")  # of something you did, without its name
+SOLVED = re.compile(r"(?:Easy|Medium|Hard) · (?:(?P<mark>[✓✗]) (?P<tries>\d+) tr(?:y|ies)|not submitted) · "
+                    rf"(?P<time>{SPENT}(?: of (?P<limit>\d+m))?{BURSTS})(?: · (?P<complexity>T\.C\. .*))?")
 TRACKED = re.compile(rf"{SPENT}{BURSTS}")
 COUNTED = r"([A-Z0-9][\w ]*): \d+ (?:question|revision)s?(?:, \d+ (?:solution|revision)s?)*"
 COMMIT = re.compile(r"- `([0-9a-f]{7,40})` ")
@@ -346,36 +351,50 @@ def file_of(place, label):
 
 def title_of(place, file, day):
     """Two Sum, Reverse Linked List / stack, or Two Sum / revision"""
-    if file.parent.name != "revise":
-        return place.describe(file)
-    made = place.label(file).removeprefix("revise ")
-    return f"{place.title} / revision" + ("" if made == str(day) else f" of {made}")
+    if file.parent.name == "revise":
+        made = place.label(file).removeprefix("revise ")
+        return f"{place.title} / revision" + ("" if made == str(day) else f" of {made}")
+    title = place.describe(file)
+    if place.problem and file.parent == place.dir and file.stem != "Solution" and sum(f.parent == place.dir for f in place.solutions) < 2:
+        # The name of a class like MyHashSet is in there once there's another solution. But a heading on a page stays
+        there = questions(lines_of(day))
+        title = next((name for name in (title, place.title, f"{place.title} / {file.stem}") if name in there), title)
+    return title
 
 
-def facts_of(thing, before=""):
-    """Medium · ✓ 1 try · 1h 15m of 25m [42m, 15m, 18m] · T.C. O(N), S.C. O(1). `before` is what it was."""
+def facts_of(thing, before="", past=False):
+    """Medium · ✓ 1 try · 1h 15m of 25m [42m, 15m, 18m] · T.C. O(N), S.C. O(1). `before` is what it was. About a day that's
+    `past` it never says less than that, because attempts.md could still be on your other computer."""
     said, bursts = [], [entry.minutes for entry in thing.entries if entry.minutes]
     time = clock.spoken(thing.minutes) if thing.entries else "no time"
+    was = SOLVED.fullmatch(before)
     if problem := thing.place and thing.place.problem:
         handed_in = [attempt for attempt in thing.attempts if attempt.what == "submit"]
         passed = next((i for i, attempt in enumerate(handed_in, 1) if attempt.passed), None)
-        tries = passed or len(handed_in)
+        tries, limit = passed or len(handed_in), f"{stopwatch.LIMITS[problem.difficulty]}m"
+        if past and was:
+            passed, tries = max((bool(passed), tries), (was["mark"] == "✓", int(was["tries"] or 0)))
+            limit = was["limit"] or limit
         said += [problem.difficulty, f"{'✓' if passed else '✗'} {tries} {'try' if tries == 1 else 'tries'}" if tries else "not submitted"]
         if thing.entries:
-            time += f" of {stopwatch.LIMITS[problem.difficulty]}m"
+            time += f" of {limit}"
     said.append(time + (f" [{', '.join(f'{minutes}m' for minutes in bursts)}]" if len(bursts) > 1 else ""))
     if problem and passed:
-        said.append(complexity_of(thing, before))
+        said.append(complexity_of(thing, was and was["complexity"], past))
     return " · ".join(said)
 
 
-def complexity_of(thing, before):
-    """From your last accepted attempt, else your code as it is now, else what the page said already"""
-    for attempt in reversed(thing.attempts):
-        if attempt.passed and (found := attempts.COMPLEXITY.search(attempt.details)):
-            return found[0]
-    code = thing.file.read_text(encoding="utf-8", errors="replace") if thing.file.exists() else ""
-    return attempts.complexity(code) or before.partition(" · T.C. ")[2] and "T.C. " + before.partition(" · T.C. ")[2] or "T.C. ?"
+def complexity_of(thing, page, past):
+    """From your last accepted attempt, else your code as it is now, else what the page said already. On a day that's past, the
+    page goes before your code. A ? in it is filled in by the next one that begins the same."""
+    attempt = next((found[0] for attempt in reversed(thing.attempts)
+                    if attempt.passed and (found := attempts.COMPLEXITY.search(attempt.details))), "")
+    code = attempts.complexity(thing.file.read_text(encoding="utf-8", errors="replace")) if thing.file.exists() else ""
+    said = "T.C. ?"
+    for one in (attempt, page, code) if past else (attempt, code, page):
+        if one and "?" in said and one.startswith(said.partition("?")[0]):
+            said = one
+    return said
 
 
 def count(things):
@@ -420,6 +439,14 @@ def lane(entries, first, halves):
     return "".join("·▐▌█"[marked[i] * 2 + marked[i + 1]] for i in range(0, len(marked), 2))
 
 
+def total_of(things):
+    """**3h 18m** between 09:10 and 20:03"""
+    times = [entry for thing in things for entry in thing.entries]
+    if not times:
+        return "**no time** on the clock"
+    return f"**{clock.spoken(sum(entry.minutes for entry in times))}** between {min(e.start for e in times):%H:%M} and {max(e.end for e in times):%H:%M}"
+
+
 def picture(things):
     """A row for everything you did, across the hours of the day"""
     times = [entry for thing in things for entry in thing.entries]
@@ -456,6 +483,12 @@ def picture(things):
     return lines
 
 
+def drawn(lines):
+    """The times in a total and a picture. Not the names, because a folder could have another one by now"""
+    lines = [line.strip() for line in lines]
+    return [line for line in lines if TOTAL.fullmatch(line)], sorted(row.groups() for line in lines if (row := LANE.search(line)))
+
+
 def shorten(name):
     """To 40 columns, where a 日 takes two"""
     if wide(name) <= 40:
@@ -475,21 +508,30 @@ def git(*arguments):
         return subprocess.CompletedProcess(arguments, 128, "", str(error))
 
 
-def commits(day, there):
-    """The lines under Commits. `there` are those on the page. They stay, except for what you amended: that has
-    another number, and the same date."""
+def commits(day):
+    """[(number, date, subject)], without those that only changed the journal"""
     begin = int(clock.morning(day).timestamp())
-    made = git("log", "--reverse", f"--since=@{begin}", f"--until=@{begin + 86399}", "--format=%h\t%at\t%s", "--", ".", ":!journal", ":!log")
-    rows = [line.split("\t", 2) for line in made.stdout.splitlines()] if made.returncode == 0 else []
-    numbers, dates, kept = {number[:7] for number, *_ in rows}, {date for _, date, _ in rows}, []
-    for line in there:
-        number = COMMIT.match(line)[1]
-        if number[:7] in numbers:
-            continue
-        date = git("show", "-s", "--format=%at", number, "--").stdout.strip()  # nothing, if it's from another repo
-        if date not in dates or git("merge-base", "--is-ancestor", number, "HEAD").returncode == 0:
-            kept.append(line)
-    return kept + [f"- `{number}` {subject}" for number, _, subject in rows]
+    made = git("log", "--reverse", f"--since=@{begin}", f"--until=@{begin + 86399}", "--abbrev=7", "--format=%h\t%at\t%s", "--", ".", ":!journal", ":!log")
+    return [tuple(line.split("\t", 2)) for line in made.stdout.splitlines()] if made.returncode == 0 else []
+
+
+def with_commits(lines, rows):
+    """The lines under Commits, with these on top. What's there stays, except for what you amended or rebased: that has another
+    number, and the same date. If you did that on another computer, git doesn't know the old number, but it has the same words."""
+    made = {number[:7]: f"- `{number}` {subject}" for number, _, subject in rows}  # it's longer if seven aren't enough to tell which
+    dates, words, kept, yours = {date for _, date, _ in rows}, {subject for *_, subject in rows}, [], []
+    for line in lines:
+        if not (found := COMMIT.match(line)):
+            yours.append(line)
+        elif found[1][:7] in made:
+            made[found[1][:7]] = line  # maybe you wrote something behind it
+        else:
+            date = git("show", "-s", "--format=%at", found[1], "--").stdout.strip()  # nothing, if it's from another repo
+            again = date in dates if date else line.partition("` ")[2] in words
+            if not again or git("merge-base", "--is-ancestor", found[1], "HEAD").returncode == 0:
+                kept.append(line)
+    yours = "\n".join(yours).strip("\n")
+    return [*kept, *made.values(), *(["", yours] if yours else [])] if kept or made else lines
 
 
 # --- painting it --------------------------------------------------------------
@@ -499,13 +541,11 @@ def paint(day, text, entries, made_today, before=None):
     """The page as it should be. `text` is what's there now, or None. `before` are the entries it had when that
     was painted. They tell which lines are ours, because you could write 45m or Linked List: 2 questions too."""
     front, page = split(cut(text)[0]) if text is not None else ("", Part(""))
+    past = day < clock.today()
     things = things_of(day, entries, made_today)
     was = {(thing.project, thing.title): thing for thing in things_of(day, entries if before is None else before, {})}
     gone = was.keys() - {(thing.project, thing.title) for thing in things}  # you took them off the page
     modules = {spelled(thing.place.module) for thing in [*things, *was.values()] if thing.place and thing.place.problem}
-    times = [entry for thing in things for entry in thing.entries]
-    total = f"**{clock.spoken(sum(entry.minutes for entry in times)) if times else 'no time'}**"
-    total += f" between {min(e.start for e in times):%H:%M} and {max(e.end for e in times):%H:%M}" if times else " on the clock"
 
     # First take our own lines out, wherever you moved them. Then put them where they belong.
     for part in [page, *page.parts, *(part for section in page.parts for part in section.parts)]:
@@ -524,7 +564,7 @@ def paint(day, text, entries, made_today, before=None):
         section.facts = count(done) or (facts_of(plain) if plain else "")
         for thing in done:
             if thing.title:
-                write_facts(thing, was.get((project, thing.title)), section, [section, *(s for s in page.parts if s.title not in known)])
+                write_facts(thing, was.get((project, thing.title)), past, section, [section, *(s for s in page.parts if s.title not in known)])
         if section not in page.parts and (section.facts or section.parts):  # after the projects that are there
             page.parts.insert(max((i for i, s in enumerate(page.parts, 1) if s.title in known), default=0), section)
     for section in [section for section in page.parts if section.title in known]:
@@ -542,7 +582,7 @@ def paint(day, text, entries, made_today, before=None):
     if not any(section.title == "Notes" for section in page.parts):
         page.parts.append(Part("Notes"))
 
-    blocks = [front.rstrip("\n") or new_front(day), f"# {page.title or f'{day.day}<sup>{ordinal(day.day)}</sup> {day:%B %Y}'}", total,
+    blocks = [front.rstrip("\n") or new_front(day), f"# {page.title or f'{day.day}<sup>{ordinal(day.day)}</sup> {day:%B %Y}'}", total_of(things),
               "\n".join(["```text", *picture(things), "```"]) if things else "", "\n".join(page.lines).strip("\n")]
     for section in page.parts:
         if section.title in by_project:
@@ -592,7 +632,7 @@ def take_time(lines, was):
             return
 
 
-def write_facts(thing, was, section, sections):
+def write_facts(thing, was, past, section, sections):
     """Under its heading in one of these, because you may have moved it. Or else under a new one in its own section."""
     part = next((part for s in sections for part in s.parts if part.title == thing.title and not part.facts), None)
     if not part:
@@ -602,18 +642,16 @@ def write_facts(thing, was, section, sections):
         part.lines[:0] = [f"> {line}".rstrip() for attempt in thing.attempts for line in attempts.note_of(attempt)]
     if not thing.place or not thing.place.problem:
         take_time(part.lines, was)
-    part.facts = facts_of(thing, part.before)
+    part.facts = facts_of(thing, part.before, past)
 
 
 def add_commits(day, page):
     section = next((section for section in page.parts if section.title == "Commits"), None)
-    lines = section.lines if section else []
-    if made := commits(day, [line for line in lines if COMMIT.match(line)]):
+    if lines := with_commits(section.lines if section else [], commits(day)):
         if not section:
             section = Part("Commits")
             page.parts.insert(next((i for i, part in enumerate(page.parts) if part.title == "Notes"), len(page.parts)), section)
-        yours = "\n".join(line for line in lines if not COMMIT.match(line)).strip("\n")
-        section.lines = [*made, *(["", yours] if yours else [])]
+        section.lines = lines
 
 
 # --- your notes, which are in attempts.md too -----------------------------------
@@ -623,20 +661,30 @@ def day_of_attempt(attempt):
     return clock.day_of(datetime.datetime.fromisoformat(attempt.when))
 
 
+def end_of(lines):
+    """Where the comment with the exact times begins"""
+    return next((i for i, line in enumerate(lines) if line.startswith("<!-- clock")), len(lines))
+
+
+def headings(lines):
+    """[("##", "Commits", from, to)], with the lines under each heading on a page"""
+    end = end_of(lines)
+    found = [(i, heading) for i, (line, code) in enumerate(zip(lines[:end], in_code(lines))) if not code and (heading := HEADING.match(line))]
+    return [(heading[1], heading[2], start + 1, after) for (start, heading), (after, _) in zip(found, [*found[1:], (end, None)])]
+
+
 def questions(lines):
     """{title: (from, to)}: the lines under each question on a page, which are those with our line of facts"""
-    end = next((i for i, line in enumerate(lines) if line.startswith("<!-- clock")), len(lines))
-    headings = [(i, found) for i, (line, code) in enumerate(zip(lines[:end], in_code(lines))) if not code and (found := HEADING.match(line))]
     found = {}
-    for (start, heading), (after, _) in zip(headings, [*headings[1:], (end, None)]):
-        if heading[1] == "###" and any(SOLVED.fullmatch(line.strip()) for line in lines[start + 1:after]):
-            found.setdefault(heading[2], (start + 1, after))
+    for size, title, start, after in headings(lines):
+        if size == "###" and facts_in(lines[start:after]) is not None:
+            found.setdefault(title, (start, after))
     return found
 
 
 def facts_in(part):
-    """The number of our own line, in the lines under a question"""
-    return next(i for i, line in enumerate(part) if SOLVED.fullmatch(line.strip()))
+    """The number of our own line, in the lines under a heading. None if there isn't one: you can quote it in a block of code"""
+    return next((i for i, (line, code) in enumerate(zip(part, in_code(part))) if not code and SOLVED.fullmatch(line.strip())), None)
 
 
 def written_in(part):
@@ -678,13 +726,13 @@ def change_note(day, title, old, new):
         write(path_of(day), "\n".join(lines))
 
 
-def hand_over(day, given=None):
+def hand_over(day, given=None, made_today=None):
     """What you wrote under a question goes to attempts.md, under your last accepted attempt of that day. Only what isn't
     there yet, so it never changes a line that it finds there. Except for the lines that this page has `given` it since
     you opened it, {title: lines}, because you could still be typing them. Returns what it has given now."""
     given, lines = dict(given or {}), lines_of(day)
     where = questions(lines)
-    for thing in things_of(day, entries_of(day), attempts_on(day)) if where else []:
+    for thing in things_of(day, entries_of(day), attempts_on(day) if made_today is None else made_today) if where else []:
         if not thing.attempts or thing.title not in where:
             continue
         here, ours = written_in(lines[slice(*where[thing.title])])[1], given.get(thing.title, [])
@@ -741,3 +789,36 @@ def update(day, new, before=None):
     if text is None and not entries and not made_today:
         return False
     return write(path, paint(day, text, entries, made_today, there if before is None else before))
+
+
+def fill_in(day, made_today):
+    """The page of an older day gets what came after it was painted: a complexity, another try or a commit. Only those lines
+    change. What else was right that day, you can't tell from your code as it is now. Returns whether there was anything."""
+    path = path_of(day)
+    text = path.read_text(encoding="utf-8")
+    entries, lines = times_on(text, day), text.split("\n")
+    things, where = things_of(day, entries, made_today), questions(lines)
+
+    # These two are all over the page, so then it's painted. Not if it has a question that nobody here knows, which would get lost
+    there, right = drawn(lines), drawn([total_of(things), *picture(things)])
+    corrected = entries and there[0] and there != right  # a time, in another editor
+    titles = {title.partition(" / ")[0] for size, title, *_ in headings(lines) if size == "###"}
+    another = any(problem.title not in titles for problem in made_today)  # a question, from the website
+    if (corrected or another) and where.keys() <= {thing.title for thing in things}:
+        return update(day, [])
+
+    for thing in things:
+        if thing.title in where:
+            at = where[thing.title][0] + facts_in(lines[slice(*where[thing.title])])
+            was = SOLVED.fullmatch(lines[at].strip())
+            now = SOLVED.fullmatch(facts_of(thing, was[0], past=True))
+            if now and now["time"] == was["time"] and now[0] != was[0]:  # another time: it's something else with that name, or its folder moved
+                lines[at] = now[0]
+
+    under = {title: (start, after) for size, title, start, after in reversed(headings(lines)) if size == "##"}
+    above_notes = under["Notes"][0] - 1 if "Notes" in under else end_of(lines)
+    start, after = under.get("Commits", (above_notes, above_notes))
+    rows, numbers = commits(day), {found[1][:7] for line in lines[start:after] if (found := COMMIT.match(line))}
+    if any(number[:7] not in numbers for number, *_ in rows):
+        lines[start:after] = [*["## Commits"] * ("Commits" not in under), *with_commits(lines[start:after], rows), ""]
+    return write(path, "\n".join(lines))

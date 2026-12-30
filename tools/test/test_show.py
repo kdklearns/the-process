@@ -1,6 +1,7 @@
 """show: the page of a day, that it's right and that what you write in it stays. Weeks and months: test_report.py."""
 
 import datetime
+import difflib
 import itertools
 import re
 import shutil
@@ -36,6 +37,11 @@ class Show(Track):
         for number, text in sorted((notes or {}).items(), reverse=True):
             lines += ["", f"## {number}: x", "", text]
         self.project.write(f"{folder}/attempts.md", "\n".join(lines) + "\n")
+
+    def comment(self, text, file=f"{TWO_SUM}/Solution.java"):
+        """Above the method, in the place of the one that's there"""
+        code = re.sub(r"^ *// T\.C\..*\n", "", self.project.read(file), flags=re.M)
+        self.project.write(file, re.sub(r"^(?=    \w.*[({;]$)", f"    // {text}\n", code, count=1, flags=re.M))
 
     def page(self, path=PAGE):
         return self.project.read(path)
@@ -539,6 +545,370 @@ class TheExactTimes(Show):
             self.assertEqual(page.merge(merged, new), merged)
 
 
+class AnOlderDay(Show):
+    """Opening it adds what came later, and that's all. Your code, its folder and attempts.md are those of now: they can't tell what
+    was right that day, and the page can. Most complexities on the first pages were nowhere else."""
+
+    TIMES = "30m of 15m [20m, 10m]"
+    HASHSET = f"{MODULES}/m_01_arrays_and_hashing/q_09_design_hashset"
+
+    def setUp(self):
+        super().setUp()
+        self.book(("08:40", "solve", QUESTION), ("09:00", "track", "core-java\tL28"), ("09:20", "solve", QUESTION), ("09:30", "stop", "09:20"))
+        self.tries("✗ Wrong Answer", "✓ Accepted")
+        self.says("show today", self.facts("✓ 2 tries", "T.C. ?"), code=0)
+        self.project.write(PAGE, self.page().replace("## Notes\n", "## Notes\n\n\nmine  \n\n\n\n"))  # not how show would write it
+        self.project.set_time("2026-12-24 20:00")
+
+    def tries(self, *results, notes=None):
+        self.attempts(TWO_SUM, *((f"09:{number:02}", "submit", "Solution", result) for number, result in enumerate(results, 10)), notes=notes)
+
+    def facts(self, tries, complexity=""):
+        return f"### Two Sum\nEasy · {tries} · {self.TIMES}{complexity and ' · '}{complexity}\n"
+
+    def opened(self, command="show 13 nov"):
+        """[(what was there, what is there now)], for the lines that this changed. The second time, it writes nothing in the whole journal."""
+        before = self.page()
+        self.says(command, code=0)
+        after, written = self.page(), self.written()
+        self.says(command, code=0)
+        self.assertEqual([file.name for file, moment in self.written().items() if written.get(file) != moment], [])
+        old, new = before.split("\n"), after.split("\n")
+        return [("\n".join(old[a:b]), "\n".join(new[c:d])) for what, a, b, c, d in difflib.SequenceMatcher(None, old, new, False).get_opcodes() if what != "equal"]
+
+    def written(self):
+        return {file: file.stat().st_ctime_ns for file in self.project.path("journal").rglob("*")}
+
+    def saved(self):
+        """:w in nvim, without nvim"""
+        lines = [line for line in self.times() if line]
+        self.project.write("times", "\n".join(lines) + "\n{}\n")
+        self.says(f"show --repaint {self.project.path(PAGE)} < {self.project.path('times')}", code=0)
+
+    def test_a_complexity_that_you_wrote_down_later(self):
+        line = f"Easy · ✓ 2 tries · {self.TIMES} · T.C. "
+        self.comment("T.C. O(N), S.C. O(N)")
+        before = self.page()
+        self.says("show week", code=1)  # that only looks at your times
+        self.assertEqual(self.page(), before)
+        self.assertEqual(self.opened(), [(f"{line}?", f"{line}O(N), S.C. O(N)")])
+        self.assertIn("## Notes\n\n\nmine  \n\n\n\n\n<!-- clock", self.page())
+
+    def test_a_complexity_under_the_attempt(self):
+        """That's where submit puts it, so it's the one that counts."""
+        self.comment("T.C. O(code), S.C. O(1)")
+        self.tries("✗ Wrong Answer", "✓ Accepted", notes={2: "T.C. O(attempt), S.C. O(1)"})
+        self.assertEqual([new for _, new in self.opened()], [f"Easy · ✓ 2 tries · {self.TIMES} · T.C. O(attempt), S.C. O(1)"])
+        self.tries("✗ Wrong Answer", "✓ Accepted", notes={2: "T.C. O(corrected), S.C. O(1)"})
+        self.assertEqual([new for _, new in self.opened()], [f"Easy · ✓ 2 tries · {self.TIMES} · T.C. O(corrected), S.C. O(1)"])
+
+    def test_half_a_complexity(self):
+        """The other half comes from whoever says the same about the first."""
+        for there, code, becomes in (("O(N), S.C. ?", "O(N), S.C. O(1)", "O(N), S.C. O(1)"), ("O(N), S.C. ?", "O(N^2), S.C. O(1)", "O(N), S.C. ?"),
+                                     ("O(N), S.C. ?", "O(N)", "O(N), S.C. ?"), ("?", "O(N)", "O(N), S.C. ?")):
+            for where in ("on the page", "under the attempt"):
+                with self.subTest(there=there, code=code, where=where):
+                    self.project.write(PAGE, re.sub(r"T\.C\. .*", "T.C. ?" if where != "on the page" else f"T.C. {there}", self.page()))
+                    self.tries("✗ Wrong Answer", "✓ Accepted", notes={2: f"T.C. {there}"} if where != "on the page" and there != "?" else None)
+                    self.comment(f"T.C. {code}")
+                    self.opened()
+                    self.assertIn(self.facts("✓ 2 tries", f"T.C. {becomes}"), self.page())
+
+    def test_a_complexity_that_it_has(self):
+        """The solution in that file could be a better one by now. Whatever makes show look at the page, it stays, also if you corrected it."""
+        self.comment("T.C. O(N), S.C. O(N)")
+        for hour, there in enumerate(("T.C. O(N^2), S.C. O(1)", "T.C. O(M + N) expected, S.C. O(min(M, K))", "T.C. O(1) amortised?, S.C. O(1)"), 15):
+            with self.subTest(there):
+                self.project.write(PAGE, re.sub(r"T\.C\. .*", there, self.page()))
+                self.assertEqual(self.opened(), [])
+                self.saved()
+                self.assertIn(self.facts("✓ 2 tries", there), self.page())
+                self.book((f"{hour}:00", "track", f"gym\tat {hour}"), (f"{hour}:30", "stop", f"{hour}:00"))  # the clock of your other computer
+                self.says("show 13 nov", f"### at {hour}\n30m\n", self.facts("✓ 2 tries", there), code=0)
+
+    def test_today_your_code_goes_first(self):
+        self.project.set_time("2026-11-13 23:00")
+        for complexity in ("T.C. O(N^2), S.C. O(1)", "T.C. O(N), S.C. O(N)"):
+            self.comment(complexity)
+            self.says("show today", self.facts("✓ 2 tries", complexity), code=0)
+
+    def test_another_try(self):
+        """From the website, which stats only asks later"""
+        for results, tries in ((["✗ Wrong Answer"] * 2 + ["✓ Accepted"], "✓ 3 tries"), (["✗ Wrong Answer"] * 3 + ["✓ Accepted"] * 2, "✓ 4 tries")):
+            self.tries(*results)
+            self.assertEqual([new for _, new in self.opened()], [f"Easy · {tries} · {self.TIMES} · T.C. ?"])
+        self.project.write(PAGE, self.page().replace("✓ 4 tries", "✗ 1 try").replace(" · T.C. ?", ""))
+        self.assertEqual([new for _, new in self.opened()], [f"Easy · ✓ 4 tries · {self.TIMES} · T.C. ?"])
+
+    def test_another_question(self):
+        self.attempts(f"main/{PALINDROME}", ("21:00", "submit", "website", "✓ Accepted"))
+        self.opened()
+        self.assertIn("### Valid Palindrome\nEasy · ✓ 1 try · no time · T.C. ?\n", self.page())
+        self.assertRegex(self.page(), r"(?m)^  Valid Palindrome +·+ +no time$")
+        self.assertIn(self.facts("✓ 2 tries", "T.C. ?"), self.page())
+
+    def test_a_question_whose_name_is_part_of_another(self):
+        """Reverse Linked List isn't there yet, if the page only has Reverse Linked List II. That's so for 29 of the 250."""
+        self.attempts(f"{MODULES}/m_05_linked_list/q_09_reverse_linked_list_ii", ("20:00", "submit", "website", "✓ Accepted"))
+        self.says("show 13 nov", "### Reverse Linked List II\n", code=0)
+        self.attempts(f"main/{REVERSE}", ("21:00", "submit", "website", "✓ Accepted"))
+        self.says("show 13 nov", "### Reverse Linked List\nEasy · ✓ 1 try · no time · T.C. ?\n", "### Reverse Linked List II\n", code=0)
+        self.assertEqual(self.opened(), [])
+
+    def test_a_heading_with_your_own_words(self):
+        """That's still the same question, so it doesn't come a second time."""
+        self.project.write(PAGE, self.page().replace("### Two Sum\n", "### Two Sum, with my eyes closed\n"))
+        self.assertEqual(self.opened(), [])
+
+    def test_spaces_behind_a_line(self):
+        self.project.write(PAGE, self.page().replace("T.C. ?\n", "T.C. ?  \n").replace("15m\n", "15m  \n"))
+        self.assertEqual(self.opened(), [])
+
+    def test_a_time_you_corrected_in_another_editor(self):
+        """Or an agent did it for you. The comment on the page says that show does the rest."""
+        self.comment("T.C. O(N^2), S.C. O(1)")
+        self.says("show 13 nov", code=0)
+        self.comment("T.C. O(N), S.C. O(N)")
+        for old, new, total, two_sum, java in (("09:20:00  track", "09:15:00  track", "**45m** between 08:40 and 09:30", "30m of 15m [20m, 10m]", "15m"),
+                                               ("08:40:00  09:00:00", "08:35:00  08:55:00", "**45m** between 08:35 and 09:30", "30m of 15m [20m, 10m]", "15m"),
+                                               ("09:20:00  09:30:00", "09:15:00  09:30:00", "**50m** between 08:35 and 09:30", "35m of 15m [20m, 15m]", "15m"),
+                                               ("09:15:00  track  core-java  L28\n09:15:00", "09:10:00  track  core-java  L28\n09:10:00",
+                                                "**50m** between 08:35 and 09:30", "40m of 15m [20m, 20m]", "10m")):  # and now the total stays the same
+            with self.subTest(new):
+                self.project.replace(PAGE, old, new)
+                self.says("show 13 nov", total, f"### Two Sum\nEasy · ✓ 2 tries · {two_sum} · T.C. O(N^2), S.C. O(1)\n", f"### L28\n{java}\n\n", code=0)
+                self.assertEqual(self.opened(), [])
+
+    def test_times_that_are_gone(self):
+        """Without the comment, what's painted is all that's left of them. And a question that nobody here knows would get lost."""
+        self.project.path(f"{FOLDER}/2026-11").unlink()  # it was on the clock of another computer
+        good = self.page()
+        self.project.write(PAGE, good.partition("<!-- clock")[0])
+        self.assertEqual(self.opened(), [])
+        self.attempts(f"main/{PALINDROME}", ("21:00", "submit", "website", "✓ Accepted"))
+        self.project.write(PAGE, good.replace("09:20:00  track", "09:10:00  track").replace("## Notes\n", "### Coin Change\nMedium · ✓ 1 try · no time · T.C. ?\n\n## Notes\n"))
+        self.comment("T.C. O(N), S.C. O(N)")
+        self.assertEqual([new for _, new in self.opened()], [f"Easy · ✓ 2 tries · {self.TIMES} · T.C. O(N), S.C. O(N)"])
+
+    def test_a_line_like_ours_in_a_block_of_code(self):
+        """You can quote one, also above ours. That's yours, so it stays."""
+        self.comment("T.C. O(N), S.C. O(N)")
+        ours, quoted = f"Easy · ✓ 2 tries · {self.TIMES} · T.C. ?", f"```\nEasy · ✓ 9 tries · {self.TIMES} · T.C. ?\n```\n"
+        self.project.write(PAGE, self.page().replace(ours, quoted + ours))
+        self.assertEqual(self.opened(), [(ours, ours.replace("?", "O(N), S.C. O(N)"))])
+        self.project.write(PAGE, re.sub("\nEasy · ✓ 2 tries.*", "", self.page()))
+        self.assertEqual(self.opened(), [])
+
+    def test_a_few_seconds(self):
+        """That's nothing on the clock, so there's no picture either."""
+        self.project.path(f"{TWO_SUM}/attempts.md").unlink()
+        self.project.path(PAGE).unlink()
+        self.project.set_time("2026-11-13 22:55")
+        self.book(("08:40", "track", "gym"), ("08:40:10", "stop", "08:40"))
+        self.says("show today", "**no time** on the clock", code=0)
+        self.project.set_time("2026-12-24 20:00")
+        self.assertEqual(self.opened(), [])
+
+    def test_a_total_that_you_deleted(self):
+        """Reading a page is no reason to paint it. Saving it is."""
+        total = "**50m** between 08:40 and 09:30\n\n"
+        self.project.write(PAGE, self.page().replace(total, ""))
+        self.assertEqual(self.opened(), [])
+        self.comment("T.C. O(N), S.C. O(N)")
+        self.assertEqual(len(self.opened()), 1)
+        self.assertNotIn(total, self.page())
+        self.saved()
+        self.assertIn(total, self.page())
+
+    def test_a_page_of_your_own(self):
+        """Without a line of ours, there's nothing to fill in. A question that you handed in does get its place, and your words stay."""
+        for mine in ("# 13\n\nTwo Sum was fun\n", "Two Sum was fun, **1h 00m** well spent", "## Two Sum\n### Notes\n"):
+            with self.subTest(mine):
+                self.project.path(f"{FOLDER}/2026-11").unlink(missing_ok=True)
+                self.project.path(f"{TWO_SUM}/attempts.md").unlink()
+                self.project.write(PAGE, mine)
+                self.assertEqual(self.opened(), [])
+                self.tries("✓ Accepted")
+                self.opened()
+                self.assertIn("### Two Sum\nEasy · ✓ 1 try · no time · T.C. ?\n", self.page())
+                self.assertIn(mine.strip().split("\n")[-1], self.page().split("\n"))
+
+    def test_an_error_is_said_once(self):
+        self.project.replace(f"{TWO_SUM}/attempts.md", "| 1 |", "<<<<<<< HEAD\n| 1 | x |")
+        self.assertEqual(self.says("show 13 nov", code=0).count("has a table row I can't read"), 1)
+
+    def test_an_activity_with_the_name_of_a_question(self):
+        self.book(("08:40", "solve", QUESTION), ("09:00", "track", "the-process\tTwo Sum"), ("09:20", "solve", QUESTION), ("09:30", "stop", "09:20"))
+        self.project.set_time("2026-11-13 22:55")
+        self.project.path(PAGE).unlink()
+        self.says("show today", self.facts("✓ 2 tries", "T.C. ?"), "### Two Sum\n20m\n", code=0)
+        self.project.set_time("2026-12-24 20:00")
+        self.comment("T.C. O(N), S.C. O(N)")
+        self.assertEqual(len(self.opened()), 1)
+        self.assertIn(self.facts("✓ 2 tries", "T.C. O(N), S.C. O(N)"), self.page())
+
+    def test_what_this_computer_does_not_know(self):
+        """You didn't push attempts.md from the other one, or it's damaged, or you've moved things around since. Then the page knows better."""
+        self.project.set_time("2026-11-13 22:55")
+        self.attempts(f"main/{PALINDROME}", ("21:00", "submit", "Solution", "✓ Accepted"))  # never on the clock
+        self.book(("08:40", "solve", QUESTION), ("09:00", "track", "core-java\tL28"), ("09:20", "solve", QUESTION), ("09:30", "stop", "09:20"),
+                  ("11:00", "solve", "data_structures/linked_list/singly_linked_list/MyLinkedList"), ("11:30", "stop", "11:00"))
+        self.says("show today", self.facts("✓ 2 tries", "T.C. ?"), "### Valid Palindrome\nEasy · ✓ 1 try · no time", "### singly linked list / MyLinkedList\n30m", code=0)
+        self.project.set_time("2026-12-24 20:00")
+
+        attempts, folder = f"{TWO_SUM}/attempts.md", f"{MODULES}/m_01_arrays_and_hashing"
+        for name, change in {
+            "one row less": lambda: self.tries("✓ Accepted"),
+            "a conflict": lambda: self.project.replace(attempts, "| 1 |", "<<<<<<< HEAD\n| 1 | x |"),
+            "no rows": lambda: self.project.write(attempts, "# Attempts\n"),
+            "no attempts.md": lambda: self.project.path(attempts).unlink(),
+            "also not of the other": lambda: self.project.path(f"main/{PALINDROME}/attempts.md").unlink(),
+            "another limit": lambda: self.project.replace("tools/lib/stopwatch.py", '"Easy": 15', '"Easy": 20'),
+            "no code": lambda: self.project.path(f"{TWO_SUM}/Solution.java").unlink(),
+            "your own package moved": lambda: self.project.path("main/data_structures/linked_list").rename(self.project.path("main/data_structures/lists")),
+            "the module moved": lambda: (self.project.path(folder).rename(self.project.path(folder.replace("_and_hashing", ""))),
+                                         self.project.replace("tools/lib/neetcode/problems.tsv", "m_01_arrays_and_hashing", "m_01_arrays")),
+            "nothing is left": lambda: shutil.rmtree(self.project.root / "src"),
+        }.items():
+            change()
+            with self.subTest(name):
+                self.assertEqual(self.opened(), [])
+
+    def test_a_second_solution(self):
+        """Then the name of a class like MyHashSet is in the title too. But the heading on a page stays, and with it your note and the complexity."""
+        code, other = f"{self.HASHSET}/MyHashSet.java", f"{self.HASHSET}/with_lists/MyHashSet.java"
+        for moment, command in (("2026-11-13 23:00", "show today"), ("2026-12-24 20:00", "show 13 nov")):
+            for heading, before, after in (("Design HashSet", [], [other]), ("Design HashSet / MyHashSet", [other], [])):
+                with self.subTest(heading, command=command):
+                    for file in (code, *before):
+                        self.project.write(file, "public class MyHashSet {\n    void add(int key) {\n    }\n}\n")
+                    self.attempts(self.HASHSET, ("12:00", "submit", "MyHashSet", "✓ Accepted"))
+                    self.project.path(PAGE).unlink()
+                    self.project.set_time("2026-11-13 22:55")
+                    question = f"### {heading}\nEasy · ✓ 1 try · no time · T.C. "
+                    self.says("show today", f"{question}?\n", code=0)
+
+                    self.project.replace(PAGE, f"{question}?\n", f"{question}?\n> buckets\n")
+                    self.comment("T.C. O(1), S.C. O(N)", code)
+                    for file in after:
+                        self.project.write(file, self.project.read(code))
+                    for file in before:
+                        shutil.rmtree(self.project.path(file).parent)
+                    self.project.set_time(moment)
+                    self.says(command, code=0)
+                    self.assertEqual(re.findall(r"^### Design.*\n.*\n.*", self.page(), re.M), [f"{question}O(1), S.C. O(N)\n> buckets"])
+                    self.assertIn("\n> buckets\n", self.project.read(f"{self.HASHSET}/attempts.md"))
+                    shutil.rmtree(self.project.path(other).parent, ignore_errors=True)
+
+    def test_whatever_happened_since(self):
+        """Hundreds of pages that you wrote in. Then attempts.md, your code, its folder, the limit and git change at random. The page gets
+        exactly what it should, and every other line is still what it was."""
+        page, die, count = self.project.load("clockme.page"), dice(13), itertools.count(1)
+        original, foreign = page.entries_in(page.cut(self.page())[1], DAY), "- `1234567` from core-java {}"
+        folder, away = self.project.path(TWO_SUM), self.project.path("away")
+        log, dates = [], {}  # [(number, date, words)] as git log says them, and the dates of all the numbers that git knows
+
+        def git(what, *arguments):
+            number = next((word for word in arguments if word in dates), "")
+            said = "".join("\t".join(row) + "\n" for row in log) if what == "log" else dates.get(number, "") if what == "show" else ""
+            return subprocess.CompletedProcess(arguments, int(what == "merge-base" and number not in [row[0] for row in log]), said, "")
+
+        def commit(date=None, words="solve(x): q{}"):
+            number = f"{next(count):07x}"
+            dates[number] = date or number
+            return number, dates[number], words.format(number)
+
+        def complexity():
+            return die.choice(("", f"T.C. O(N^{next(count)}), S.C. O(1)"))
+
+        def hand_in():
+            """((accepted, tries), complexity), which is in attempts.md from then on"""
+            results, words = [die.choice(("✗ Wrong Answer", "✓ Accepted")) for _ in range(die.randint(0, 4))], complexity()
+            passed = [number for number, result in enumerate(results, 1) if "✓" in result]
+            self.tries(*results, notes={passed[-1]: words} if passed and words else None)
+            return (bool(passed), passed[0] if passed else len(results)), words if passed else ""
+
+        def facts(tries, words):
+            said = f"{'✓' if tries[0] else '✗'} {tries[1]} {'try' if tries[1] == 1 else 'tries'}" if tries[1] else "not submitted"
+            return f"Easy · {said} · {self.TIMES}" + f" · {words or 'T.C. ?'}" * tries[0]
+
+        def others(lines):
+            return [line for line in lines if line and not line.startswith(("Easy · ", "- `", "## Commits"))]
+
+        page.git = git
+        for round_ in range(300):
+            # That day, and what you wrote on the page
+            page.clock.today, page.stopwatch.LIMITS["Easy"], log[:] = lambda: DAY, 15, [commit() for _ in range(die.randint(0, 3))]
+            (tries, words), code = hand_in(), complexity()
+            words = (words or code) * tries[0]  # it's only on the page if a try was accepted
+            self.comment(code or "T.C. ?")
+            self.project.path(PAGE).unlink(missing_ok=True)
+            page.update(DAY, original)
+            lines = self.page().split("\n")
+            self.assertIn(facts(tries, words), lines)
+            for place in sorted(die.sample(range(lines.index("## the-process") + 1, lines.index("## Notes") + 2), die.randint(0, 3)), reverse=True):
+                lines.insert(place, die.choice(("text {}  ", "> quote {}", "- item {}", "**45m** {}", "", foreign)).format(next(count)))
+            before = "\n".join(lines)
+            self.project.write(PAGE, before)
+
+            # Months later, on whichever computer
+            page.clock.today = lambda: DAY + datetime.timedelta(days=60)
+            since = {what for what in ("attempts", "conflict", "code", "limit", "folder", "amended", "rebased", "commit") if die.random() < .3}
+            now, now_words = hand_in() if "attempts" in since else (tries, "")
+            if "conflict" in since:
+                self.project.write(f"{TWO_SUM}/attempts.md", "<<<<<<< HEAD\n| 1 | 2026-11-13 09:10 | x |\n")
+            if "code" in since:
+                self.comment((code := complexity()) or "T.C. ?")
+            if "folder" in since:
+                folder.rename(away)
+            if since & {"conflict", "folder"}:
+                now, now_words = (False, 0), ""
+            if "limit" in since:
+                page.stopwatch.LIMITS["Easy"] = 20
+            if log and since & {"amended", "rebased"}:
+                number, date, said = log.pop()
+                log.append(commit(date, said))
+                if "rebased" in since:  # on the other one, so here nobody has heard of the old number
+                    del dates[number]
+            if "commit" in since:
+                log.append(commit())
+
+            with self.subTest(round=round_, since=since, before=before), mock.patch.object(page, "say"):
+                changed = page.fill_in(DAY, page.attempts_on(DAY))
+                after = self.page().split("\n")
+                self.assertEqual([line for line in after if line.startswith("Easy · ")], [facts(max(tries, now), now_words or words or code * ("folder" not in since))])
+                self.assertCountEqual([line for line in after if line.startswith("- `")],
+                                      [*(line for line in lines if line.startswith("- `1234567`")), *(f"- `{number}` {said}" for number, _, said in log)])
+                self.assertEqual(others(after), others(lines))
+                self.assertEqual(changed, after != lines)
+                if Counter(after) == Counter(lines):
+                    self.assertEqual(after, lines)
+                self.assertFalse(page.fill_in(DAY, page.attempts_on(DAY)))
+            if away.exists():
+                away.rename(folder)
+
+    def test_you_can_always_read_it(self):
+        """Also when there's something to add, and it can't be saved."""
+        self.says("show 13 nov", code=0)
+        self.comment("T.C. O(N), S.C. O(N)")
+        before, folder = self.page(), self.project.path(PAGE).parent
+        self.assertIn("mine", self.says("ulimit -f 0; show 13 nov 2>&1 | cat", "File too large", self.facts("✓ 2 tries", "T.C. ?")))
+        self.addCleanup(folder.chmod, 0o700)
+        folder.chmod(0o500)
+        self.assertNotIn("Traceback", self.says("show 13 nov", "Permission denied", self.facts("✓ 2 tries", "T.C. ?"), code=0))
+        self.assertEqual(self.page(), before)
+        self.assertEqual([file.name for file in folder.iterdir()], ["13th_NOV_2026.md"])
+        folder.chmod(0o700)
+        self.says("show 13 nov", self.facts("✓ 2 tries", "T.C. O(N), S.C. O(N)"), code=0)
+
+    def test_many_at_once(self):
+        self.comment("T.C. O(N), S.C. O(N)")
+        expected = self.page().replace("T.C. ?", "T.C. O(N), S.C. O(N)")
+        self.assertNotIn("FAILED", self.says("for i in {1..12}; do (show 13 nov > /dev/null || echo FAILED) & done; wait", code=0))
+        self.assertEqual(self.page(), expected)
+        self.assertEqual([file.name for file in self.project.path(PAGE).parent.iterdir()], ["13th_NOV_2026.md"])
+
+
 class WhenSomethingIsWrong(Show):
     """Whatever happens around it, a page is whole or it isn't changed."""
 
@@ -665,6 +1035,72 @@ class Commits(Show):
         before = self.page()
         self.says("show today", code=0)
         self.assertEqual(self.page(), before)
+
+    def test_one_that_came_later(self):
+        """You ran show before you committed, or it was on the other computer. Opening that day is enough, and nothing else changes."""
+        notes = "## Notes\n\n\nmine  \n\n\n\n"
+        java = "- `1234567` from core-java\n- `1234567` and why\n"
+        for section, mine in (("", ""), (f"## Commits\n{java}my words\n\n", "\n\nmy words"), ("## Commits\n\n", "")):
+            with self.subTest(section):
+                self.project.set_time("2026-11-13 22:55")
+                self.project.path(PAGE).unlink(missing_ok=True)
+                self.git("checkout", "-q", "--orphan", f"branch{len(section)}")  # so nothing was committed that day
+                self.says("show today", code=0)
+                self.assertNotIn("Commits", self.page())
+                before = self.page().replace("## Notes\n", section + notes)
+                self.project.write(PAGE, before)
+                self.project.set_time("2026-12-24 20:00")
+                self.says("show 13 nov", code=0)
+                self.assertEqual(self.page(), before)
+                one, two = (self.commit(f"solve(x): q{i}", f"b{i}{len(section)}", at=f"2026-11-13 21:0{i}") for i in (1, 2))
+                self.commit("log: only the journal", f"journal/x{len(section)}", at="2026-11-13 22:00")
+                self.says("show week; show month", code=1)
+                self.assertEqual(self.page(), before)
+                self.says("show 13 nov", code=0)
+                self.assertEqual(self.page(), before.replace(section + notes, f"## Commits\n{java * bool(mine)}- `{one}` solve(x): q1\n- `{two}` solve(x): q2{mine}\n\n{notes}"))
+                once = self.page()
+                self.says("show 13 nov", code=0)
+                self.assertEqual(self.page(), once)
+
+    def test_rebased_on_another_computer(self):
+        """git pull --rebase gives a commit another number. Here nobody has heard of the old one, so only its words tell that it's the same."""
+        one, other = self.commit("revise(x): q4", "b", at="2026-11-13 09:30"), "- `1234567` solve(y): from core-java"
+        self.says("show today", code=0)
+        self.project.replace(PAGE, f"- `{one}` revise(x): q4\n", f"{other}\n- `{one}` revise(x): q4\n")
+        self.git("commit", "-q", "--amend", "--no-edit", at="2026-11-13 09:31")
+        self.git("reflog", "expire", "--expire=now", "--all")
+        self.git("gc", "-q", "--prune=now")
+        two = self.git("rev-parse", "--short", "HEAD")
+        self.assertNotEqual(one, two)
+        for moment, command in (("2026-12-24 20:00", "show 13 nov"), ("2026-11-13 22:55", "show today")):
+            before = self.page()
+            self.project.set_time(moment)
+            self.says(command, code=0)
+            self.assertEqual(self.lines(), [other, f"- `{two}` revise(x): q4"])
+            self.project.write(PAGE, before)
+
+    def test_your_words_behind_a_commit(self):
+        """Also when the git of your other computer writes longer numbers."""
+        one = self.commit("solve(x): q1", "b")
+        self.says("show today", code=0)
+        for length in (40, 12, 7):
+            number = self.git("rev-parse", f"--short={length}", one)
+            self.project.write(PAGE, re.sub("- `.*", f"- `{number}` solve(x): q1, finally!", self.page(), count=1))
+            two = self.commit(f"solve(x): q{length}", f"c{length}", at=f"2026-11-13 21:{length}")
+            for moment, command in (("2026-12-24 20:00", "show 13 nov"), ("2026-11-13 22:55", "show today")):
+                with self.subTest(command, length=length):
+                    self.project.set_time(moment)
+                    self.says(command, code=0)
+                    self.assertEqual((self.lines()[0], self.lines().count(f"- `{two}` solve(x): q{length}")), (f"- `{number}` solve(x): q1, finally!", 1))
+
+    def test_a_git_that_writes_short_numbers(self):
+        """You can set that. Then show wouldn't know its own lines any more, and add them every time."""
+        self.commit("solve(x): q1", "b")
+        self.git("config", "core.abbrev", "4")
+        for moment, command in (("2026-11-13 22:55", "show today"), ("2026-12-24 20:00", "show 13 nov")):
+            self.project.set_time(moment)
+            self.says(f"{command}; {command}", code=0)
+            self.assertEqual(len(self.lines()), 1)
 
     def test_none_and_no_git(self):
         self.says("show today", code=0)
@@ -981,6 +1417,25 @@ class InNvim(Show):
         self.see("^Revise next  Two Sum, Design HashSet, Design HashMap$")
         self.assertNotIn("Revise next", self.page())  # GitHub doesn't have to know
         self.assertNotIn("```", self.terminal.screen())
+        self.quit()
+
+    def test_an_older_day(self):
+        """What came later is there as soon as it opens. Then you write in it as on any other page, and what it says about that day stays."""
+        self.says("show today", code=0)
+        self.project.replace(PAGE, 'work model: ""', 'work model: "home"')
+        self.project.set_time("2026-12-24 20:00")
+        self.comment("T.C. O(N), S.C. O(N)")
+        self.command("show 13 nov")
+        self.cursor_in("13th_NOV_2026.md")
+        self.see(r"^Easy · ✓ 1 try · 30m of 15m · T\.C\. O\(N\), S\.C\. O\(N\)$")
+        self.comment("T.C. O(N^2), S.C. O(1)")
+        self.type("/^Easy")
+        self.type("o> Of course, a map", enter=False)
+        self.press("Escape")
+        self.save()
+        self.see("O\\(N\\)$\n(.*\n)?.*Of course, a map$")
+        self.assertEqual(self.noted, ["> Of course, a map"])
+        self.assertIn("### Two Sum\nEasy · ✓ 1 try · 30m of 15m · T.C. O(N), S.C. O(N)\n> Of course, a map\n", self.page())
         self.quit()
 
     def test_brackets_that_are_no_link(self):
