@@ -1,5 +1,7 @@
 """What every command shares: its options, its messages and the picker."""
 
+import os
+import re
 import shutil
 import subprocess
 import sys
@@ -45,18 +47,19 @@ def arguments(usage, allowed="", names=None):
     return flags, words
 
 
-def pick(header, rows, several=False, start=0, below=False):
+def pick(header, rows, several=False, start=0, below=False, colours=False):
     """Choose from [(text, file to preview)] with fzf. Returns the chosen indexes.
     Without a terminal it can't ask, so it lists them and stops."""
     if not (sys.stderr.isatty() and shutil.which("fzf") and has_terminal()):
         say(f"{NAME}: {header}")
-        say("\n".join(f"  {text}" for text, _ in rows))
+        say("\n".join(re.sub(r"\033\[[\d;]*m", "", f"  {text}") for text, _ in rows))
         sys.exit(1)
+    preview = [f"--preview={PREVIEW}", f"--preview-window={'down,65%' if below else 'right,55%,<100(down,50%)'}"]
     # Typing selects the best match. Without --sync, load could still move that if you type quickly.
     fzf = subprocess.run(
         ["fzf", "--sync", "--layout=reverse", "--height=80%", f"--header={header}", "--delimiter=\t", "--with-nth=3",
-         f"--preview={PREVIEW}", f"--preview-window={'down,65%' if below else 'right,55%,<100(down,50%)'}",
-         f"--bind=load:pos({start + 1}),change:first", *(["--multi"] if several else [])],
+         f"--bind=load:pos({start + 1}),change:first", *(preview if any(file for _, file in rows) else []),
+         *(["--multi"] if several else []), *(["--ansi"] if colours else [])],
         input="\n".join(f"{i}\t{file or ''}\t{text}" for i, (text, file) in enumerate(rows)),
         stdout=subprocess.PIPE, text=True)
     if fzf.returncode:  # Esc
@@ -75,5 +78,11 @@ def has_terminal():
 def run(main):
     try:
         main()
+        sys.stdout.flush()
     except KeyboardInterrupt:
         sys.exit(130)
+    except BrokenPipeError:  # show week | head
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        sys.exit(1)
+    except OSError as error:  # the disk is full, or a file isn't yours to change
+        die(f"{error.strerror or error}" + (f": {error.filename}" if error.filename else ""))

@@ -9,13 +9,13 @@ MAIN, TEST = "main/neetcode_250", "test/neetcode_250"
 TWO_SUM = "m_01_arrays_and_hashing/q_04_two_sum"
 TWO_SUM_II = "m_02_two_pointers/q_07_two_sum_ii_input_array_is_sorted"
 REVERSE = "m_05_linked_list/q_01_reverse_linked_list"
-COMMANDS = ("next", "solve", "revise", "compile", "run", "debug", "submit", "stats", "flyto", "download")
+COMMANDS = ("next", "solve", "revise", "compile", "run", "debug", "submit", "stats", "flyto", "download", "track", "show")
 
 
 class Shell(TestCase):
     def test_all_commands_are_there_with_help(self):
         self.command(f"type -t {' '.join(COMMANDS)} | paste -sd ' '")
-        self.see("^function function function file file file file file function file$")
+        self.see("^function function function file file file file file function file file file$")
         self.back()
         self.command('source ~/.bashrc; tr : "\\n" <<< "$PATH" | grep -c tools/bin')
         self.assertEqual(self.back().strip(), "1")  # loading it twice adds nothing
@@ -134,7 +134,7 @@ class Zsh(Shell):
     def test_all_commands_are_there_with_help(self):
         self.command(f"whence -w {' '.join(COMMANDS)} | tr '\\n' ' '")
         self.see("^next: function solve: function revise: function compile: command run: command debug: command "
-                 "submit: command stats: command flyto: function download: command")
+                 "submit: command stats: command flyto: function download: command track: command show: command")
         self.back()
         self.command('source ~/.zshrc; print -l $path | grep -c tools/bin')
         self.assertEqual(self.back().strip(), "1")  # loading it twice adds nothing

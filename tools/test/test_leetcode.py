@@ -3,7 +3,9 @@
 fake_leetcode.py answers in its place. What ends up in attempts.md: test_attempts.py.
 """
 
+import os
 import re
+from pathlib import Path
 
 from fake_leetcode import STARTERS
 from harness import TestCase
@@ -18,10 +20,13 @@ SYNCED = "home/.config/the-process/last_synced"
 class SigningIn(TestCase):
     online = True
 
-    def paste(self, command, login):
+    def paste(self, command, login, note=False):
         self.command(command)
         self.see("Paste it here")
         self.type(login)
+        if note:  # an accepted submit asks for one
+            self.see("^A note for this one\\? Enter skips it:")
+            self.press("Enter")
         printed = self.back()
         self.assertNotIn(login, printed)
         return printed
@@ -35,7 +40,7 @@ class SigningIn(TestCase):
 
     def test_it_asks_again_when_the_login_has_expired(self):
         self.project.sign_in("an-old-login")
-        printed = self.paste("submit two sum", "a-login")
+        printed = self.paste("submit two sum", "a-login", note=True)
         for text in ("Your LeetCode login has expired", "Signed in", "✓ Accepted"):
             self.assertIn(text, printed)
         self.assertEqual(len(self.leetcode.submitted), 1)
@@ -65,6 +70,276 @@ class SigningIn(TestCase):
         self.leetcode.trouble["/graphql"] = 302  # "ask over there"
         self.says("run -l two sum", "could not get an answer from LeetCode", code=1)
         self.assertNotIn("/another-site", [request.path for request in self.leetcode.requests])
+
+
+class YourNote(TestCase):
+    """The one line that an accepted submit asks for. On the page of the day it's the same one: test_show.py."""
+
+    online = True
+
+    def setUp(self):
+        super().setUp()
+        self.project.sign_in()
+
+    @property
+    def notes(self):
+        """{number of the attempt: the lines with a > under it} for Two Sum"""
+        return self.notes_of(TWO_SUM)
+
+    def notes_of(self, question):
+        parts = re.split(r"^## (\d+): .*\n", self.project.read(f"{question}/attempts.md"), flags=re.M)
+        found = {int(number): re.findall(r"^>.*", text, re.M) for number, text in zip(parts[1::2], parts[2::2])}
+        return {number: lines for number, lines in sorted(found.items()) if lines}
+
+    def submit(self, typed, *keys, had="", what="two sum"):
+        """Submit, wait for the question about the note, press these keys, and type the rest"""
+        self.command(f"submit {what}")
+        self.see(f"^Your note, Enter keeps it: {re.escape(had)}$" if had else r"^A note for this one\? Enter skips it:$")
+        if keys:
+            self.press(*keys)
+        self.type(typed)
+        self.assertIn("✓ Accepted", self.back())
+
+    def test_a_note_while_it_is_fresh(self):
+        attempts = self.project.path(f"{TWO_SUM}/attempts.md")
+        for typed, noted in (("Came up with it myself 🙄", "Came up with it myself 🙄"), ("  a | b   `c`  ", "a | b `c`"), ("", None), ("   ", None)):
+            attempts.unlink(missing_ok=True)
+            self.command("submit two sum")
+            self.see("^A note for this one\\? Enter skips it:")
+            recorded = attempts.read_text()  # already there, so closing the window loses nothing
+            self.assertIn("✓ Accepted", recorded)
+            self.type(typed)
+            self.back()
+            self.assertEqual(attempts.read_text().replace(f"\n\n> {noted}", ""), recorded)
+            self.assertEqual(f"\n\n> {noted}\n" in attempts.read_text(), noted is not None)
+        for key in ("C-c", "C-d"):
+            self.command("submit two sum; echo code $?")
+            self.see("^A note for this one")
+            self.type("half a no", enter=False)
+            self.press("C-u" if key == "C-d" else "C-l", key)
+            self.see("^code 0$")  # it was accepted, whatever you do here
+            self.back()
+        self.assertNotIn("half", attempts.read_text())
+
+    def test_only_an_accepted_submit_asks_for_a_note(self):
+        self.command("run -l two sum")
+        self.assertNotIn("A note", self.back())
+        self.leetcode.answers("Wrong Answer")
+        self.command("submit two sum")
+        self.assertNotIn("A note", self.back())
+        self.leetcode.answers("Accepted")
+        self.assertNotIn("A note", self.says("submit two sum", code=0))  # nobody's there to answer
+        for command in ("submit two sum > /dev/null", "echo typed | submit two sum"):
+            self.command(f"{command}; echo code $?")
+            self.see("^code 0$")
+            self.assertNotIn("A note", self.back())
+        self.assertEqual(self.notes, {})
+
+    def test_the_question_for_a_note_keeps_nothing_open(self):
+        """Like a picker, it only waits for you."""
+        for leave in (lambda: self.press("C-d"), lambda: self.press("C-_")):
+            self.command("solve two sum")
+            self.cursor_in("Solution.java")
+            self.press("C-_")
+            self.cursor_in("terminal")
+            self.type("submit")
+            self.see("^A note for this one")
+            leave()
+            self.cursor_in("Solution.java")
+            self.terminal.wait_for(0.3)
+            self.assertNotIn("Still running", self.terminal.screen())  # Ctrl+D really closed it
+            self.type(":wqa")
+            self.landed_in(TWO_SUM)
+            self.command("cd - > /dev/null")
+            self.back()
+
+    def test_you_can_change_it(self):
+        """One note for a solution, however often you hand it in. It stays with the last one."""
+        self.submit("Cost me a few hairs")
+        self.assertEqual(self.notes, {1: ["> Cost me a few hairs"]})
+        self.submit(", never again 🙄", had="Cost me a few hairs")
+        self.assertEqual(self.notes, {2: ["> Cost me a few hairs, never again 🙄"]})
+        self.submit("", had="Cost me a few hairs, never again 🙄")  # Enter keeps it, and leaves it where it is
+        self.assertEqual(self.notes, {2: ["> Cost me a few hairs, never again 🙄"]})
+        self.submit("Two pointers.", "C-u", had="Cost me a few hairs, never again 🙄")
+        self.assertEqual(self.notes, {4: ["> Two pointers."]})
+
+    def test_nothing_but_your_words_can_change_it(self):
+        self.submit("the gist")
+        for keys in (["C-c"], ["C-u", "C-d"], ["C-u", "Enter"], ["Space", "Space", "Enter"]):
+            self.command("submit two sum")
+            self.see("^Your note, Enter keeps it: the gist$")
+            self.press(*keys)
+            self.back()
+            self.assertEqual(self.notes, {1: ["> the gist"]}, keys)
+        self.leetcode.answers("Wrong Answer")
+        self.command("submit two sum")
+        self.assertNotIn("the gist", self.back())
+        self.assertEqual(self.notes, {1: ["> the gist"]})
+
+    def test_skipping_it_is_no_answer(self):
+        self.submit("")
+        self.submit("")
+        self.submit("now I know")
+        self.assertEqual(self.notes, {3: ["> now I know"]})
+
+    def test_one_that_you_wrote_by_hand(self):
+        """With more lines than fit in the question, and spaces that nobody types there. Enter doesn't touch a thing."""
+        self.submit("x")
+        attempts = self.project.path(f"{TWO_SUM}/attempts.md")
+        attempts.write_text(attempts.read_text().replace("> x", ">one  and   \tone\n>\n>   - two\u00a0three\n\nno quote"))
+        before = attempts.read_text().partition("## 1:")[2]
+        self.submit("", had="one and one - two three")
+        self.assertEqual(attempts.read_text().partition("## 1:")[2], before)
+        self.submit("!", had="one and one - two three")
+        self.assertEqual(self.notes, {3: ["> one and one - two three!"]})
+        self.assertIn("\n\nno quote\n", attempts.read_text())  # that's no part of it
+
+    def test_every_solution_has_its_own(self):
+        self.project.path(f"{REVERSE}/revise/2026_01_01_Revision.java").unlink()
+        for what, note in (("reverse linked list/iterative", "a loop"), ("reverse linked list/stack", "a stack"), ("-r reverse linked list", "from memory")):
+            self.submit(note, what=what)
+        self.assertEqual(self.notes_of(REVERSE), {1: ["> a loop"], 2: ["> a stack"], 3: ["> from memory"]})
+        self.submit("!", what="reverse linked list/iterative", had="a loop")
+        self.assertEqual(self.notes_of(REVERSE), {2: ["> a stack"], 3: ["> from memory"], 4: ["> a loop!"]})
+
+    def test_another_day_keeps_its_own(self):
+        """That one is on the page of that day. It was handed in on the website, which doesn't say which solution it was."""
+        for question, what, old in ((TWO_SUM, "two sum", "from long ago"), (REVERSE, "reverse linked list/stack", "")):
+            self.project.write(f"{question}/attempts.md", "# Attempts\n\n| # | When | What | Code | Result | Cases | Your time | Runtime | Memory |\n"
+                               "|---|---|---|---|---|---|---|---|---|\n| 1 | 2026-01-02 10:00 | submit | website | ✓ Accepted | 3/3 | | | |\n\n"
+                               "## 1: Accepted\n\n> from long ago\n")
+            self.submit("", what=what, had=old)
+            self.assertEqual(self.notes_of(question), {1: ["> from long ago"]})
+            self.submit("and now", *["C-u"] * bool(old), what=what, had=old)
+            self.assertEqual(self.notes_of(question), {1: ["> from long ago"], 3: ["> and now"]})
+            self.submit("!", what=what, had="and now")  # the latest one
+            self.assertEqual(self.notes_of(question), {1: ["> from long ago"], 4: ["> and now!"]})
+
+    def test_what_is_not_yours_to_see(self):
+        """What you noted under a failed attempt isn't the gist. And stats can add one that LeetCode's clock puts after this."""
+        self.project.write(f"{TWO_SUM}/attempts.md", "# Attempts\n\n| # | When | What | Code | Result | Cases | Your time | Runtime | Memory |\n"
+                           "|---|---|---|---|---|---|---|---|---|\n| 3 | 2099-01-02 10:00 | submit | Solution | ✓ Accepted | 3/3 | | | |\n"
+                           "| 2 | 2026-01-02 10:00 | submit | Solution | ✗ Wrong Answer | 1/3 | | | |\n"
+                           "| 1 | 2026-01-02 09:00 | run | Solution | ✓ Passed | 3/3 | | | |\n\n"
+                           "## 3: Accepted\n\n> the future\n\n## 2: Wrong Answer\n\n> forgot duplicates\n\n## 1: Passed\n\n> only a run\n")
+        self.submit("the gist")
+        self.assertEqual(self.notes, {1: ["> only a run"], 2: ["> forgot duplicates"], 3: ["> the gist"], 4: ["> the future"]})
+
+    def test_what_you_typed_too_early_is_no_note(self):
+        """While LeetCode is still judging, you could be typing the next command already."""
+        self.submit("the gist")
+        self.leetcode.judging = 40  # about 1.5 seconds, because the tests don't wait as long
+        self.command("submit two sum")
+        self.see("^submitting")
+        self.type("git status")
+        self.see("^Your note, Enter keeps it: the gist$")
+        self.press("Enter")
+        self.back()
+        self.assertEqual(self.notes, {1: ["> the gist"]})
+
+    def test_what_you_wrote_while_it_waits_stays(self):
+        attempts = self.project.path(f"{TWO_SUM}/attempts.md")
+        self.command("submit two sum")
+        self.see("^A note for this one")
+        attempts.write_text(attempts.read_text() + "\n> by hand\n")
+        self.type("typed")
+        self.back()
+        self.assertEqual(self.notes, {1: ["> by hand", "> typed"]})
+        self.command("submit two sum")
+        self.see("^Your note, Enter keeps it: by hand typed")
+        attempts.write_text(attempts.read_text().replace("> typed", "> changed"))
+        self.type("!")
+        self.back()
+        self.assertEqual(self.notes, {1: ["> by hand", "> changed"], 2: ["> by hand typed!"]})  # both, because you wrote both
+
+    def test_on_a_mac(self):
+        """Python uses libedit there. It can't fill in the old one, so you see that above the question."""
+        libedit = next(iter(sorted(Path("/usr").glob("lib*/**/libedit.so.*"))), None)
+        if not libedit:
+            self.skipTest("libedit isn't installed")
+        for typed, question, notes in (("the gist", r"^A note for this one\? Enter skips it:", {1: ["> the gist"]}),
+                                       ("", "^Your note: the gist\nEnter keeps it, or type another one:", {1: ["> the gist"]}),
+                                       ("another one", "^Your note: the gist\nEnter keeps it, or type another one:", {3: ["> another one"]})):
+            self.command(f"LD_PRELOAD={libedit} submit two sum")
+            self.see(question)
+            self.type(typed)
+            self.back()
+            self.assertEqual(self.notes, notes)
+
+    def on_the_page(self, text):
+        """Today's page, with only this on it. Returns its path."""
+        page = self.project.load("clockme.page").path_of(self.project.load("clockme.clock").today())
+        self.project.path(f"{TWO_SUM}/attempts.md").unlink(missing_ok=True)
+        return self.project.write(str(page.relative_to(self.project.root)), f"## the-process\n\n### Two Sum\n{text}")
+
+    def test_one_that_is_only_on_the_page_yet(self):
+        """You wrote it there before you had handed anything in. Now it has an attempt to go under."""
+        facts = "Easy · not submitted · no time\n"
+        for text, had, typed, after, noted in (
+                (f"{facts}> try a map\n\nand more\n", "try a map", "", f"{facts}> try a map\n\nand more\n", ["> try a map", ">", "> and more"]),
+                (f"{facts}> try a map\n\nand more\n", "try a map", "!", f"{facts}> try a map!\n\nand more\n", ["> try a map!", ">", "> and more"]),
+                (f"{facts}\nno mark\n\n- a list\n\n## Notes\n", "no mark - a list", "!", f"{facts}\n> no mark - a list!\n\n## Notes\n", ["> no mark - a list!"]),
+                (f"above\n{facts}below\n", "above below", "!", f"> above below!\n{facts}", ["> above below!"]),
+                ("your own heading, because show wasn't here yet\n", "", "the gist", "your own heading, because show wasn't here yet\n", ["> the gist"])):
+            with self.subTest(text=text, typed=typed):
+                page = self.on_the_page(text)
+                self.submit(typed, had=had)
+                self.assertEqual(self.notes, {1: noted})
+                self.assertEqual(page.read_text(), f"## the-process\n\n### Two Sum\n{after}")
+
+    def test_the_page_changes_while_it_waits(self):
+        """You can have the page open above the terminal, and save it."""
+        facts = "Easy · not submitted · no time\n"
+        page = self.on_the_page(f"{facts}> by hand\n")
+        self.command("submit two sum")
+        self.see("^Your note, Enter keeps it: by hand$")
+        page.write_text(page.read_text().replace("> by hand", "> changed by hand"))
+        self.type(", or typed")
+        self.back()
+        self.assertEqual(page.read_text(), f"## the-process\n\n### Two Sum\n{facts}> changed by hand\n> by hand, or typed\n")  # you wrote both
+        self.assertEqual(self.notes, {1: ["> changed by hand", "> by hand, or typed"]})
+
+    def test_it_was_accepted_whatever_is_wrong_here(self):
+        """Nothing that show can't read or write turns it into a failure, and your note isn't lost."""
+        today = self.project.load("clockme.clock").today()
+        page = self.project.load("clockme.page").path_of(today)
+        page.parent.mkdir(parents=True)
+        self.addCleanup(page.parent.chmod, 0o700)  # also if it fails halfway, or the project can't be deleted
+        other = self.project.path(f"{REVERSE}/attempts.md")
+        facts = b"## the-process\n\n### Two Sum\nEasy \xc2\xb7 \xe2\x9c\x93 1 try \xc2\xb7 no time \xc2\xb7 T.C. ?\n"
+        for what, wrong in (("a time that can't be right", "has a time I can't use"), ("a folder you may not write in", "Permission denied"),
+                            ("a page you may not read", ""), ("a page that isn't text", ""), ("a page with a conflict from git", ""),
+                            ("another question's attempts.md", "isn't text any more")):
+            with self.subTest(what):
+                page.unlink(missing_ok=True)
+                page.write_bytes(facts)
+                self.project.path(f"{TWO_SUM}/attempts.md").unlink(missing_ok=True)
+                if what.startswith("a time"):
+                    page.write_bytes(facts + b"\n<!-- clock\n10:00:00  09:00:00  solve  x\n-->\n")
+                elif what.startswith("a folder"):
+                    page.parent.chmod(0o500)
+                elif what.endswith("not read"):
+                    page.chmod(0)
+                elif what.endswith("git"):
+                    page.write_bytes(b"<<<<<<< HEAD\n" + facts + b"=======\n" + facts + b">>>>>>> a day\n")
+                elif what.startswith("a page"):
+                    page.write_bytes(b"\xff\xfe" + facts)
+                else:
+                    other.write_bytes(f"# Attempts\n\n| 1 | {today} 09:00 | submit | stack | ✓ Accepted | | | | |\n".encode() + b"\n\xff\xfe\n")
+                before, was = len(self.leetcode.submitted), page.read_bytes() if os.access(page, os.R_OK) else b""
+                self.command("submit two sum; echo code $?")
+                self.see("^A note for this one")
+                self.type("the gist")
+                self.see("^code 0$")
+                printed = self.back()
+                page.parent.chmod(0o700)
+                self.assertIn(wrong, printed)
+                self.assertNotIn("Traceback", printed)
+                self.assertEqual(self.notes, {1: ["> the gist"]})
+                self.assertEqual(len(self.leetcode.submitted), before + 1)
+                if "conflict" in what:
+                    self.assertEqual(page.read_bytes(), was)
 
 
 class HandingIn(TestCase):
@@ -120,6 +395,18 @@ Printed:  seen: 3
         self.assertEqual(self.attempts(), ["submit | Solution | ✓ Accepted | 66/66 | 2 ms, beats 99%"])
         self.assertIn("[On LeetCode](https://leetcode.com/problems/two-sum/submissions/5000/)",
                       self.project.read(f"{TWO_SUM}/attempts.md"))
+
+    def test_the_complexity_comes_from_your_comment(self):
+        code = self.project.read(SOLUTION)
+        self.says("submit two sum", code=0)
+        self.assertNotIn("T.C.", self.project.read(f"{TWO_SUM}/attempts.md"))
+        self.project.write(SOLUTION, code.replace("    public int[] twoSum", "    // T.C. O(N), S.C. O(1)\n    public int[] twoSum"))
+        self.leetcode.answers("Wrong Answer")
+        self.says("submit two sum", code=1)
+        self.assertNotIn("\nT.C.", self.project.read(f"{TWO_SUM}/attempts.md"))
+        self.leetcode.answers("Accepted")
+        self.says("submit two sum", code=0)
+        self.assertIn("/5002/)\n\nT.C. O(N), S.C. O(1)\n", self.project.read(f"{TWO_SUM}/attempts.md"))
 
     def test_closing_the_terminal_does_not_stop_it(self):
         self.leetcode.judging = float("inf")
@@ -317,6 +604,24 @@ class Stats(TestCase):
         self.says("stats two sum", "your login has probably expired", "showing what is recorded here", "✓ Accepted", code=0)
         self.leetcode.trouble["/"] = "hang up"
         self.says("stats two sum", "could not get an answer from LeetCode", "✓ Accepted", code=0)
+
+    def test_the_bursts_keep_their_brackets(self):
+        """nvim would hide them, because in Markdown that could be a link. Then the table wouldn't line up either."""
+        self.project.write(f"{TWO_SUM}/attempts.md", """# Attempts: Two Sum
+
+| # | When             | What   | Code     | Result     | Cases | Your time               | Runtime | Memory |
+|---|------------------|--------|----------|------------|-------|-------------------------|---------|--------|
+| 1 | 2026-12-01 10:00 | submit | Solution | ✓ Accepted | 66/66 | 45m 21s [15m, 20m, 10m] | 2 ms    | 47 MB  |
+
+## 1: Accepted
+
+[On LeetCode](https://leetcode.com/problems/two-sum/submissions/1/)
+""")
+        self.command("stats two sum")
+        self.see(r"^\| 1 .* \| 45m 21s \[15m, 20m, 10m\] \| 2 ms    \| 47 MB  \|$")
+        self.see("^On LeetCode$")
+        self.type(":qa")
+        self.back()
 
     def test_the_picker_of_a_module(self):
         self.project.sign_in()

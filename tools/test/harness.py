@@ -11,9 +11,11 @@ may still be running or lying around, which is checked for all of them.
 """
 
 import atexit
+import datetime
 import functools
 import importlib
 import os
+import random
 import re
 import shutil
 import signal
@@ -36,7 +38,21 @@ __unittest = True  # so that a failure shows the line of the test, not one in he
 FIRST_DAY = 1767225600  # 2026-01-01
 WAIT = 15  # seconds before a test gives up on something it wants to see
 
+# Commands wait for LeetCode's verdict, and longer when it wants a break. Not in here. And set_time() decides how late it is.
+FASTER = """import os, time
+wait, real = time.sleep, time.time
+time.sleep = lambda seconds: wait(seconds / 20)
+if os.path.exists(ahead := os.path.join(os.path.dirname(__file__), "ahead")):
+    ahead = float(open(ahead).read())
+    time.time = lambda: real() + ahead
+"""
+
 STOPS = signal.SIGINT, signal.SIGTERM, signal.SIGHUP  # Ctrl+C, check's time limit, and the window that closes
+
+
+def dice(number):
+    """Random, but the same every time, so that a failure can be repeated. With SEED=7 before check it's others."""
+    return random.Random(f"{number} {os.environ.get('SEED', '')}")
 
 
 def stop(*_):
@@ -70,8 +86,7 @@ class Project:
                                    f"source {self.root}/tools/shell.bash\n")
         self.write("home/.zshrc", "PS1='READY %!> '\n[[ -z ${NVIM:-} ]] || PS1='BELOW %!> '\n"
                                   f"source {self.root}/tools/shell.zsh\n")
-        # Commands wait for LeetCode's verdict, and longer when it wants a break. Not in here.
-        self.write("python/sitecustomize.py", "import time\nwait = time.sleep\ntime.sleep = lambda s: wait(s / 20)\n")
+        self.write("python/sitecustomize.py", FASTER)
         self.fake_program("curl", "exit 7")  # nvim downloads pictures with it
         self.connect_to("http://127.0.0.1:9")  # nobody answers there, so this is "no connection"
 
@@ -121,6 +136,10 @@ class Project:
         """Every file in src and what's in it, to see what a command changed"""
         return {self.short(f): f.read_bytes() for f in (self.root / "src").rglob("*") if f.is_file()}
 
+    def set_time(self, moment):
+        """For commands it's 2026-11-13 22:55 now, and time goes on from there. nvim and the prompt know better."""
+        self.write("python/ahead", str(datetime.datetime.fromisoformat(moment).timestamp() - time.time()))
+
     def add_program(self, name):
         """Put programs/<name>.java into the project: Solution in main/programs/, Test in test/programs/.
         ListNode and TreeNode come along if it uses them. Returns what to type for it."""
@@ -169,7 +188,8 @@ class Project:
         """Import a module of this project's tools/lib, and forget those of an earlier project."""
         lib = str(self.root / "tools/lib")
         for name, loaded in list(sys.modules.items()):
-            if "/tools/lib/" in (file := getattr(loaded, "__file__", None) or "") and not file.startswith(lib):
+            where = getattr(loaded, "__file__", None) or next(iter(getattr(loaded, "__path__", [])), "")  # a folder like neetcode/ is one too
+            if "/tools/lib/" in where and not where.startswith(lib):
                 del sys.modules[name]
         sys.path[:] = [lib, *(p for p in sys.path if not p.endswith("/tools/lib"))]
         return importlib.import_module(module)
@@ -229,9 +249,13 @@ class Terminal:
             self.tmux("send-keys", "Enter")
 
     def command(self, line):
+        printed = self.screen().rpartition("READY")[0].strip()
         self.commands += 1
         self.typed = line
         self.type(f"clear; {line}")
+        if printed:  # by the last one. It has to be gone, or see() could find something in there
+            self.wait(lambda: f"READY {self.commands}>" not in (now := self.screen()) or not now.strip().startswith(printed),
+                      "the screen should have been cleared")
 
     def back(self):
         prompt = f"READY {self.commands + 1}>"
@@ -324,6 +348,12 @@ class TestCase(unittest.TestCase):
     def type(self, text, enter=True):
         """Type a line, wherever the cursor is."""
         self.terminal.type(text, enter)
+
+    def pick(self, text):
+        """Type this in a picker, and press Enter once the arrow is at a row that has it. Before, it would be another row."""
+        self.type(text, enter=False)
+        self.see(rf"(?i)➤.*{re.escape(text)}")
+        self.press("Enter")
 
     def press(self, *keys):
         """Keys as tmux calls them: Escape, Down, Tab, C-d"""

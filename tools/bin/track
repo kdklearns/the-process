@@ -1,0 +1,172 @@
+#!/usr/bin/env python3
+"""track - time anything that isn't a question: a lecture, notes, a side quest.
+
+track <project> <what>     start it. Whatever was running stops
+track                      stop. If nothing is running, pick something to go on with
+track <project>, all       pick from what you did before, also while something is running
+
+  track core-java L28 wildcards        track core-java L28 wildcards since 14:10
+  track the-process drafting notes     track core-java
+
+Questions have Ctrl+T in nvim. There's one clock, so that stops this, and this pauses the
+question. A new project asks for its colour first. To see your day: show today
+"""
+
+import datetime
+import functools
+import sys
+import time
+from pathlib import Path
+
+sys.dont_write_bytecode = True  # no __pycache__ in the repo
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+from clockme import clock, projects
+from command import arguments, die, pick, run
+
+EXAMPLE = "track core-java L28 wildcards"
+
+
+@functools.cache
+def history():
+    """{(project, what): its bursts, latest first}, the latest first. Capitals make no difference."""
+    found = {}
+    for burst in reversed(clock.read(clock.months()[-12:])):
+        if burst.kind == "track":
+            project, _, what = burst.what.partition("\t")
+            found.setdefault((projects.key(project), what.casefold()), []).append(burst)
+    return {(bursts[0].project, bursts[0].what.partition("\t")[2]): bursts for bursts in found.values()}
+
+
+def names():
+    """What Tab can complete"""
+    return sorted({"all", *projects.load(), *(" ".join(filter(None, activity)) for activity in history())})
+
+
+# --- what you typed -----------------------------------------------------------
+
+
+def since(words, now):
+    """(the words without: since 14:10, that moment or None)"""
+    if len(words) < 2 or words[-2].lower() != "since":
+        return words, None
+    at = clock.time_in(words[-1]) or die(f"since needs a time, like: {EXAMPLE} since 14:10")
+    moment = datetime.datetime.combine(clock.local(now), at)
+    if moment.timestamp() > now:
+        moment -= datetime.timedelta(days=1)  # just after midnight
+        if now - moment.timestamp() > 12 * 3600:
+            die(f"it isn't {words[-1]} yet")
+    if len(words) == 2:
+        die(f"since then what? Like: {EXAMPLE} since {words[-1]}")
+    return words[:-2], moment.timestamp()
+
+
+def new_project(name, known):
+    """Ask for its colour. Esc if the name was a typo, so then nothing is created."""
+    projects.check(name)
+    meant = projects.close_to(name, known)
+    if not (sys.stdin.isatty() and sys.stderr.isatty()):
+        die(f"there's no project called {name} yet. " + (f"Did you mean {meant}? " if meant else "")
+            + "To start a new one, run this in a terminal")
+    taken = {colour.lower() for colour in known.values()}
+    free = [shade for shade, colour in projects.SHADES.items() if colour not in taken] or list(projects.SHADES)
+    rows = [(f"{projects.paint('██████', projects.SHADES[shade])}  {shade}", None) for shade in free]
+    chosen = pick(f"{name} is new. Which colour?  Esc if " + (f"you meant {meant}" if meant else "it's a typo"), rows, colours=True)
+    projects.add(name, projects.SHADES[free[chosen[0]]])
+
+
+def choose(activities, header, now):
+    """Pick one of these to go on with: (project, what)"""
+    colours, names = projects.load(), [" · ".join(filter(None, activity)) for activity in activities]
+    rows = []
+    for (project, _), name, bursts in zip(activities, names, activities.values()):
+        total = sum(clock.minutes((burst.end or now) - burst.start) for burst in bursts)
+        when = f"{clock.spoken(total):>7}   {clock.local(bursts[0].start):%a %d %b %H:%M}" if bursts else "    new"
+        rows.append((f"{projects.paint('██', colours.get(project))}  {name:<{max(map(len, names))}}  {when}", None))
+    return list(activities)[pick(header, rows, colours=True)[0]]
+
+
+# --- starting and stopping ----------------------------------------------------
+
+
+def dot(sign, project):
+    return projects.paint(sign, projects.load().get(project)) if sys.stdout.isatty() else sign
+
+
+def say_stopped(burst, end):
+    total = clock.minutes(end - burst.start)
+    print(f"{dot('■', burst.project)} {burst.label}: {clock.spoken(total) if total else 'less than a minute'}"
+          + ("  (Ctrl+T goes on with it)" if burst.kind == "solve" else ""))
+
+
+def stop(burst, now):
+    clock.add((now, "stop", burst.stamp))
+    clock.tell_prompt()
+    say_stopped(burst, now)
+
+
+def start(project, what, moment, now):
+    bursts, text = clock.recent(), f"{project}\t{what}".rstrip("\t")
+    current = clock.running(bursts)
+    same = current is not None and current.kind == "track" and current.what.casefold() == text.casefold()
+    if same and not moment:
+        die(f"{current.label} is already running, since {clock.local(current.start):%H:%M}. To stop it: track")
+    earlier = [burst for burst in bursts if not (same and burst is current)]
+    free = clock.free_from(earlier)
+    if moment and moment < free - 60:  # the time you type has no seconds
+        when = f"until {clock.local(free):%H:%M}" if earlier[-1].end else f"from {clock.local(free):%H:%M} on"
+        die(f"{earlier[-1].label} was on the clock {when}, so this can't have started before that")
+    begin = max(moment, free) if moment else now
+    replaced = [(now, "drop", current.stamp)] if same else []  # it's the same one, with another start
+    clock.add(*replaced, (begin, "track", text))
+    clock.tell_prompt(clock.Burst(begin, "track", text, f"{begin:.3f}"), projects.load().get(project))
+    if current and not same:
+        say_stopped(current, max(begin, current.start))
+    print(f"{dot('●', project)} {text.replace(chr(9), ' · ')}" + (f", since {clock.local(begin):%H:%M}" if moment else ""))
+
+
+def main():
+    _, words = arguments(__doc__, names=lambda flags: names())
+    now = time.time()
+    words, moment = since(words, now)
+    everything = " ".join(words).casefold() == "all"
+    known, project, what = projects.load(), None, ""
+    if words and not everything:
+        project, what = projects.split(words, known)
+        what = " ".join(what.replace("-->", "→").split())  # one line, that fits in a comment on the page
+        if not project:
+            project = words[0]
+            new_project(project, known)
+            now = time.time()
+
+    bursts = clock.recent()
+    if crashed := clock.loose_end(bursts):
+        clock.add(*crashed)
+        bursts = clock.recent()
+    before = clock.running(bursts)
+    bursts = clock.settle(bursts, now, stopping=True)
+    current = clock.running(bursts)
+    if not words and current:
+        return stop(current, now)
+    if not words and before:  # you've just said when you stopped
+        return say_stopped(before, next((b.end for b in bursts if b.stamp == before.stamp), before.start))
+
+    if match := next((a for a in history() if what and projects.key(a[0]) == projects.key(project)
+                      and a[1].casefold() == what.casefold()), None):
+        what = match[1]  # with the capitals you gave it before
+    if not what:
+        activities = {activity: bursts for activity, bursts in history().items()
+                      if (not project or projects.key(activity[0]) == projects.key(project))
+                      and not (current and bursts[0].stamp == current.stamp)}
+        if not activities and not project:
+            die(f"nothing {'else ' if current else 'is running, and there is nothing '}to go on with yet. To start something: {EXAMPLE}")
+        if any(activity[1] for activity in activities) or not project:
+            if project:
+                activities.setdefault((project, ""), [])
+            header = "nothing is running. Go on with?" if not words else "go on with?"
+            project, what = choose(activities, header, now)
+            now = time.time()
+    start(project, what, moment, now)
+
+
+if __name__ == "__main__":
+    run(main)

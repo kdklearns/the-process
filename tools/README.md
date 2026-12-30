@@ -12,6 +12,8 @@
 | `debug` | walk through a run line by line, with lists and trees drawn |
 | `submit` | submit it to LeetCode |
 | `stats` | see every attempt: how long it took, what went wrong and what fixed it |
+| `track` | time anything that isn't a question: a lecture, notes, a side quest |
+| `show` | see what you did: a day, a week or a month |
 | `flyto` | go to a question's folder |
 | `download` | save all 250 questions on this computer, once |
 
@@ -35,6 +37,7 @@ compile       # any typos?
 run -l        # LeetCode's example cases. Without internet: run -c
 submit        # the real thing
 stats         # what went wrong, and what fixed it
+show today    # your day, on one page
 
 revise two sum    # weeks later: can you still do it?
 ```
@@ -92,14 +95,15 @@ It saves every statement, picture and starter code, about 3 MB. From then on `ne
 | get a `submit` accepted | stops: `✓ 24:10` |
 | `revise` | is at 0:00, because every revision has its own time |
 | walk away | asks if that time counts, after 20 minutes without a key |
-| type `:Time 10` | goes on from 10 minutes, for when you forgot to start it |
+| type `:Time 10` | goes on from 10 minutes, for when you forgot to start it. Your day gets them too |
 | type `:Time 0` | starts over |
+| start something with `track` | pauses, because there's one clock |
 
 **It turns red** after 15 minutes for Easy, 25 for Medium and 40 for Hard. You can change that at the top of `tools/lib/stopwatch.py`.
 
 **It never starts by itself.** On a blank file, `Ctrl+T: start the clock` reminds you.
 
-**Your times** are in `attempts.md`, next to every `run -l`, `run -c` and `submit`. `stats all` shows how long each question took you, and then its revisions: `41:10 → 12:30`.
+**Your times** are in `attempts.md`, next to every `run -l`, `run -c` and `submit`, with the bursts they came in: `45m 21s [15m, 20m, 10m]`. `stats all` shows how long each question took you, and then its revisions: `41m 10s → 12m 30s`.
 
 **In the terminal below**, `Ctrl+T` belongs to the shell. Go up with `Ctrl+/` first.
 
@@ -221,6 +225,9 @@ tempNext = (3)
 `submit two sum` sends your solution, `submit -r two sum` a revision. It counts on your LeetCode profile like any other.
 
 - **Nothing is sent** if the code is blank, doesn't compile, or lacks the class or method LeetCode calls.
+- **Accepted? It asks for a note**, one line while it's fresh. It goes in `attempts.md` and on the page of the day. `Enter` skips it, and the next accepted one asks again.
+- **Submitted that solution again?** It shows the note you have. Change it, or press `Enter` to keep it. A new approach or a revision gets its own.
+- **The complexity comes from you.** Write it above the method: `// T.C. O(N), S.C. O(1)`. LeetCode doesn't say it, and in an interview you have to.
 - **It sends a cleaned copy:** no `package` line, no imports from this repo, and LeetCode's class name. Error messages show the line numbers of your own file.
 - **It's unofficial**, so it can stop working one day. You can always submit on the website: `stats` adds that too.
 
@@ -244,8 +251,55 @@ The first time a command needs your LeetCode account, it asks for your browser's
 Every `run -l`, `run -c` and `submit` lands in the question's `attempts.md`: the result, the time on your stopwatch, the case that failed, and for accepted ones how your runtime compares with everyone else's. What you submit on the website is added when you open `stats`.
 
 - **Failed attempts keep their code.** Once you try again, it turns into a diff: `-` is what you had, `+` what you changed it to. The one before an accepted submission is called "What fixed it" and shows the whole solution.
-- **Your notes are safe.** Write under an attempt or above the table, and they stay there. Leave the table rows and the `## 3:` headings as they are.
+- **Your notes are safe.** Write under an attempt or above the table, and they stay there. The lines with a `>` in front are the note that `submit` shows. Leave the table rows and the `## 3:` headings as they are.
 - **It shows your old code**, so don't open it before a revision.
+
+## track
+
+One clock for everything that isn't a question. Starting something stops whatever was running, also a question's stopwatch, and `Ctrl+T` stops this.
+
+| Command | What it does |
+|---|---|
+| `track core-java L28 wildcards` | start it: the project, then what you're doing |
+| `track core-java L28 since 14:10` | the same, for when you forgot to start it |
+| `track` | stop it. If nothing is running, pick something to go on with |
+| `track core-java` | pick from what you did for that project |
+| `track all` | pick from everything, also while something is running |
+
+- **A new project** asks for its colour first. `Esc` if it was a typo, and nothing is created. Colours are in `journal/projects.tsv`: change one there, and every page follows.
+- **Notes or tools in this repo?** `track the-process drafting notes`
+- **Your prompt** starts with what's running: `● core-java 45m`. It changes with every new prompt, so it doesn't tick.
+- **Forgot to stop?** After 3 hours, the next `track` or `show` asks when you really stopped.
+
+## show
+
+| Command | What it does |
+|---|---|
+| `show today` | today's page, to read and to write your notes in |
+| `show 14 nov` | another day. Also `yesterday` and `14 nov 26` |
+| `show week` | this week, right in the terminal |
+| `show november` | pick the whole month, one of its weeks or one of its days |
+| `show` | pick from everything, with today on top |
+
+`show` paints a page from what `Ctrl+T`, `track`, `run` and `submit` wrote down while you worked. Run it as often as you like. There's no last command of the day to forget: it also paints the days before.
+
+- **What you write in a page stays there.** `show` only changes its own lines: the total and picture at the top, the line under a heading, and the commits.
+- **A note can wait until the evening.** Write it under the question, and `:w` copies it to `attempts.md`. It only adds what's missing there. So to change or delete an older note, do that in both files.
+- **A time is wrong?** Press `e` on the picture. That opens the exact times, which are in a comment that GitHub doesn't show. Correct or delete a line, and `:w` paints the page again.
+- **The time is red** when it's over the limit: `1h 15m of 25m`.
+- **`no time`** means that you handed something in without `Ctrl+T`.
+- **A day ends at 4 in the morning.** At 00:30, `show today` is still the day you worked on.
+- **All numbers add up.** Every burst is rounded to whole minutes, and every total is their sum, from the day to the month.
+
+```text
+journal/
+├── log/2026/11/13th_NOV_2026.md              a day
+├── report/2026/11/09th_to_15th_NOV_2026.md   a week, in the month it began in
+├── report/2026/11/NOV_2026.md                a month
+└── projects.tsv                              your projects and their colours
+```
+
+Reports are made from the pages of the days, so you can delete one and `show` makes it again.
 
 ## flyto
 
@@ -280,6 +334,8 @@ Start `claude` in there and it still reads the project's `CLAUDE.md`. `claude -c
 | `OutOfMemoryError` | your code asked for more than 512 MB. Usually an endless loop |
 | `10 seconds without a new line` in `debug` | an endless loop in the test, or something very slow |
 | `has a table row I can't read` | `attempts.md` was edited or has a merge conflict. Fix that line |
+| `has a time I can't use` | a line of the exact times on that page can't be right. It says which and why. Until then, the page stays as it is |
+| `The clock can't save this` | `~/.config/the-process/clock` can't be written. The stopwatch itself goes on |
 | `E948: Job still running` | something still runs in the terminal: `Ctrl+/` shows it. Stop it, or quit with `:qa!` |
 | `cannot find symbol` in `guess_number_higher_or_lower` or `find_in_mountain_array` | normal: they call classes that only exist on LeetCode. `run -c` has them too |
 
@@ -292,7 +348,24 @@ echo 'source ~/learns/the-process/tools/shell.bash' >> ~/.bashrc    # Linux, wit
 echo 'source ~/learns/the-process/tools/shell.zsh' >> ~/.zshrc      # a Mac, with zsh
 ```
 
-It makes the commands work from anywhere, completes names with `Tab`, and lets `next`, `solve`, `revise` and `flyto` change your folder. Then run `download`.
+It makes the commands work from anywhere, completes names with `Tab`, shows what's on the clock in your prompt, and lets `next`, `solve`, `revise` and `flyto` change your folder. Then run `download`.
+
+### On two computers
+
+Git keeps them the same: your code, `attempts.md` and the pages in `journal/` are all in the repo.
+
+- **Before you start:** `git pull`
+- **When you leave:** stop the clock and commit your code. Then run `show today`, commit `journal/` and `git push`. In that order the page has those commits too, and nothing is left that could block your next `git pull`.
+- **Your times add up:** they're on the page, and the other computer only adds its own.
+- **Only on each computer itself:** your LeetCode login, what `download` saved, and the clock. So delete a wrong time on the computer that clocked it, or it comes back.
+
+Forgot to pull, and git reports a conflict in `journal/`? Take the pages that you pushed from the other one. `show today` adds the times of this one again:
+
+```bash
+git checkout origin/main -- journal    # copy what you wrote on this one's page first
+show today
+git add journal && git rebase --continue    # or git commit, if git status says you're merging
+```
 
 ## Under the hood
 
@@ -307,6 +380,7 @@ tools/
     ├── editor.py     opens nvim. editor.lua does the layout and the terminal
     ├── java.py       compiling and running, also a revision in place of your solution
     ├── stopwatch.py  where your times are kept. stopwatch.lua shows them in nvim
+    ├── clockme/      track and show: the clock, the pages, the reports and their colours
     ├── neetcode/     the list, the saved cases, and fetching statements, pictures and starter code
     ├── leet/         running and submitting on LeetCode, the judge of run -c, and attempts.md
     └── debug/        the recorder and its screen
@@ -314,6 +388,7 @@ tools/
 
 - `neetcode/problems.tsv` is the list, in NeetCode's order. Statements come from `~/.local/share/the-process` if `download` put them there, else from LeetCode's public API. Pictures are converted for the terminal once, and kept in `~/.cache/nvim/problem-images`.
 - The stopwatch keeps a tiny file for each solution in `~/.config/the-process/stopwatch`. Only an open nvim counts, so nothing runs in the background.
+- The clock is a text file per month in `~/.config/the-process/clock`. Starting and stopping only add a line to it. So nothing runs in the background here either, and a crash can't undo anything. `clockme/clock.py` explains the lines.
 - `debug` uses the same interface as jdb and IntelliJ. It puts a breakpoint on every line and only reads memory, never calls your code.
 - `compile` does only the first of these two steps, into a folder it throws away. `run` does both:
 

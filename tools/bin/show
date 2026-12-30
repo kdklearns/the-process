@@ -1,0 +1,264 @@
+#!/usr/bin/env python3
+"""show - see what you did: a day, a week or a month.
+
+show today             today's page, to read and to write your notes in
+show 14 nov            another day. Also: yesterday, 14 nov 26
+show week              this week, right here in the terminal
+show november          a month: all of it, its weeks and its days
+show                   pick from everything
+
+  show today           show 25 nov 26           show week | less
+
+Pages are in journal/log, weeks and months in journal/report. show paints them from what Ctrl+T,
+track, run and submit wrote down, also for days you forgot. What you write in a page stays there.
+On its picture, e opens the exact times, for when one is wrong.
+"""
+
+import datetime
+import json
+import re
+import sys
+import time
+from pathlib import Path
+
+sys.dont_write_bytecode = True  # no __pycache__ in the repo
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+from clockme import clock, page, projects, report
+from command import arguments, die, pick, run, say
+
+MONTHS = [datetime.date(2000, month, 1).strftime("%B").lower() for month in range(1, 13)]
+EXAMPLES = "Like: show today, show 14 nov, show week, show november"
+PLACES = ("library", "home", "mixed")
+DAY = datetime.timedelta(days=1)
+
+
+# --- what you typed -----------------------------------------------------------
+
+
+def names():
+    """What Tab can complete"""
+    days = page.days()
+    return ["today", "yesterday", "week", *dict.fromkeys(f"{day:%B}".lower() for day in reversed(days)),
+            *(f"{day.day} {day:%b}".lower() for day in reversed(days)), "all"]
+
+
+def meant(words):
+    """("day", date), ("week", monday), ("month", its first day) or ("all", None)"""
+    today, text = clock.today(), " ".join(words).lower().removesuffix(".md").replace("_", " ").strip()
+    simple = {"": ("all", None), "all": ("all", None), "today": ("day", today), "yesterday": ("day", today - DAY),
+              "week": ("week", report.monday(today)), "this week": ("week", report.monday(today))}
+    if text in simple:
+        return simple[text]
+    found = re.fullmatch(r"(?:(\d{1,2})(?:st|nd|rd|th)? )?([a-z]{3,9})(?: (\d{2}|\d{4}))?", text)
+    month = found and next((i for i, name in enumerate(MONTHS, 1) if name.startswith(found[2])), None)
+    if not month:
+        die(f"'{' '.join(words)}' is no day, week or month. {EXAMPLES}")
+    years = [int(found[3]) % 100 + 2000] if found[3] else range(today.year, today.year - 9, -1)
+    dates = []
+    for year in years:
+        try:
+            dates.append(datetime.date(year, month, int(found[1] or 1)))
+        except ValueError:
+            pass  # 29 February, most of the time
+    if not dates:
+        die(f"{MONTHS[month - 1].capitalize()} {f'{years[0]} ' if found[3] else ''}has no day {int(found[1])}")
+    date = next((date for date in dates if date <= today), None)
+    return ("day" if found[1] else "month", date) if date else die(f"{text} is still to come")
+
+
+# --- bringing everything up to date -------------------------------------------
+
+
+def catch_up(now):
+    """Paint the days with something new, and the reports they're in. So nothing depends on when you do this."""
+    bursts = clock.recent()
+    if doubtful := clock.doubtful(bursts, now):
+        if sys.stdin.isatty() and sys.stderr.isatty():
+            bursts = clock.settle(bursts, now)
+        else:
+            say("\n".join(f"{b.label} was on the clock for {clock.spoken(clock.minutes((b.end or now) - b.start))}."
+                          " Did you forget to stop it? In a terminal, show asks" for b in doubtful))
+    found, today = page.from_clock(bursts, now), clock.today()
+    since = min(found, default=today)
+    for problem_day, titles in handed_in(since).items():
+        text = page.path_of(problem_day).read_text(encoding="utf-8") if page.path_of(problem_day).exists() else ""
+        if any(title not in text for title in titles):
+            found.setdefault(problem_day, [])
+    for day, new in sorted(found.items()):
+        try:
+            there = page.entries_of(day)
+            if day == today or not new or page.merge(there, new) != there:
+                page.update(day, new)
+        except page.Unreadable as error:
+            say(error)
+    if today not in found and page.path_of(today).exists():
+        page.update(today, [])
+    report.refresh()
+
+
+def handed_in(since):
+    """{day: titles of the questions you handed in}, from that day on"""
+    from leet import attempts
+    from neetcode import problems as nc
+    found, morning = {}, clock.morning(since)
+    for problem in nc.load_problems():
+        file = attempts.path_of(problem)
+        try:
+            if file.stat().st_mtime < morning.timestamp():
+                continue
+            text = file.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        for when in re.findall(r"^\| *\d+ \| (\d{4}-\d\d-\d\d \d\d:\d\d) \|", text, re.M):
+            if (day := clock.day_of(datetime.datetime.fromisoformat(when))) >= since:
+                found.setdefault(day, set()).add(problem.title)
+    return found
+
+
+# --- showing it ---------------------------------------------------------------
+
+
+def show_day(day, now):
+    path = page.path_of(day)
+    new = page.from_clock(clock.around(day), now).get(day, [])
+    if not path.exists() or page.merge(page.entries_of(day), new) != page.entries_of(day):
+        page.update(day, new)
+        report.refresh()
+    if not path.exists():
+        nothing_on(day)
+    given = {}
+    try:
+        given = page.hand_over(day)
+    except OSError as error:  # you can still read it
+        say(error)
+    if not sys.stdout.isatty():
+        print(page.cut(path.read_text(encoding="utf-8"))[0].rstrip("\n"))
+        return
+    ask_where(path)
+    import editor
+    data = {"colours": projects.load(), "show": str(Path(__file__).resolve()), "given": json.dumps(given)}
+    if day == clock.today():
+        data["below"] = revise_next()
+    editor.show(path, path.parent, view="clockme/view.lua", data=data)
+
+
+def nothing_on(day):
+    if day == clock.today():
+        die("there's nothing for today yet. Ctrl+T starts the clock on a question, and track on everything else")
+    others = page.days()
+    near = [max((d for d in others if d < day), default=None), min((d for d in others if d > day), default=None)]
+    near = " and ".join(f"{d.day} {d:%B}" + (f" {d.year}" if d.year != day.year else "") for d in near if d)
+    die(f"there's nothing on {day.day} {day:%B %Y}." + (f" The days around it: {near}" if near else ""))
+
+
+def ask_where(path):
+    """For: work model. Esc leaves it empty, and then it asks the next time."""
+    text = path.read_text(encoding="utf-8")
+    empty = re.compile(r'\A(---\n(?:(?!---\n).*\n)*?work model:) *(?:""|\'\')? *\n')
+    if not empty.match(text) or not sys.stderr.isatty():
+        return
+    try:
+        place = PLACES[pick("where did you work? Esc skips this", [(place, None) for place in PLACES])[0]]
+    except SystemExit:
+        return
+    page.write(path, empty.sub(lambda found: f'{found[1]} "{place}"\n', text, count=1))
+
+
+def revise_next():
+    import find
+    questions = [place for place in find.places() if place.problem]
+    return ", ".join(f"{place.title}" + (f" ({date})" if date else "") for date, place in find.neglected(questions)[:3])
+
+
+def show_report(name, days, lines):
+    if not lines:
+        die(f"there's nothing in {name} yet. {EXAMPLES}")
+    total, on = report.summary(days)
+    coloured = sys.stdout.isatty()
+    print(f"\033[1m{name}: {total}\033[0m {on}\n" if coloured else f"{name}: {total} {on}\n")
+    print("\n".join(lines))
+
+
+def show_week(start):
+    report.write_week(start)
+    show_report(report.week_name(start), [report.minutes_on(start + DAY * i) for i in range(7)],
+                report.week_lines(start, coloured=sys.stdout.isatty()))
+
+
+def show_month(first):
+    report.write_month(first)
+    days = [report.minutes_on(first + DAY * i) for i in range(31) if (first + DAY * i).month == first.month]
+    show_report(f"{first:%B %Y}", days, report.month_lines(first, coloured=sys.stdout.isatty()))
+
+
+def choose(month):
+    """Pick a month, one of its weeks or one of its days. All of them if month is None."""
+    colours, today, rows, spent = projects.load(), clock.today(), [], {}
+
+    def row(name, days, file, show, start, bar=False):
+        spent.update({day: report.minutes_on(day) for day in days if day not in spent})
+        minutes = report.together(spent[day] for day in days)
+        rest = ""
+        if minutes:
+            rest = "".join(projects.paint("█" * size, colours.get(project)) for project, size in report.cells(minutes, 30).items()) if bar \
+                else report.summary([spent[day] for day in days])[1]
+        rows.append((name, clock.spoken(sum(minutes.values())) if minutes else "", rest, file, show, start))
+
+    if month is None:
+        row(f"today, {today:%a} {today.day} {today:%B}", [today], page.path_of(today), "day", today, bar=True)
+    days = [day for day in reversed(page.days()) if month is None or (day.year, day.month) == (month.year, month.month)]
+    if not days and month:
+        die(f"there's nothing in {month:%B %Y} yet")
+    for first in dict.fromkeys(day.replace(day=1) for day in days):
+        of_month = [day for day in days if day.replace(day=1) == first]
+        row(f"{first:%B %Y}", of_month, report.month_path(first), "month", first)
+        for start in dict.fromkeys(map(report.monday, of_month)):
+            row(f"  {report.week_name(start)}", [start + DAY * i for i in range(7)], report.week_path(start), "week", start)
+            for day in (day for day in of_month if report.monday(day) == start):
+                row(f"    {day:%a} {day.day} {day:%B}", [day], page.path_of(day), "day", day, bar=True)
+    width, times = max(len(name) for name, *_ in rows), max(len(total) for _, total, *_ in rows)
+    lines = [(f"{name:<{width}}  {total:>{times}}  {rest}".rstrip(), file) for name, total, rest, file, *_ in rows]
+    return rows[pick("Enter opens a day, and prints a week or a month", lines, below=True, colours=True)[0]][4:]
+
+
+# --- for view.lua -------------------------------------------------------------
+
+
+def repaint(path, now):
+    """After :w in a page. What comes in: its exact times as they were, so what you took away doesn't come back, and
+    a last line with the notes it has given to attempts.md. Prints that line for the next time."""
+    path = Path(path).resolve()
+    day = page.day_of(path) or die(f"{path.name} isn't the page of a day")
+    there = {entry.start for entry in page.entries_of(day)}  # stops here if there's a time that can't be right
+    times = sys.stdin.read().rstrip("\n").split("\n")
+    given = times.pop() if times[-1].startswith("{") else "{}"
+    try:
+        before = page.entries_in(times, day)
+    except page.Unreadable:
+        before = None  # they were wrong, and that's what you've just corrected
+    gone = {entry.start for entry in before or []} - there
+    bursts = clock.around(day)
+    if dropped := [burst for burst in bursts if clock.local(burst.start).replace(microsecond=0) in gone]:
+        clock.add(*((now, "drop", burst.stamp) for burst in dropped))
+        bursts = [burst for burst in bursts if burst not in dropped]
+        if not clock.running(clock.recent()):
+            clock.tell_prompt()
+    page.update(day, page.from_clock(bursts, now).get(day, []), before)
+    print(json.dumps(page.hand_over(day, json.loads(given))))
+    report.refresh()
+
+
+def main():
+    now = time.time()
+    if sys.argv[1:2] == ["--repaint"] and len(sys.argv) == 3:
+        return repaint(sys.argv[2], now)
+    _, words = arguments(__doc__, names=lambda flags: names())
+    what, date = meant(words)
+    catch_up(now)
+    if what == "all" or what == "month":
+        what, date = choose(date)
+    {"day": lambda: show_day(date, now), "week": lambda: show_week(date), "month": lambda: show_month(date)}[what]()
+
+
+if __name__ == "__main__":
+    run(main)

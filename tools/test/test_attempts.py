@@ -2,8 +2,11 @@
 
 import datetime
 import json
+import re
+import subprocess
+import sys
 
-from harness import TestCase
+from harness import REPO, TestCase, dice
 
 WRONG, SLOW, PASSED, ACCEPTED = "✗ Wrong Answer", "✗ Time Limit Exceeded", "✓ Passed", "✓ Accepted"
 FIRST = """class Solution {
@@ -55,12 +58,12 @@ class TheFile(Attempts):
         self.add(WRONG, FIRST, details=self.module.block([("Input", "nums = [3,3]\ntarget = 6"), ("Got", "null")]))
         self.add(PASSED, SECOND, what="run", cases="3/3")
         self.add(WRONG, SECOND)
-        self.add(ACCEPTED, THIRD, cases="66/66", time="24:10", runtime="2 ms, beats 99%", memory="46 MB, beats 20%")
+        self.add(ACCEPTED, THIRD, cases="66/66", time="24m 10s", runtime="2 ms, beats 99%", memory="46 MB, beats 20%")
         self.assertEqual(self.file, """# Attempts: Two Sum
 
 | # | When             | What   | Code     | Result         | Cases | Your time | Runtime         | Memory           |
 |---|------------------|--------|----------|----------------|-------|-----------|-----------------|------------------|
-| 4 | 2026-12-01 10:04 | submit | Solution | ✓ Accepted     | 66/66 | 24:10     | 2 ms, beats 99% | 46 MB, beats 20% |
+| 4 | 2026-12-01 10:04 | submit | Solution | ✓ Accepted     | 66/66 | 24m 10s   | 2 ms, beats 99% | 46 MB, beats 20% |
 | 3 | 2026-12-01 10:03 | submit | Solution | ✗ Wrong Answer | 1/3   |           |                 |                  |
 | 2 | 2026-12-01 10:02 | run    | Solution | ✓ Passed       | 3/3   |           |                 |                  |
 | 1 | 2026-12-01 10:01 | submit | Solution | ✗ Wrong Answer | 1/3   |           |                 |                  |
@@ -121,14 +124,14 @@ also mine
         self.assertEqual((first.time, first.runtime, first.memory), ("", "", ""))
         self.assertEqual((second.time, second.runtime, second.memory), ("", "2 ms, beats 99%", "46 MB, beats 20%"))
         self.assertEqual(self.file, old)  # reading it changes nothing
-        self.add(PASSED, when="2026-12-02 10:00", time="6:02", cases="3/3")
+        self.add(PASSED, when="2026-12-02 10:00", time="6m 02s", cases="3/3")
         self.assertEqual(self.file, """# Attempts: Two Sum
 
 mine
 
 | # | When             | What   | Code     | Result         | Cases | Your time | Runtime         | Memory           |
 |---|------------------|--------|----------|----------------|-------|-----------|-----------------|------------------|
-| 3 | 2026-12-02 10:00 | submit | Solution | ✓ Passed       | 3/3   | 6:02      |                 |                  |
+| 3 | 2026-12-02 10:00 | submit | Solution | ✓ Passed       | 3/3   | 6m 02s    |                 |                  |
 | 2 | 2026-12-01 10:02 | submit | website  | ✓ Accepted     | 66/66 |           | 2 ms, beats 99% | 46 MB, beats 20% |
 | 1 | 2026-12-01 10:01 | submit | Solution | ✗ Wrong Answer | 1/3   |           |                 |                  |
 
@@ -141,6 +144,18 @@ also mine
             with self.assertRaisesRegex(SystemExit, "so I left the file alone"):
                 self.add(PASSED)
             self.assertEqual(self.file, damaged)
+
+    def test_times_from_before_the_bursts(self):
+        """They looked like a clock: 24:10"""
+        for old, new in (("24:10", "24m 10s"), ("0:55", "55s"), ("1:02:33", "1h 02m 33s"), ("7:06", "7m 06s"), ("10:00:01", "10h 00m 01s"),
+                         ("45m 21s [15m, 20m, 10m]", "45m 21s [15m, 20m, 10m]"), ("55s", "55s"), ("", "")):
+            self.use("two-sum")
+            self.add(ACCEPTED, time=old)
+            self.assertEqual(self.module.load(self.problem)[2][0].time, new)
+            self.add(PASSED)  # and from the next attempt on, the file says so too
+            self.assertIn(f"| {new:<9} |", self.file)
+            if old != new:
+                self.assertNotIn(old, self.file)
 
     def test_attempts_are_sorted_by_time(self):
         self.assertEqual(self.add(WRONG, when="2026-12-01 10:00", details="one"), 1)
@@ -172,6 +187,12 @@ also mine
                 with self.assertRaisesRegex(SystemExit, "so I left the file alone"):
                     self.add(PASSED)
                 self.assertEqual(self.file, damaged)
+        damaged = good.encode() + b"\n\xff\xfe\n"
+        self.path.write_bytes(damaged)
+        for write in (lambda: self.add(PASSED), lambda: self.module.change_notes(self.problem, [])):
+            with self.assertRaisesRegex(SystemExit, "attempts.md isn't text any more, so I left the file alone"):
+                write()
+            self.assertEqual(self.path.read_bytes(), damaged)
 
     def test_text_that_looks_like_the_file_itself(self):
         nasty = self.module.block([("Input", "## 3: not a heading\n```\n| 1 | not | a row |"), ("Got", "9" * 5000)])
@@ -186,6 +207,184 @@ also mine
         self.assertIn("````diff\n", details[0])  # a longer fence than the one in the code
         self.assertIn("-    int x;\n+    int y;", details[0])
         self.assertIn("-    int y;\n+    int z;", details[1])
+
+
+class Notes(Attempts):
+    """Your own words under an attempt. submit and show both put them there, so neither may undo what the other did."""
+
+    @property
+    def made(self):
+        return self.module.load(self.problem)[2]
+
+    @property
+    def notes(self):
+        """Under each attempt, oldest first"""
+        return [self.module.note_of(attempt) for attempt in self.made]
+
+    def change(self, *changes):
+        """[(number of an attempt, its note, the new one)]"""
+        made = self.made
+        self.module.change_notes(self.problem, [(made[number - 1], old, new) for number, old, new in changes])
+
+    def without_note(self, details):
+        lines = details.split("\n")
+        return [line for i, line in enumerate(lines) if line and i not in self.module.quote(lines)[0]]
+
+    def test_a_note_goes_under_its_attempt(self):
+        self.add(WRONG, FIRST)
+        self.add(ACCEPTED, SECOND, details="[On LeetCode](https://leetcode.com/problems/two-sum/submissions/1/)")
+        before = self.file
+        self.change((2, [], ["Aha! 🙄 `r_max` > *l_max*"]))
+        self.assertEqual(self.file, before.replace("/submissions/1/)", "/submissions/1/)\n\n> Aha! 🙄 `r_max` > *l_max*"))
+        self.change((1, [], ["forgot | duplicates"]))
+        self.assertEqual(self.notes, [["forgot | duplicates"], ["Aha! 🙄 `r_max` > *l_max*"]])
+        self.add(PASSED)  # and it stays there
+        self.assertEqual(self.notes, [["forgot | duplicates"], ["Aha! 🙄 `r_max` > *l_max*"], []])
+
+    def test_only_your_own_words_are_notes(self):
+        code = "class Solution {\n/*\n> no note\n*/\n}"
+        self.add(WRONG, code, details=self.module.block([("Printed", "> not this either"), ("Got", "a\n> nor this")]))
+        self.assertEqual(self.notes, [[]])
+        self.path.write_text(self.file + "\n>\n> mine\n>and this\n>\n>   - indented  \n>\n\nno quote\n")
+        self.assertEqual(self.notes, [["mine", "and this", "", "  - indented"]])
+
+    def test_another_one_takes_its_place(self):
+        """Whatever you wrote around it stays, to the letter."""
+        self.add(WRONG, FIRST)
+        around = "above it\n\n%s\n\n- a list\n\n```java\n> not mine\n```\nbelow it"
+        self.path.write_text(self.file + "\n" + around % "> one\n>\n> two" + "\n")
+        before = self.file
+        for note in (["three"], ["four", "", "- five"], ["one", "", "two"]):
+            old = self.notes[0]
+            self.change((1, old, note))
+            self.assertEqual(self.notes, [note])
+            self.assertIn("\n\n" + around % "\n".join(f"> {line}".rstrip() for line in note) + "\n", self.file)
+        self.assertEqual(self.file, before)
+
+    def test_moving_it_to_a_later_attempt(self):
+        """Also between two that look the same: submitted twice within a minute."""
+        for _ in range(2):
+            self.add(ACCEPTED, when="2026-12-01 10:01")
+        self.change((1, [], ["gist"]))
+        self.assertEqual(self.notes, [["gist"], []])
+        self.change((1, ["gist"], []), (2, [], ["the gist"]))
+        self.assertEqual(self.notes, [[], ["the gist"]])
+        self.assertNotIn("## 1:", self.file)  # nothing is left under it
+
+    def test_what_changed_in_the_meantime_stays(self):
+        """submit can wait for your answer for hours."""
+        self.add(ACCEPTED)
+        self.add(ACCEPTED)
+        made = self.made
+        change = lambda old, new: self.module.change_notes(self.problem, [(made[1], old, new)])
+        self.change((2, [], ["written by hand"]))
+        change([], ["typed at submit"])
+        self.assertEqual(self.notes, [[], ["written by hand", "typed at submit"]])
+        change(["something else"], [])  # there's nothing like that to take away
+        self.assertEqual(self.notes, [[], ["written by hand", "typed at submit"]])
+        self.add(PASSED, when="2026-11-30 09:00", what="run")  # an older one came in, so all numbers went up
+        change(["written by hand", "typed at submit"], ["both"])
+        self.assertEqual(self.notes, [[], [], ["both"]])
+        self.path.write_text(re.sub(r"^\| 3 .*\n|^## 3:.*\n\n.*\n\n?", "", self.file, flags=re.M))  # you threw it out
+        change([], ["still here"])
+        self.assertEqual(self.notes, [[], ["still here"]])
+        self.path.unlink()
+        change([], ["nowhere to go"])
+        self.assertFalse(self.path.exists() and "nowhere" in self.file)
+
+    def test_many_at_once(self):
+        """submit, stats and show write the same file. Whoever comes second goes on with what the first one did."""
+        self.add(ACCEPTED, when="2026-12-01 09:00")
+        program = ("import sys; sys.path.insert(0, sys.argv[1]); me = int(sys.argv[2])\n"
+                   "from leet import attempts\nfrom neetcode import problems\n"
+                   "problem = next(p for p in problems.load_problems() if p.slug == 'two-sum')\n"
+                   "for i in range(12):\n"
+                   "    if me % 2: attempts.add(problem, [attempts.Attempt(f'2026-12-01 1{me}:{i:02}', 'submit', 'Solution', '✗ Wrong Answer', '1/3')])\n"
+                   "    else: attempts.change_notes(problem, [(attempts.load(problem)[2][0], [], [f'{me} says {i}'])])\n")
+        lib = str(self.project.root / "tools/lib")
+        running = [subprocess.Popen([sys.executable, "-B", "-c", program, lib, str(i)], env=self.project.env) for i in range(8)]
+        self.assertEqual([process.wait(60) for process in running], [0] * 8)
+        self.assertEqual(len(self.made), 1 + 4 * 12)
+        self.assertEqual(sorted(self.notes[0]), sorted(f"{me} says {i}" for me in (0, 2, 4, 6) for i in range(12)))
+        self.assertEqual([file.name for file in self.path.parent.iterdir() if "attempts" in file.name], ["attempts.md"])
+
+    def test_any_note_under_any_attempt(self):
+        """Hundreds of random ones, between everything that can stand under an attempt"""
+        die = dice(11)
+        words = ("text {}", "- item {}", "> quote {}", "    code {};", "", "", "```", "```java", "~~~", "## {}: heading", "| {} | b |", "日本語 🙄 {}", "T.C. O({})",
+                 "**The code that failed**", "\ttab {}  ", "<b>{}</b>", "---")
+        def some(most):
+            return [die.choice(words).format(die.randrange(100)) for _ in range(die.randrange(most))]
+        for _ in range(8):
+            self.add(die.choice((WRONG, ACCEPTED, PASSED)), die.choice(("", FIRST, SECOND)))
+        for turn in range(400):
+            number, new = die.randrange(1, 9), self.module.trimmed(some(5))
+            if turn % 5 == 0:  # something else of yours under it, with its fences closed
+                above, below, made = self.module.load(self.problem)
+                text = [line for line in some(8) if not line.startswith(("```", "~~~", "##"))] + die.choice(([], ["```text", "> no note", "```"]))
+                made[number - 1].details = "\n".join(text).strip("\n")
+                self.module.save(self.problem, above, below, made)
+            before, old = self.made, self.notes
+            self.change((number, old[number - 1], new))
+            after = self.made
+            with self.subTest(turn=turn, old=before[number - 1].details, new=new):
+                self.assertEqual(self.notes, [new if i == number else note for i, note in enumerate(old, 1)])
+                self.assertEqual(*(self.without_note(attempt.details) for attempt in (before[number - 1], after[number - 1])))
+                self.assertEqual([a.details for i, a in enumerate(after, 1) if i != number], [a.details for i, a in enumerate(before, 1) if i != number])
+                self.assertEqual([(a.when, a.result, a.cases) for a in after], [(a.when, a.result, a.cases) for a in before])
+
+
+class Complexity(Attempts):
+    def says(self, *comment, methods=("twoSum",)):
+        code = "import java.util.*;\n\nclass Solution {\n" + "\n".join(f"    {line}" for line in comment) \
+            + "\n    public int[] twoSum(int[] nums, int target) {\n        // T.C. O(no), because it's inside\n        return null;\n    }\n}\n"
+        return self.module.complexity(code, methods)
+
+    def test_the_ways_to_write_it(self):
+        for comment, said in (
+            (["// T.C. O(N), S.C. O(1)"], "T.C. O(N), S.C. O(1)"),
+            (["// T.C. O(N * K * logK), S.C. O(N * K), where 'K' is length of longest string"],
+             "T.C. O(N * K * logK), S.C. O(N * K), where 'K' is length of longest string"),
+            (["// T.C. - O(nlogn)"], "T.C. O(nlogn), S.C. ?"),
+            (["// TC: O(n), SC: O(1)."], "T.C. O(n), S.C. O(1)"),
+            (["// tc = O(n^2); sc = O(n)"], "T.C. O(n^2), S.C. O(n)"),
+            (["// Time complexity: O(M + N) expected, space complexity: O(min(M, K))"], "T.C. O(M + N) expected, S.C. O(min(M, K))"),
+            (["/* T.C. O(N), S.C. O(1) */"], "T.C. O(N), S.C. O(1)"),
+            (["/**", " * Two pointers.", " * T.C. O(N)", " * S.C. O(1)", " */"], "T.C. O(N), S.C. O(1)"),
+            (["// T.C. O(N)", "// S.C. O(1)", "// uses Boyer-Moore"], "T.C. O(N), S.C. O(1)"),
+            (["// two pointers. T.C. O(N), S.C. O(1)", "@SuppressWarnings(\"x\")", ""], "T.C. O(N), S.C. O(1)"),
+            (["// T.C. O(N + (N − K)K), S.C. O(N)"], "T.C. O(N + (N − K)K), S.C. O(N)"),
+        ):
+            with self.subTest(comment[0]):
+                self.assertEqual(self.says(*comment), said)
+
+    def test_what_says_nothing_about_it(self):
+        for comment in ([], ["// etc. O(n)"], ["// T.C. to be done"], ["// S.C. O(1)"], ["// T.C. O(N), S.C. O(1)", "int helper = 1;"], ["/* open"]):
+            with self.subTest(comment):
+                self.assertEqual(self.says(*comment), "")
+
+    def test_which_one_if_there_are_several(self):
+        code = """class Solution {
+    // T.C. O(helper), S.C. O(1)
+    int helper(int x) { return x; }
+
+    // T.C. O(asked), S.C. O(1)
+    public int answer(int[] nums) { return helper(1); }
+}"""
+        self.assertEqual(self.module.complexity(code, ["answer"]), "T.C. O(asked), S.C. O(1)")
+        self.assertEqual(self.module.complexity(code, ["Solution", "nothing"]), "T.C. O(helper), S.C. O(1)")
+        design = "// T.C. O(1), S.C. O(N)\nclass MyHashSet {\n    // T.C. O(add), S.C. O(1)\n    public void add(int key) { }\n}"
+        self.assertEqual(self.module.complexity(design, ["MyHashSet", "add"]), "T.C. O(1), S.C. O(N)")
+
+    def test_your_own_code(self):
+        """Whatever is in src, it never stumbles, and finds what is there."""
+        found = {}
+        for file in (REPO / "src/main/java").rglob("*.java"):
+            text = file.read_text()
+            found[file.name] = self.module.complexity(text)
+            if not re.search(r"\bT\.? ?C\b|time complexity", text, re.I):
+                self.assertEqual(found[file.name], "", file)
+        self.assertTrue(all(re.fullmatch(r"(T\.C\. O.*, S\.C\. .*)?", said) for said in found.values()), found)
 
 
 class CodeUnderAFailure(Attempts):
@@ -298,7 +497,7 @@ class Statistics(Attempts):
             self.use(slug)
             self.add(PASSED, what="run", when=f"{day} 09:00")
             for hour, result in enumerate(results, 10):
-                self.add(result, when=f"{day} {hour}:00", time=f"{hour}:30" if slug == "two-sum" else "")
+                self.add(result, when=f"{day} {hour}:00", time=f"{hour}m 30s" if slug == "two-sum" else "")
         self.assertEqual(self.module.statistics(self.problems.values()), """# Statistics
 
 - 3 questions submitted, 2 accepted, 1 of them on the first try
@@ -324,16 +523,16 @@ class Statistics(Attempts):
 | Question                          | Difficulty | Last accepted | Your time | Tries until accepted | Submissions | Failed with                             |
 |-----------------------------------|------------|---------------|-----------|----------------------|-------------|-----------------------------------------|
 | linked_list/reverse_linked_list   | Easy       | not yet       |           | -                    | 1           | 1x Wrong Answer                         |
-| arrays_and_hashing/two_sum        | Easy       | 40 days ago   | 13:30     | 4                    | 4           | 2x Wrong Answer, 1x Time Limit Exceeded |
+| arrays_and_hashing/two_sum        | Easy       | 40 days ago   | 13m 30s   | 4                    | 4           | 2x Wrong Answer, 1x Time Limit Exceeded |
 | arrays_and_hashing/design_hashset | Easy       | today         |           | 1                    | 1           |                                         |""")
 
     def test_your_times_from_the_first_solution_to_the_last_revision(self):
-        for label, result, time in (("Solution", WRONG, "30:00"), ("Solution", ACCEPTED, "41:10"),
-                                    ("Solution", ACCEPTED, "55:00"),  # polishing says nothing about solving
-                                    ("website", ACCEPTED, ""), ("revise 2026-12-02", ACCEPTED, "12:30"),
-                                    ("revise 2026-12-03", PASSED, "9:00"), ("revise 2026-12-04", ACCEPTED, "8:05")):
+        for label, result, time in (("Solution", WRONG, "30m 00s"), ("Solution", ACCEPTED, "41m 10s [20m, 21m]"),
+                                    ("Solution", ACCEPTED, "55m 00s"),  # polishing says nothing about solving
+                                    ("website", ACCEPTED, ""), ("revise 2026-12-02", ACCEPTED, "12m 30s"),
+                                    ("revise 2026-12-03", PASSED, "9m 00s"), ("revise 2026-12-04", ACCEPTED, "8m 05s")):
             self.add(result, label=label, time=time, what="run" if result == PASSED else "submit")
-        self.assertIn("| 41:10 → 12:30 → 8:05 |", self.module.statistics(self.problems.values()))
+        self.assertIn("| 41m 10s → 12m 30s → 8m 05s |", self.module.statistics(self.problems.values()))
 
     def test_without_submissions(self):
         self.add(PASSED, what="run")

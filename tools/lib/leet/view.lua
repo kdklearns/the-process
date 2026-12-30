@@ -1,5 +1,6 @@
 -- Loaded by editor.lua for stats: makes attempts.md easy on the eyes. Neovim colours only
--- the + and - of a diff, so colour the whole line, plus ✓ and ✗ in the table.
+-- the + and - of a diff, so colour the whole line, plus ✓ and ✗ in the table. And it hides
+-- the brackets around your bursts.
 
 vim.wo.number = false
 vim.wo.conceallevel = 2 -- hides the ``` and ** around things
@@ -25,6 +26,8 @@ local function paint()
         hl_group = group or 'Normal',
         priority = 200,
       })
+    else
+      package.loaded.dsa_editor.show_brackets(buf, ns, i - 1, line)
     end
   end
 end

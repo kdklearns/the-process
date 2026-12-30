@@ -324,6 +324,9 @@ def attempt(problem, number, d, meta, label="website", source=None):
     body = f"[On LeetCode]({SITE}/problems/{problem.slug}/submissions/{number}/)"
     if d["statusCode"] == 10:
         runtime, memory = beats(d["runtimeDisplay"], d["runtimePercentile"]), beats(d["memoryDisplay"], d["memoryPercentile"])
+        names = [name for returns, name, _ in source.calls if returns] if source else []
+        if said := attempts.complexity(source.code if source else d["code"] or "", [*(source and [source.name] or []), *names]):
+            body += f"\n\n{said}"
         if m := re.fullmatch(r"(\d+) ms", d["runtimeDisplay"] or ""):
             if chart := attempts.curve(d["runtimeDistribution"], int(m[1])):
                 body += f"\n\n```text\nRuntime: {runtime}\n\n{chart}\n```"
@@ -395,18 +398,70 @@ def hand_in(hits, kind, judge):
         die(f"{hits[0].place.title} isn't in the NeetCode 250, so there is nothing to judge it with")
     comfort = "Nothing was sent." if judge in (run, submit) else "There's nothing to judge yet."
     place, file = find.choose(known, "-r" if kind == "-r" else "", no_blanks=comfort)[0]
-    problem = place.problem
+    problem, now = place.problem, time.time()
     seconds = stopwatch.read(file)  # already now, so waiting for LeetCode doesn't count
     say(f"{problem.module}/{problem.question}  #{problem.number} {problem.difficulty}")
     attempts.load(problem)  # stops now if the file is damaged, not after submitting
     verdict = judge(place, file)
-    verdict.time = stopwatch.spoken(seconds) if seconds else ""
+    verdict.time = stopwatch.spoken(seconds, stopwatch.parts(file, seconds)) if seconds else ""
     show(verdict)
     number = attempts.add(problem, [verdict])
-    say(f"\nattempt {number}{verdict.time and f' after {verdict.time}'}, to read them all: stats {place.name}")
-    if judge is submit and verdict.passed and seconds:
-        stopwatch.stop(file, seconds)
+    after = f" after {stopwatch.spoken(seconds)}" if seconds else ""
+    say(f"\nattempt {number}{after}, to read them all: stats {place.name}")
+    if judge is submit and verdict.passed:
+        if seconds:
+            stopwatch.stop(file, seconds, now)
+        ask_for_a_note(place, file, number)
     sys.exit(not verdict.passed)
+
+
+def ask_for_a_note(place, file, number):
+    """The gist of it, while it's fresh. A solution has one note, so if it's there already, you can change it. The new
+    one goes under this attempt, and on the page of the day. If the question isn't on that yet, show takes it along."""
+    if not (sys.stdin.isatty() and sys.stdout.isatty()):
+        return
+    from clockme import page  # not at the top, because nothing else in here needs it
+    *before, this = attempts.load(place.problem)[2][:number]
+    day = page.day_of_attempt(this)
+    title = page.title_of(place, file, day)
+    names = {place.label(file)} | ({"website"} if place.solutions == [file] else set())  # which doesn't say what it was
+    earlier = next((a for a in reversed(before) if a.code in names and a.accepted and attempts.note_of(a)), None)
+    there, here = attempts.note_of(earlier) if earlier else [], page.note_on(day, title)
+    shown = here or there
+    typed, saving = ask(" ".join(" ".join(shown).split())), [lambda: page.hand_over(day)]
+    if typed:
+        rest = [line for line in there if line not in shown]  # you haven't seen those, so they stay
+        moved = [(earlier, there, rest)] if earlier and page.day_of_attempt(earlier) == day else []  # another day keeps its own
+        saving[:0] = [lambda: attempts.change_notes(place.problem, [*moved, (this, [], [typed])]),
+                      lambda: page.change_note(day, title, here, [typed])]
+    for save in saving:
+        try:
+            save()
+        except (OSError, SystemExit) as error:  # it was accepted, whatever is wrong with a file
+            say(error)
+
+
+def ask(note):
+    """What you make of your note, in one line. "" if you leave it as it is."""
+    import readline
+    import termios
+    try:
+        Path("/proc/self/comm").write_text("note")  # so that editor.lua knows it's only waiting for you
+    except OSError:
+        pass  # a Mac has no /proc
+    question = "Your note, Enter keeps it: " if note else "A note for this one? Enter skips it: "
+    if note and "libedit" in readline.__doc__:  # Python on a Mac. That can't fill in the old one
+        question = f"Your note: {note}\nEnter keeps it, or type another one: "
+    termios.tcflush(sys.stdin, termios.TCIFLUSH)  # what you typed while LeetCode was judging isn't your note
+    readline.set_startup_hook(lambda: readline.insert_text(note))
+    try:
+        typed = " ".join(input(f"\n{question}").split())
+    except (EOFError, KeyboardInterrupt, UnicodeError):
+        print()
+        return ""
+    finally:
+        readline.set_startup_hook(None)
+    return "" if typed == note else typed
 
 
 def show(verdict):

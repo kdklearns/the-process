@@ -49,6 +49,9 @@ local function save()
       api.nvim_buf_call(buf, function()
         vim.cmd('silent! write')
       end)
+      if not vim.bo[buf].modified then -- nvim tells nobody, because this runs in an autocmd. A page of show has to know
+        pcall(api.nvim_exec_autocmds, 'BufWritePost', { group = 'dsa_page_' .. buf, buffer = buf })
+      end
     end
   end
 end
@@ -59,12 +62,12 @@ local function busy(t)
   return pid and #api.nvim_get_proc_children(pid) > 0
 end
 
--- Is it a picker or less that's open? They wait for you as well, so there's nothing to lose.
+-- Is it a picker, less or the question for a note? They wait for you as well, so there's nothing to lose.
 local function waiting(t)
   local pids = api.nvim_get_proc_children(vim.b[t.buf].terminal_job_pid)
   for _, pid in ipairs(pids) do -- gets longer on the way: compile starts fzf, and git starts less
     local found, name = pcall(fn.readfile, ('/proc/%d/comm'):format(pid))
-    if found and (name[1] == 'fzf' or name[1] == 'less') then
+    if found and vim.list_contains({ 'fzf', 'less', 'note' }, name[1]) then
       return true
     end
     vim.list_extend(pids, api.nvim_get_proc_children(pid))
@@ -226,7 +229,7 @@ local function set_up()
   -- running in it, nvim asks as usual.
   on('ExitPre', function()
     for _, t in pairs(terminals) do
-      if t.buf and api.nvim_buf_is_valid(t.buf) and not busy(t) then
+      if t.buf and api.nvim_buf_is_valid(t.buf) and (not busy(t) or waiting(t)) then
         fn.jobstop(vim.b[t.buf].terminal_job_id)
         fn.jobwait({ vim.b[t.buf].terminal_job_id }, 500)
       end
@@ -261,7 +264,7 @@ local function set_up()
   end)
 end
 
--- panes: right and folder, and maybe left, other (a Ctrl-^ away), new, view and stopwatch
+-- panes: right and folder, and maybe left, other (a Ctrl-^ away), new, stopwatch, and a view with its data
 function M.open(panes)
   set_up()
   if panes.inside then
@@ -298,13 +301,27 @@ function M.lay_out(panes)
     vim.cmd.balt(fn.fnameescape(panes.other))
   end
   if panes.view then
-    dofile(lib .. '/' .. panes.view)
+    local view = dofile(lib .. '/' .. panes.view)
+    if view then
+      view(panes.data)
+    end
   end
   if panes.stopwatch then
     stopwatch.attach(panes.stopwatch)
   end
   hint('Ctrl+/: terminal' .. (panes.other and '   Ctrl+6: ' .. fn.fnamemodify(panes.other, ':t') or '')
     .. (panes.stopwatch and '   Ctrl+T: stopwatch' or ''))
+end
+
+-- For the views: nvim hides the brackets of [15m, 20m], because in Markdown that could be a link.
+function M.show_brackets(buf, namespace, row, line)
+  for from, to in line:gmatch('()%[[^%[%]]*()%]') do
+    if line:sub(to + 1, to + 1) ~= '(' then
+      for _, at in ipairs({ from, to }) do
+        api.nvim_buf_set_extmark(buf, namespace, row, at - 1, { end_col = at, conceal = line:sub(at, at), priority = 200 })
+      end
+    end
+  end
 end
 
 function M.start()

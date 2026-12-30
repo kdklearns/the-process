@@ -350,7 +350,7 @@ class TheNextTime(Stopwatch):
         for number, command in self.project.running().items():
             if command.startswith("nvim"):
                 os.kill(number, signal.SIGKILL)
-        self.see("^READY 2>")
+        self.see("READY 2>")
         self.assertRegex(self.project.read(TIME), r"^2\.\d running \d+\.\d\n$")
         self.project.write(TIME, f"800.0 running {time.time() - 3600:.1f}\n")  # an hour ago
         self.press("Enter")
@@ -656,6 +656,12 @@ class Submitting(Stopwatch):
         rows = re.findall(r"^\| \d.*", self.project.read(f"{question}/attempts.md"), re.M)
         return [row.split("|")[7].strip() for row in rows]
 
+    def no_note(self):
+        """An accepted submit asks for one. Then the prompt is back."""
+        self.see(r"^A note for this one\? Enter skips it:")
+        self.press("Enter")
+        self.see(r"^BELOW \d+>$")
+
     def test_accepted_stops_it(self):
         self.open(time="845.2 paused\n")
         self.press("C-t")
@@ -663,20 +669,23 @@ class Submitting(Stopwatch):
         self.press("C-_")
         self.cursor_in("terminal")
         self.type("run -l")
-        self.see(r"attempt 1 after 14:0\d, to read them all: stats two sum")
+        self.see(r"attempt 1 after 14m 0\ds, to read them all: stats two sum")
         self.leetcode.answers("Wrong Answer", total_correct=1)
         self.type("clear; submit")
-        self.see(r"attempt 2 after 14:\d\d, to read them all")
+        self.see(r"attempt 2 after 14m \d\ds, to read them all")
         self.later(1)
         self.leetcode.answers("Accepted")
         self.type("clear; submit")
-        self.see(r"attempt 3 after 14:\d\d, to read them all")
-        final = self.see(r"  ✓ (14:\d\d)$")[1]
+        self.see(r"attempt 3 after 14m \d\ds, to read them all")
+        seconds = self.see(r"  ✓ 14:(\d\d)$")[1]
+        final = f"14m {seconds}s"
         self.assertEqual(self.times()[0], final)
+        self.no_note()
         self.terminal.wait_for(1.2)
-        self.see(f"  ✓ {final}$")
+        self.see(f"  ✓ 14:{seconds}$")
         self.type("clear; submit")  # once more: that says nothing about how long you took
         self.see(r"attempt 4, to read them all")
+        self.no_note()
         self.press("C-_")
         self.cursor_in("Solution.java")
         self.press("C-t")  # but this does: you want it faster
@@ -685,10 +694,11 @@ class Submitting(Stopwatch):
         self.press("C-_")
         self.cursor_in("terminal")
         self.type("clear; submit")
-        self.see(r"attempt 5 after 14:\d\d, to read them all")
+        self.see(r"attempt 5 after 14m \d\ds, to read them all")
+        self.no_note()
         times = self.times()
         self.assertEqual([times[1], times[2]], ["", final])
-        self.assertRegex(" ".join([times[0], *times[3:]]), r"^14:\d\d 14:\d\d 14:0\d$")
+        self.assertRegex(" ".join([times[0], *times[3:]]), r"^14m \d\ds 14m \d\ds 14m 0\ds$")
         self.press("C-_")
         self.cursor_in("Solution.java")
         self.quit()
@@ -697,15 +707,29 @@ class Submitting(Stopwatch):
         self.says("submit two sum", "attempt 1, to read them all", code=0)
         self.assertFalse(self.project.path(TIMES).exists())
         self.project.write(TIME, "3753.2 paused\n")
-        self.says("run -l two sum", "attempt 2 after 1:02:33, to read them all", code=0)
+        self.says("run -l two sum", "attempt 2 after 1h 02m 33s, to read them all", code=0)
         self.assertEqual(self.project.read(TIME), "3753.2 paused\n")
-        self.says("submit two sum", "attempt 3 after 1:02:33, to read them all", code=0)
+        self.says("submit two sum", "attempt 3 after 1h 02m 33s, to read them all", code=0)
         self.assertEqual(self.project.read(TIME), "3753.2 accepted\n")
         self.says("submit two sum", "attempt 4, to read them all", code=0)
-        self.assertEqual(self.times(), ["", "1:02:33", "1:02:33", ""])
+        self.assertEqual(self.times(), ["", "1h 02m 33s", "1h 02m 33s", ""])
         self.open()
         self.shows("✓ 1:02:33")
         self.quit()
+
+    def test_accepted_takes_it_off_the_clock(self):
+        """At the moment you handed it in, so waiting for LeetCode isn't your time."""
+        question = "neetcode_250/m_01_arrays_and_hashing/q_04_two_sum/Solution"
+        book = self.project.write(f"home/.config/the-process/clock/{time.strftime('%Y-%m')}", f"{time.time() - 600:.3f}\tsolve\t{question}\n")
+        self.project.write(TIME, f"600.0 running {time.time():.1f}\n")
+        self.leetcode.judging = 60  # about 2.5 seconds, because the tests don't wait as long
+        asked = time.time()
+        self.says("submit two sum", "attempt 1 after 10m 0", code=0)
+        took, lines = time.time() - asked, book.read_text().splitlines()
+        self.assertGreater(took, 2)
+        self.assertEqual([line.split("\t")[1] for line in lines], ["solve", "stop"])
+        self.assertLess(float(lines[1].split("\t")[0]) - asked, took - 1.5)
+        self.assertRegex(self.times()[0], r"^10m 0\ds$")
 
     def test_a_new_revision_starts_from_zero(self):
         self.project.write(f"{TIMES}/neetcode_250.m_05_linked_list.q_01_reverse_linked_list.stack.Solution", "61.0 accepted\n")
@@ -724,10 +748,10 @@ class Submitting(Stopwatch):
         file = stopwatch.file_of(revision)
         self.project.write(file, "750.0 paused\n")
         self.project.write(stopwatch.file_of(self.project.path(f"{REVERSE}/stack/Solution.java")), "2470.0 paused\n")
-        self.says("submit reverse linked list/stack", "after 41:10", code=0)
+        self.says("submit reverse linked list/stack", "after 41m 10s", code=0)
         self.says("submit -r reverse linked list", code=1)  # which one?
-        self.says("submit", "after 12:30", folder=f"{REVERSE}/revise", code=0)
-        self.says("stats all", "| 41:10 → 12:30 |", code=0)
+        self.says("submit", "after 12m 30s", folder=f"{REVERSE}/revise", code=0)
+        self.says("stats all", "| 41m 10s → 12m 30s |", code=0)
 
     def test_the_time_since_it_was_written(self):
         """While it runs, nvim writes it down every 30 seconds."""

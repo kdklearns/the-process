@@ -162,10 +162,11 @@ def at(path):
     main, kind = main_side(path), "-t" if TEST in path.parents else ""
     if not main:
         return None
+    above = set(main.parents)  # much faster than looking in .parents for every question
     for place in places():
         if kind and path.suffix and (tested := [f for f in place.solutions if test_of(f) == path]):
             return [Hit(place, tested)], kind
-        if place.is_question and place.dir in main.parents:
+        if place.dir in above and place.is_question:
             if main.relative_to(place.dir).parts[0] == "revise":
                 revision = main if main.suffix else next(iter(place.revisions), None)
                 return [Hit(place, revision=revision)], "-r"
@@ -369,6 +370,18 @@ def upcoming(questions):
     begun = [(p.started_at, i) for i, p in enumerate(questions) if p.started_at is not None]
     last = max(begun)[1] if begun else -1
     return next((p for p in [*questions[last + 1:], *questions[:last + 1]] if p.started_at is None), None)
+
+
+def last_revised(place):
+    """2026-12-23, or "" if never. Opened but left empty doesn't count."""
+    dates = [f.name[:10].replace("_", "-") for f in place.revisions
+             if re.fullmatch(r"\d{4}_\d\d_\d\d_Revision", f.stem) and not nc.is_starter(f)]
+    return max(dates, default="")
+
+
+def neglected(questions):
+    """[(when you last revised it, place)] of those you've started, most neglected first"""
+    return sorted(((last_revised(place), place) for place in questions if place.started_at is not None), key=lambda row: row[0])
 
 
 def missing(hits, kind):

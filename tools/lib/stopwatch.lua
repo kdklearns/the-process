@@ -3,6 +3,8 @@
 --
 -- Every solution has its own time, in a small file. stopwatch.py says what's in it.
 -- That's how submit can read and stop it, and why it's still there tomorrow.
+--
+-- When you worked goes on the clock, which track uses too: see clockme/clock.py.
 
 local M = {}
 package.loaded.dsa_stopwatch = M
@@ -16,7 +18,9 @@ local HINT = '  Ctrl+T: start the clock '
 local ANSWERS = { y = true, Y = true, n = false, N = false, ['<Esc>'] = false }
 
 -- file -> { file =, limit =, blank =, state = running, paused or accepted,
---           seconds = until since, if it's running, saved = when, text = what's in the file }
+--           seconds = until since, if it's running, saved = when, text = what's in the file,
+--           folder = of the clock, name =, label = and colour = there, stamp = when it began there,
+--           began = the same as a number, seen = what the clock looked like after that }
 local clocks = {}
 local tabs = {} -- tab page -> its clock
 local running -- the clock that runs. You can only solve one thing at a time
@@ -49,7 +53,7 @@ local function fail(text)
   api.nvim_echo({ { text } }, true, { err = true })
 end
 
--- --- the file ----------------------------------------------------------------
+-- --- the files ---------------------------------------------------------------
 
 local function contents(file)
   local opened = io.open(file)
@@ -60,6 +64,16 @@ local function contents(file)
   return text or nil
 end
 
+-- Whole or not at all, because others could be reading it
+local function replace(file, text)
+  fn.mkdir(vim.fs.dirname(file), 'p', tonumber('700', 8))
+  local draft = file .. '.new'
+  local opened = assert(io.open(draft, 'w'))
+  assert(opened:write(text))
+  assert(opened:close())
+  assert(os.rename(draft, file))
+end
+
 -- The seconds, the state and, if it's running, when that was. nil if it's damaged
 local function parse(text)
   local seconds, state, at = (text or '0.0 paused\n'):match('^(%d+%.%d) (%l+) ?(%d*%.?%d*)\n$')
@@ -68,6 +82,125 @@ local function parse(text)
   end
 end
 
+-- --- the clock that track uses too -------------------------------------------
+--
+-- A file per month, and lines are only ever added. So nothing gets lost, whoever writes at the
+-- same time. What began last is on the clock, until a stop with the moment it began.
+
+-- The names of the newest two files, oldest first
+local function months(folder)
+  local names = {}
+  for name in vim.fs.dir(folder) do
+    if name:match('^%d%d%d%d%-%d%d$') then
+      names[#names + 1] = name
+    end
+  end
+  table.sort(names)
+  return vim.list_slice(names, math.max(1, #names - 1))
+end
+
+-- Differs as soon as somebody has written something. Until then there's nothing to read.
+local function signature(folder)
+  return vim.iter(months(folder)):map(function(name)
+    return name .. ' ' .. (uv.fs_stat(folder .. '/' .. name) or { size = 0 }).size
+  end):join(' ')
+end
+
+-- What began last: { at =, stamp =, verb =, what =, over = when it ended, if it did }, from when
+-- on the clock was free for that, and when our own time ended, if it did
+local function look(clock)
+  local last, free, ours, ended = nil, 0, false, nil
+  for _, name in ipairs(months(clock.folder)) do
+    for line in (contents(clock.folder .. '/' .. name) or ''):gmatch('[^\n]+') do
+      local stamp, verb, what = line:match('^(%d+%.%d%d%d)\t(%l+)\t(.+)$')
+      local at = tonumber(stamp)
+      if verb == 'solve' or verb == 'track' then
+        if last and at > last.at then
+          free = math.max(free, math.min(last.over or at, at))
+        end
+        last = { at = at, stamp = stamp, verb = verb, what = what }
+        if stamp == clock.stamp then
+          ours, ended = true, nil
+        elseif ours then
+          ended = math.min(ended or at, at)
+        end
+      elseif verb == 'stop' or verb == 'drop' then
+        if last and what == last.stamp then
+          last.over = math.min(last.over or at, at)
+        end
+        if ours and what == clock.stamp then
+          ended = math.min(ended or at, at)
+        end
+      end
+    end
+  end
+  return last, free, ended
+end
+
+-- Add these lines, all in one go
+local function write_down(clock, lines)
+  local ok, problem = pcall(function()
+    fn.mkdir(clock.folder, 'p', tonumber('700', 8))
+    local month, newest = os.date('%Y-%m'), months(clock.folder)
+    newest = newest[#newest] or month
+    local file = clock.folder .. '/' .. (newest > month and newest or month) -- also if the computer's date goes back
+    if (contents(file) or ''):find('[^\n]$') then
+      lines = '\n' .. lines -- the last line was cut off, when the disk was full
+    end
+    local opened = assert(io.open(file, 'a'))
+    assert(opened:write(lines))
+    assert(opened:close())
+  end)
+  if not ok then
+    fail('The clock can\'t save this:' .. problem:match('[^:]*$'))
+  end
+end
+
+local function stop_line(stamp, at)
+  return ('%.3f\tstop\t%s\n'):format(at, stamp)
+end
+
+-- If the last one is a question whose nvim was killed, it ended when that was last seen
+local function end_what_crashed(clock, last)
+  if not last or last.over or last.verb ~= 'solve' then
+    return ''
+  end
+  local file = vim.fs.dirname(clock.file) .. '/' .. last.what:gsub('/', '.')
+  local _, state, at = parse(contents(file))
+  if state == 'running' and now() - at < STILL_RUNNING then
+    return ''
+  end
+  last.over = math.max(last.at, at or (uv.fs_stat(file) or { mtime = { sec = last.at } }).mtime.sec)
+  return stop_line(last.stamp, last.over)
+end
+
+-- On the clock from that moment on. That ends whatever else is on it.
+local function begin(clock, at, before)
+  clock.began, clock.stamp, clock.seen = at, ('%.3f'):format(at), nil
+  write_down(clock, before .. ('%s\tsolve\t%s\n'):format(clock.stamp, clock.name))
+  pcall(replace, clock.folder .. '/now', -- for your prompt, see shell.bash
+    ('%s\t%s\t%s\t%s\n'):format(clock.stamp, clock.colour, clock.label, clock.file))
+end
+
+local function finish(clock, at)
+  write_down(clock, stop_line(clock.stamp, at))
+  if vim.startswith(contents(clock.folder .. '/now') or '', clock.stamp) then
+    os.remove(clock.folder .. '/now')
+  end
+end
+
+-- When something else came on the clock, like with track. nil if we're still on it
+local function taken_over(clock)
+  local seen = signature(clock.folder)
+  if seen ~= clock.seen then
+    clock.seen = seen
+    local _, _, ended = look(clock)
+    return ended
+  end
+end
+
+-- --- the time of a solution --------------------------------------------------
+
 -- Write the time down, without a break that may not count. If that doesn't work, it says
 -- why, stops and returns false.
 local function save(clock)
@@ -75,18 +208,14 @@ local function save(clock)
   clock.saved = at
   clock.text = ('%.1f %s'):format(total(clock, at), clock.state)
     .. (clock.state == 'running' and (' %.1f\n'):format(at) or '\n')
-  local ok, problem = pcall(function()
-    fn.mkdir(vim.fs.dirname(clock.file), 'p', tonumber('700', 8))
-    local draft = clock.file .. '.new' -- submit could be reading it, so never half a file
-    local opened = assert(io.open(draft, 'w'))
-    assert(opened:write(clock.text))
-    assert(opened:close())
-    assert(os.rename(draft, clock.file))
-  end)
+  local ok, problem = pcall(replace, clock.file, clock.text)
   if not ok then
     fail('The stopwatch can\'t save your time:' .. problem:match('[^:]*$'))
     if clock == running then
       stopped(total(clock, at), 'paused')
+      if clock.stamp then
+        finish(clock, at)
+      end
     end
   end
   return ok
@@ -178,12 +307,16 @@ end
 
 local function answer(counts)
   if question and running then
+    local clock, at = running, now()
     if not counts then
-      running.seconds, running.since = total(running, last_key), now()
+      clock.seconds, clock.since = total(clock, last_key), at
     end
     close_question()
-    last_key = now()
-    save(running)
+    if not counts then
+      begin(clock, at, stop_line(clock.stamp, math.max(clock.began, last_key)))
+    end
+    last_key = at
+    save(clock)
     vim.cmd.redraw()
     draw()
   end
@@ -218,9 +351,10 @@ function stopped(seconds, state)
 end
 
 local function pause()
-  local clock = running
-  stopped(total(clock, away() and last_key), 'paused')
+  local clock, at = running, away() and last_key or now()
+  stopped(total(clock, at), 'paused')
   save(clock)
+  finish(clock, at)
 end
 
 local tick
@@ -237,8 +371,12 @@ local function every_second()
   end
   local text = contents(clock.file)
   local seconds, state = parse(text)
+  local ended = taken_over(clock)
   if text and text ~= clock.text and seconds then -- submit stopped it, or it runs in another nvim now
     stopped(seconds, state == 'accepted' and state or 'paused')
+  elseif ended then
+    stopped(math.max(0, total(clock, ended)), 'paused')
+    save(clock)
   elseif not is_open(clock) then
     pause()
   elseif away() then
@@ -258,8 +396,17 @@ local function every_second()
 end
 tick = vim.schedule_wrap(every_second)
 
+-- What track had on the clock is no longer on it. One line, so that nvim doesn't wait for Enter.
+local function say_what_ended(last)
+  if last and last.verb == 'track' and not last.over then
+    local text = 'Stopped: ' .. last.what:gsub('\t', ', ')
+    api.nvim_echo({ { fn.strcharpart(text, 0, vim.o.columns - 12), 'Comment' } }, false, {})
+  end
+end
+
 -- Without seconds it goes on from what's in the file, which submit or another nvim may have changed.
 local function start(clock, seconds)
+  local sooner = seconds and math.max(0, seconds - total(clock)) or 0 -- you forgot to start it
   if not seconds then
     local at
     seconds, _, at = parse(contents(clock.file))
@@ -268,14 +415,24 @@ local function start(clock, seconds)
     end
     seconds = seconds + (at and now() - at < STILL_RUNNING and now() - at or 0)
   end
-  if running then
+  local goes_on = running == clock
+  if running and not goes_on then
     pause()
   end
-  local before = { clock.seconds, clock.state }
+  local last, free = look(clock)
+  local before = end_what_crashed(clock, last) -- first, because it may be this solution
+  local earliest = goes_on and free or last and (last.over or last.at) or 0
+  local at = math.min(now(), math.max(earliest, (goes_on and clock.began or now()) - sooner))
+
+  local old = { clock.seconds, clock.state }
   clock.seconds, clock.state, clock.since = seconds, 'running', now()
   if not save(clock) then
-    clock.seconds, clock.state = unpack(before)
+    clock.seconds, clock.state = unpack(old)
     return
+  end
+  if not goes_on or sooner > 0 then
+    begin(clock, at, before)
+    say_what_ended(last)
   end
   running, last_key = clock, now()
   vim.on_key(on_key, listener)
@@ -326,6 +483,7 @@ function M.set(text)
   elseif clock then
     if clock == running then
       stopped(0, 'paused')
+      finish(clock, now())
     end
     clock.seconds, clock.state, clock.blank = 0, 'paused', true
     save(clock)
@@ -335,9 +493,12 @@ end
 
 -- This tab is for this solution. what: see for_nvim in stopwatch.py
 function M.attach(what)
-  local clock = clocks[what.file] or { file = what.file }
+  local clock = clocks[what.file] or {}
   clocks[what.file], tabs[api.nvim_get_current_tabpage()] = clock, clock
-  clock.limit, clock.blank = what.limit, what.blank
+  clock.limit = nil
+  for name, value in pairs(what) do
+    clock[name] = value
+  end
   if clock ~= running then
     local seconds, state = parse(contents(clock.file))
     clock.seconds, clock.state = seconds or 0, state == 'accepted' and state or 'paused'

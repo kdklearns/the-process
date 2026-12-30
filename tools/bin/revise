@@ -13,7 +13,6 @@ you there, so compile, run, debug and submit are about that revision.
 """
 
 import datetime
-import re
 import sys
 from pathlib import Path
 
@@ -25,22 +24,14 @@ from command import arguments, die, pick, run
 from neetcode import problems as nc
 
 
-def last_revised(place):
-    """2026-12-23, or "" if never. Opened but left empty doesn't count."""
-    dates = [f.name[:10].replace("_", "-") for f in place.revisions
-             if re.fullmatch(r"\d{4}_\d\d_\d\d_Revision", f.stem) and not nc.is_starter(f)]
-    return max(dates, default="")
-
-
 def choose(hits):
     questions = [hit.place for hit in hits if hit.place.problem]
-    started = [place for place in questions if place.started_at is not None]
+    rows = find.neglected(questions)
+    started = [place for _, place in rows]
     if len(started) == 1:
         return started[0]
     if started:
-        dates = {place: last_revised(place) for place in started}
-        started.sort(key=dates.get)
-        marks = [f"{dates[place] or 'never':<12}" for place in started]
+        marks = [f"{date or 'never':<12}" for date, _ in rows]
         # The preview is the statement, because your old code would be a spoiler.
         statements = [f if (f := place.dir / "problem.md").exists() else None for place in started]
         lines = find.table([(place, None) for place in started], marks)

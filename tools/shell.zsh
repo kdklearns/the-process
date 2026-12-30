@@ -1,8 +1,9 @@
 # For the end of ~/.zshrc:  source ~/learns/the-process/tools/shell.zsh
 #
 # The same as shell.bash, for zsh, so for a Mac: puts the commands on your PATH, completes names
-# with Tab, and lets next, solve, revise and flyto change folders. A command can't do that for the
-# shell that started it, so they write the folder down and these functions go there.
+# with Tab, shows what's on the clock in your prompt, and lets next, solve, revise and flyto change
+# folders. A command can't do that for the shell that started it, so they write the folder down and
+# these functions go there.
 
 _dsa_bin=${${(%):-%x}:A:h}/bin
 [[ :$PATH: == *":$_dsa_bin:"* ]] || PATH=$PATH:$_dsa_bin
@@ -31,7 +32,7 @@ function flyto  { _dsa_land flyto "$@" }
 _dsa_complete() {
     emulate -L zsh
     local current=$PREFIX before= join=' ' word
-    local -a flags names
+    local -a flags names joined
     for word in "${(@)words[2,CURRENT-1]}"; do
         if [[ $word == -* ]]; then flags+=("$word"); else before+="$word "; fi
     done
@@ -41,10 +42,38 @@ _dsa_complete() {
         (*-*) join=- ;;
     esac
     for word in "${(@f)$("$_dsa_bin/$service" --names $flags 2>/dev/null)}"; do
-        word=${word// /$join}
         [[ -n $word && ${(L)word} == "${(L)before}${(L)current}"* ]] && names+=("${word[$#before+1,-1]}")
+        word=${word// /$join}
+        [[ -n $word && ${(L)word} == "${(L)before}${(L)current}"* ]] && joined+=("${word[$#before+1,-1]}")
     done
+    (( $#names )) || names=("${joined[@]}")
     if (( $#names )); then compadd -Q -U -- "${names[@]}"; else _files; fi
 }
 (( $+functions[compdef] )) || { autoload -Uz compinit && compinit -i }
-compdef _dsa_complete next solve revise compile run debug submit stats flyto
+compdef _dsa_complete next solve revise compile run debug submit stats flyto track show
+
+# What's on the clock comes first in your prompt: ● core-java 45m. It only reads a tiny file, so
+# this starts no program and takes no time. In nvim a question's stopwatch is right above it.
+zmodload zsh/datetime
+_dsa_clock() {
+    emulate -L zsh
+    local since colour name file state seen before=${_dsa_now-}
+    integer minutes
+    typeset -g _dsa_now=
+    { IFS=$'\t' read -r since colour name file < ~/.config/the-process/clock/now } 2>/dev/null
+    since=${since%%[^0-9]*} colour=${colour%%[^0-9;]*} # nothing but numbers, even if the file is damaged
+    if [[ -n $file ]]; then
+        { read -r _ state seen < $file } 2>/dev/null
+        seen=${seen%%[^0-9]*}
+        [[ -z ${NVIM-} && $state == running && $(( EPOCHSECONDS - ${seen:-0} )) -lt 60 ]] || since=
+    fi
+    if [[ -n $since && -n $name ]]; then
+        (( minutes = (EPOCHSECONDS - since) / 60 ))
+        # In psvar, because your prompt may run what looks like a command in it.
+        psvar[9]="$name ${minutes}m"
+        (( minutes < 60 )) || psvar[9]="$name $(( minutes / 60 ))h ${(l:2::0:)$(( minutes % 60 ))}m"
+        _dsa_now=$'%{\e[38;2;'$colour$'m%}●%{\e[0m%} %9v '
+    fi
+    PROMPT=$_dsa_now${PROMPT#"$before"}
+}
+autoload -Uz add-zsh-hook && add-zsh-hook precmd _dsa_clock

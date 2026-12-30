@@ -166,9 +166,9 @@ Expected: [7,2]
         self.use(EASY)
         file = "home/.config/the-process/stopwatch/neetcode_250.m_01_arrays_and_hashing.q_04_two_sum.Solution"
         self.project.write(file, "750.0 paused\n")
-        self.says("run -c two sum", "attempt 1 after 12:30", code=0)
+        self.says("run -c two sum", "attempt 1 after 12m 30s", code=0)
         self.assertEqual(self.project.read(file), "750.0 paused\n")
-        self.assertIn("| 12:30 ", self.project.read(f"{TWO_SUM}/attempts.md"))
+        self.assertIn("| 12m 30s ", self.project.read(f"{TWO_SUM}/attempts.md"))
 
     def test_statistics_count_them_apart(self):
         self.use(EASY)

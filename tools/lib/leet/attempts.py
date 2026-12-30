@@ -9,10 +9,14 @@ part around the changes if it failed too, because then the next one has the rest
 """
 
 import collections
+import contextlib
 import datetime
 import difflib
+import fcntl
 import json
+import os
 import re
+import time
 import unicodedata
 from dataclasses import dataclass
 
@@ -39,20 +43,24 @@ class Attempt:
     code: str      # Solution, hashmap, revise 2026-12-23, or website
     result: str    # ✓ Accepted
     cases: str = ""
-    time: str = ""  # on the stopwatch: 24:10
+    time: str = ""  # on the stopwatch: 45m 21s [15m, 20m, 10m], with the bursts it took
     runtime: str = ""
     memory: str = ""
     details: str = ""
     sent: str = ""  # the code, until add() has put it under the attempt
+    number: int = 0  # in the file, from 1 for the oldest
 
     @property
     def passed(self):
         return self.result.startswith("✓")
 
+    @property
+    def accepted(self):
+        return self.passed and self.what == "submit"  # passing the examples proves little
+
 
 def timestamp(seconds=None):
-    now = datetime.datetime.now() if seconds is None else datetime.datetime.fromtimestamp(int(seconds))
-    return f"{now:%Y-%m-%d %H:%M}"
+    return f"{datetime.datetime.fromtimestamp(int(time.time() if seconds is None else seconds)):%Y-%m-%d %H:%M}"
 
 
 def count(number, thing):
@@ -71,7 +79,11 @@ def load(problem):
     path = path_of(problem)
     if not path.exists():
         return f"# Attempts: {problem.title}", "", []
-    top, *sections = re.split(r"^(?=## \d+: )", path.read_text(), flags=re.M)
+    try:
+        text = path.read_text()
+    except UnicodeDecodeError:
+        die(f"{path.relative_to(ROOT)} isn't text any more, so I left the file alone")
+    top, *sections = re.split(r"^(?=## \d+: )", text, flags=re.M)
     details = {}
     for section in sections:
         heading, _, body = section.partition("\n")
@@ -91,18 +103,42 @@ def load(problem):
             cells.insert(COLUMNS.index("Your time"), "")
         if len(cells) != len(COLUMNS) or not re.fullmatch(r"\d{4}-\d\d-\d\d \d\d:\d\d", cells[1]):
             die(f"{path.relative_to(ROOT)} has a table row I can't read, so I left the file alone:\n  {line}")
+        if old := re.fullmatch(r"(?:(\d+):)?(\d+):(\d\d)", cells[COLUMNS.index("Your time")]):
+            hours, minutes, seconds = old.groups()  # 24:10, from before the bursts
+            cells[COLUMNS.index("Your time")] = " ".join(
+                part for part in (hours and f"{hours}h", f"{minutes}m" if hours or int(minutes) else "", f"{seconds}s") if part)
         numbers.append(cells[0])
         attempts.append(Attempt(*cells[1:], details.pop(cells[0], "")))
     if details or len(set(numbers)) != len(numbers):
         die(f"in {path.relative_to(ROOT)} the table and the sections don't match, so I left the file alone")
+    for number, attempt in enumerate(reversed(attempts), 1):
+        attempt.number = number
     return "\n".join(above).strip("\n"), "\n".join(below).strip("\n"), attempts[::-1]
+
+
+@contextlib.contextmanager
+def alone(problem):
+    """submit, stats and show can all write the file of a question. One at a time, or they undo each other's work."""
+    folder = os.open(problem.dir, os.O_RDONLY)
+    try:
+        fcntl.flock(folder, fcntl.LOCK_EX)
+        yield
+    finally:
+        os.close(folder)  # and with it the lock
 
 
 def add(problem, new):
     """Write attempts to the file, sorted by time. Returns the last one's number."""
-    above, below, attempts = load(problem)
-    attempts = sorted(attempts + new, key=lambda a: a.when)  # keeps the order within a minute
-    show_code(attempts)
+    with alone(problem):
+        above, below, attempts = load(problem)
+        attempts = sorted(attempts + new, key=lambda a: a.when)  # keeps the order within a minute
+        show_code(attempts)
+        numbered = save(problem, above, below, attempts)
+    return next(n for n, a in numbered if a is new[-1])
+
+
+def save(problem, above, below, attempts):
+    """Write the file. Returns [(number, attempt)], the newest first."""
     numbered = list(enumerate(attempts, 1))[::-1]
     rows = [(str(n), a.when, a.what, a.code, a.result, a.cases, a.time, a.runtime, a.memory) for n, a in numbered]
     parts = [above, table(COLUMNS, rows), below]
@@ -112,7 +148,66 @@ def add(problem, new):
     draft = path.with_suffix(".md.new")  # so an interruption can't leave half a file
     draft.write_text("\n\n".join(p for p in parts if p) + "\n")
     draft.replace(path)
-    return next(n for n, a in numbered if a is new[-1])
+    return numbered
+
+
+# --- notes --------------------------------------------------------------------
+#
+# Your own words about a solution: lines with a > in front. submit asks for a note and puts it under the
+# attempt. It's on the page of the day too, see clockme/page.py.
+
+
+def in_code(lines):
+    """[0, 1, 1, 1, 0, 2, 2]: which code block a line is in, with the first and last line of the block. 0 is none."""
+    found, fence, count = [], None, 0
+    for line in lines:
+        mark = re.match(r" {0,3}(`{3,}|~{3,})", line)
+        count += bool(mark and not fence)
+        found.append(count if fence or mark else 0)
+        if not fence:
+            fence = mark and mark[1]
+        elif mark and mark[1].startswith(fence) and not line.strip(" `~"):
+            fence = None
+    return found
+
+
+def quote(lines):
+    """(the numbers of the lines with a > in front, what they say)"""
+    at = [i for i, (line, code) in enumerate(zip(lines, in_code(lines))) if not code and line.startswith(">")]
+    return at, trimmed(lines[i][1:].removeprefix(" ") for i in at)
+
+
+def trimmed(lines):
+    """Without empty lines around it"""
+    text = "\n".join(line.rstrip() for line in lines).strip("\n")
+    return text.split("\n") if text else []
+
+
+def note_of(attempt):
+    """What you wrote under it, line by line"""
+    return quote(attempt.details.split("\n"))[1]
+
+
+def exchange(lines, at, note, old, new, first):
+    """These lines with a `new` note in the place of the one they have, which stands `at` these numbers. If that isn't
+    the `old` one any more, you wrote something else in the meantime, and then both stay. `first` is where it goes if
+    there's none."""
+    if at and note != old:
+        at, first = [], at[-1] + 1
+    first = at[0] if at else first
+    return [*lines[:first], *(f"> {line}".rstrip() for line in new), *(line for i, line in enumerate(lines) if i >= first and i not in at)]
+
+
+def change_notes(problem, changes):
+    """[(attempt, the note it had when you saw it, the new one)], all in one go"""
+    with alone(problem):
+        above, below, attempts = load(problem)
+        for attempt, old, new in changes if attempts else []:
+            alike = [a for a in attempts if (a.when, a.what, a.code) == (attempt.when, attempt.what, attempt.code)]
+            one = next((a for a in alike if a.number == attempt.number), (alike or attempts)[-1])
+            lines = [*one.details.split("\n"), ""]
+            one.details = "\n".join(exchange(lines, *quote(lines), old, new, len(lines))).strip("\n")
+        save(problem, above, below, attempts)
 
 
 def width(text):
@@ -148,9 +243,8 @@ def show_code(attempts):
 
 def settle(failure, later, code):
     """Turn the code of a failure into a diff with a later attempt."""
-    accepted = later.passed and later.what == "submit"  # passing the examples proves little
     block = UNSETTLED.search(failure.details)
-    if not block or (block[1] == NEXT and (not accepted or "\n@@ " in block[3])):
+    if not block or (block[1] == NEXT and (not later.accepted or "\n@@ " in block[3])):
         return
     before = block[3]
     if block[1] == NEXT:
@@ -163,7 +257,7 @@ def settle(failure, later, code):
     elif alike < 0.5:
         text = code_block(REWRITTEN, "java", before)
     else:
-        text = code_block(FIXED if accepted else NEXT, "diff", diff if later.passed else fold(diff))
+        text = code_block(FIXED if later.accepted else NEXT, "diff", diff if later.passed else fold(diff))
     failure.details = failure.details[:block.start()] + text + failure.details[block.end():]
 
 
@@ -215,6 +309,41 @@ def code_block(title, language, code):
     while fence in code:
         fence += "`"
     return f"**{title}**\n\n{fence}{language}\n{code}\n{fence}"
+
+
+# --- the complexity ------------------------------------------------------------
+
+COMPLEXITY = re.compile(r"^T\.C\. .*", re.M)
+TIME = re.compile(r"(?:\bT\.? ?C\b\.?|\btime complexity\b)\W{0,5}?(O ?\(.*)", re.I)
+SPACE = re.compile(r"[,;.\s]*(?:\bS\.? ?C\b\.?|\bspace complexity\b)\W{0,5}?(O ?\(.*)", re.I)
+
+
+def complexity(java, methods=()):
+    """T.C. O(N), S.C. O(1), from the comment above the method that LeetCode calls. "" if there
+    is none. LeetCode doesn't say it, and in an interview you have to."""
+    found, comment, inside = {}, [], False
+    for line in java.splitlines():
+        text = line.strip()
+        if inside or text.startswith(("//", "/*")):
+            inside = "*/" not in text and (inside or text.startswith("/*"))
+            comment.append(re.sub(r"^(//+|/\*+|\*+(?!/))|\*+/$", "", text).strip())
+        elif text and not text.startswith("@"):
+            name = re.search(r"\bclass (\w+)|(\w+) ?\(", text)
+            if name and comment and (said := spelled_out(comment)):
+                found.setdefault(name[1] or name[2], said)
+            comment = []
+    return next((found[name] for name in methods if name in found), next(iter(found.values()), ""))
+
+
+def spelled_out(comment):
+    """The same words for: TC: O(n), and T.C. - O(n) with the space on the next line"""
+    for i, line in enumerate(comment):
+        if not (time := TIME.search(line)):
+            continue
+        space = SPACE.search(line, time.start(1)) or next(filter(None, map(SPACE.match, comment[i + 1:])), None)
+        end = space.start() if space and space.string is line else len(line)
+        return f"T.C. {line[time.start(1):end].strip(' ,;.')}, S.C. {space[1].strip(' ,;.') if space else '?'}"
+    return ""
 
 
 # --- what goes under an attempt ----------------------------------------------
@@ -273,11 +402,11 @@ def curve(distribution, mine, height=5, columns=44):
 
 
 def times(attempts):
-    """How long it took until accepted: the first solution, and then every other one: 41:10 → 12:30"""
+    """How long it took until accepted: the first solution, and then every other one: 41m 10s → 12m 30s"""
     first = {}
     for a in attempts:
-        if a.passed and a.what == "submit" and a.time:
-            first.setdefault(a.code, a.time)
+        if a.accepted and a.time:
+            first.setdefault(a.code, a.time.partition(" [")[0])
     return " → ".join(first.values())
 
 

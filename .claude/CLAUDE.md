@@ -26,8 +26,11 @@ but edit files only when I ask.
 - Solutions: `src/main/java/org/kdklearns/neetcode_250/m_XX_module/q_XX_problem/`.
   Tests mirror that path in `src/test/java`: a plain `main`, no JUnit.
 - Java 21, even though the installed JDK is newer.
-- `next`, `solve`, `revise`, `compile`, `run`, `debug`, `submit`, `stats` and `flyto`
-  are explained in `tools/README.md`.
+- `next`, `solve`, `revise`, `compile`, `run`, `debug`, `submit`, `stats`, `flyto`,
+  `track` and `show` are explained in `tools/README.md`.
+- `journal/` is my log: a page for each day, and reports per week and month. `show` paints
+  them from the clock, `attempts.md` and git, so don't write those lines by hand. Everything
+  else on a page is mine.
 - If you change anything in `tools/`, add a test for it and run `tools/test/check`.
   `tools/test/README.md` explains how.
 - Some modules have a `gotchas.md`, where I note things that caught me out. It's
