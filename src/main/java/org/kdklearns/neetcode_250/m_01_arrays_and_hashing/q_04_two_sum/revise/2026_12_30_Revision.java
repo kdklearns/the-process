@@ -4,6 +4,8 @@ import java.util.Map;
 import java.util.HashMap;
 
 class _2026_12_30_Revision {
+
+    // T.C. O(N), S.C. O(N)
     public int[] twoSum(int[] nums, int target) {
         Map<Integer, Integer> pairs = new HashMap<>();
         int[] ans = new int[2];
