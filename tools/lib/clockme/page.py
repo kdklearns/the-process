@@ -4,8 +4,9 @@ show paints it from the clock, attempts.md and git. It only writes the lines tha
 total and the picture at the top, the line of facts under a heading, and the commits. Everything else
 is yours and stays as it is. What you write under a question is in attempts.md too, see notes.py.
 
-The page of an older day only gets what came later, see fill_in(). Your code and its folders are those
-of now, so about that day the page knows best. Most complexities of the first weeks are nowhere else.
+The page of an older day only gets what came later, see fill_in(), and its commits in the order of git
+log. Your code and its folders are those of now, so about that day the page knows best. Most complexities
+of the first weeks are nowhere else.
 
 The exact times are in a comment at the bottom, which GitHub doesn't show. That's the record: what is
 there counts, also after you changed it, and the clock only adds what's new.
@@ -542,29 +543,74 @@ def git(*arguments):
 
 
 def commits(day):
-    """[(number, date, subject)], without those that only changed the journal"""
+    """[(number, date, subject)], the last one first. Without those that only changed the journal"""
     begin = int(clock.morning(day).timestamp())
-    made = git("log", "--reverse", f"--since=@{begin}", f"--until=@{begin + 86399}", "--abbrev=7", "--format=%h\t%at\t%s", "--", ".", ":!journal", ":!log")
+    made = git("log", f"--since=@{begin}", f"--until=@{begin + 86399}", "--abbrev=7", "--format=%h\t%at\t%s", "--", ".", ":!journal", ":!log")
     return [tuple(line.split("\t", 2)) for line in made.stdout.splitlines()] if made.returncode == 0 else []
 
 
-def with_commits(lines, rows):
-    """The lines under Commits, with these on top. What's there stays, except for what you amended or rebased: that has another
-    number, and the same date. If you did that on another computer, git doesn't know the old number, but it has the same words."""
-    made = {number[:7]: f"- `{number}` {subject}" for number, _, subject in rows}  # it's longer if seven aren't enough to tell which
-    dates, words, kept, yours = {date for _, date, _ in rows}, {subject for *_, subject in rows}, [], []
-    for line in lines:
-        if not (found := COMMIT.match(line)):
-            yours.append(line)
-        elif found[1][:7] in made:
-            made[found[1][:7]] = line  # maybe you wrote something behind it
+def commits_in(lines):
+    """([(number, [its line, what you indented under it])], every other line), of the lines under Commits"""
+    found, others, under = [], [], False
+    for line, code in zip(lines, in_code(lines)):
+        if not code and (commit := COMMIT.match(line)):
+            found.append((commit[1], [line]))
+            under = True
+        elif under and line[:1].isspace() and line.strip():
+            found[-1][1].append(line)
         else:
-            date = git("show", "-s", "--format=%at", found[1], "--").stdout.strip()  # nothing, if it's from another repo
-            again = date in dates if date else line.partition("` ")[2] in words
-            if not again or git("merge-base", "--is-ancestor", found[1], "HEAD").returncode == 0:
-                kept.append(line)
-    yours = "\n".join(yours).strip("\n")
-    return [*kept, *made.values(), *(["", yours] if yours else [])] if kept or made else lines
+            others.append(line)
+            under = False
+    return found, others
+
+
+def places(numbers, rows):
+    """{first seven digits: place in git log}, where the last commit has the lowest. It only takes the whole history if a number isn't in
+    these rows. That one is from another day then, or it only changed the journal."""
+    found = {number[:7]: place for place, (number, *_) in enumerate(rows)}
+    if all(number[:7] in found for number in numbers):
+        return found
+    wanted = {number[:7]: number for number in sorted([*(number for number, *_ in rows), *numbers], key=len)}
+    history = git("rev-list", "HEAD").stdout.split()
+    return {number[:7]: place for place, number in enumerate(history) if number.startswith(wanted.get(number[:7], "-"))}
+
+
+def renumbered(there, place, rows):
+    """What you amended or rebased has another number now, and the same date. If you did that on another computer, git doesn't know the
+    old number, but it has the same words as one that isn't on the page yet. What you wrote behind it or under it stays."""
+    old, on_page, found = [number for number, _ in there if number[:7] not in place], {number[:7] for number, _ in there}, []
+    dates = git("log", "--no-walk=unsorted", "--ignore-missing", "--format=%H %at", *old, "--").stdout.split("\n") if old and rows else []
+    for number, lines in there:
+        if number in old:
+            words = lines[0].partition("` ")[2]
+            date = next((line.partition(" ")[2] for line in dates if line.startswith(number)), "")
+            same = [row for row in rows if (row[1] == date if date else row[2] == words and row[0][:7] not in on_page)]
+            if same:
+                number, _, subject = max(same, key=lambda row: words.startswith(row[2]) * len(row[2]))
+                lines = [f"- `{number}` {words if words.startswith(subject) else subject}", *lines[1:]]
+        found.append((number, lines))
+    return found
+
+
+def with_commits(lines, rows):
+    """The lines under Commits, in the order of git log: the last commit on top. One that isn't in there is from another repo, or you
+    haven't pulled it yet. It stays above the one it was above. Whatever else you wrote goes below them."""
+    there, others = commits_in(lines)
+    place = places([number for number, _ in there], rows)
+    there = renumbered(there, place, rows)
+    known = [place[number[:7]] for number, _ in there if number[:7] in place]
+    if known and known[0] > known[-1]:  # show used to paint the oldest one first
+        there.reverse()
+    order, below, on_page = [], float("inf"), {number[:7] for number, _ in there}
+    for number, commit in reversed(there):
+        below = place.get(number[:7], below)
+        order.insert(0, ((below, number[:7] in place), number, commit))
+    order += [((place.get(number[:7], -1), True), number, [f"- `{number}` {words}"]) for number, _, words in rows if number[:7] not in on_page]
+    order.sort(key=lambda one: one[0])
+    same = itertools.groupby(order, lambda one: (one[1][:7], one[2][0].partition("` ")[2], one[2][1:]))  # git can put one there twice
+    found = [line for _, (first, *_) in same for line in first[2]]
+    others = "\n".join(others).strip("\n")
+    return [*found, *(["", *others.split("\n")] if others else [])] if found else lines
 
 
 # --- painting it --------------------------------------------------------------
@@ -857,8 +903,9 @@ def update(day, new, before=None):
 
 
 def fill_in(day, made_today):
-    """The page of an older day gets what came after it was painted: a complexity, another try or a commit. Only those lines
-    change. What else was right that day, you can't tell from your code as it is now. Returns whether there was anything."""
+    """The page of an older day gets what came after it was painted: a complexity, another try or a commit, and the last commit goes
+    on top. Only those lines change. What else was right that day, you can't tell from your code as it is now. Returns whether there
+    was anything."""
     path = path_of(day)
     text = path.read_text(encoding="utf-8")
     entries, lines = times_on(text, day), text.split("\n")
@@ -885,9 +932,9 @@ def fill_in(day, made_today):
     under = {title: (start, after) for size, title, start, after in reversed(headings(lines)) if size == "##"}
     above_notes = under["Notes"][0] - 1 if "Notes" in under else end_of(lines)
     start, after = under.get("Commits", (above_notes, above_notes))
-    rows, numbers = commits(day), {found[1][:7] for line in lines[start:after] if (found := COMMIT.match(line))}
-    if any(number[:7] not in numbers for number, *_ in rows):
-        lines[start:after] = [*["## Commits"] * ("Commits" not in under), *with_commits(lines[start:after], rows), ""]
+    right = with_commits(lines[start:after], commits(day))
+    if commits_in(right)[0] != commits_in(lines[start:after])[0]:
+        lines[start:after] = [*["## Commits"] * ("Commits" not in under), *right, ""]
     changed = write(path, "\n".join(lines))
     painted(day, done)
     return changed

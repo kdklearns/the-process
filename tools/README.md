@@ -283,7 +283,7 @@ One clock for everything that isn't a question. Starting something stops whateve
 
 `show` paints a page from what `Ctrl+T`, `track`, `run` and `submit` wrote down while you worked. Run it as often as you like. It also paints the days you forgot.
 
-- **What you write in a page stays there.** `show` only changes its own lines: the total and picture at the top, the line under a heading, and the commits.
+- **What you write in a page stays there.** `show` only changes its own lines: the total and picture at the top, the line under a heading, and the commits. The last commit is on top, as in `git log`.
 - **A note can wait until the evening.** Write it under the question. So can the complexity: type it where it says `T.C. ?`.
 - **The page and `attempts.md` say the same.** Change or delete your note or the complexity in one of them, and the other follows. If `show`, `stats` or `solve` opened it, that's right after `:w`. After a plain `nvim attempts.md`, or a change on GitHub, it's at your next `show` or `stats`, whatever you open with that.
 - **Would something get lost?** Then you see both, and pick the one you keep.

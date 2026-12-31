@@ -835,12 +835,12 @@ class AnOlderDay(Show):
         page, die, count = self.project.load("clockme.page"), dice(13), itertools.count(1)
         original, foreign = page.entries_in(page.cut(self.page())[1], DAY), "- `1234567` from core-java {}"
         folder, away = self.project.path(TWO_SUM), self.project.path("away")
-        log, dates = [], {}  # [(number, date, words)] as git log says them, and the dates of all the numbers that git knows
+        log, dates = [], {}  # [(number, date, words)] as git log says them, the last one first. And the dates of all the numbers that git knows
 
         def git(what, *arguments):
-            number = next((word for word in arguments if word in dates), "")
-            said = "".join("\t".join(row) + "\n" for row in log) if what == "log" else dates.get(number, "") if what == "show" else ""
-            return subprocess.CompletedProcess(arguments, int(what == "merge-base" and number not in [row[0] for row in log]), said, "")
+            old = "".join(f"{number} {dates[number]}\n" for number in arguments if number in dates)
+            said = {"log": old if "--ignore-missing" in arguments else "".join("\t".join(row) + "\n" for row in log), "rev-list": "".join(f"{row[0]}\n" for row in log)}
+            return subprocess.CompletedProcess(arguments, 0, said.get(what, ""), "")
 
         def commit(date=None, words="solve(x): q{}"):
             number = f"{next(count):07x}"
@@ -861,11 +861,16 @@ class AnOlderDay(Show):
             said = f"{'✓' if tries[0] else '✗'} {tries[1]} {'try' if tries[1] == 1 else 'tries'}" if tries[1] else "not submitted"
             return f"Easy · {said} · {self.TIMES}" + f" · {words or 'T.C. ?'}" * tries[0]
 
+        def commits_on(lines):
+            """Which lines those are"""
+            section = range(lines.index("## Commits"), lines.index("## Notes")) if "## Commits" in lines else ()
+            return [i for i in section if lines[i].startswith("- `")]
+
         def others(lines):
             return [line for line in lines if line and not line.startswith(("Easy · ", "- `", "## Commits"))]
 
         page.git = git
-        for round_ in range(300):
+        for round_ in range(600):  # in half of them, the commits are shuffled
             # That day, and what you wrote on the page
             page.clock.today, page.stopwatch.LIMITS["Easy"], log[:] = lambda: DAY, 15, [commit() for _ in range(die.randint(0, 3))]
             (tries, words), code = hand_in(), complexity()
@@ -877,6 +882,10 @@ class AnOlderDay(Show):
             self.assertIn(facts(tries, words), lines)
             for place in sorted(die.sample(range(lines.index("## the-process") + 1, lines.index("## Notes") + 2), die.randint(0, 3)), reverse=True):
                 lines.insert(place, die.choice(("text {}  ", "> quote {}", "- item {}", "**45m** {}", "", foreign)).format(next(count)))
+            if shuffled := die.random() < .5:
+                where = commits_on(lines)
+                for i, line in zip(where, die.sample([lines[i] for i in where], len(where))):
+                    lines[i] = line
             before = "\n".join(lines)
             self.project.write(PAGE, before)
 
@@ -895,12 +904,13 @@ class AnOlderDay(Show):
             if "limit" in since:
                 page.stopwatch.LIMITS["Easy"] = 20
             if log and since & {"amended", "rebased"}:
-                number, date, said = log.pop()
-                log.append(commit(date, said))
+                at = die.randrange(len(log))
+                number, date, said = log[at]
+                log[at] = commit(date, said)
                 if "rebased" in since:  # on the other one, so here nobody has heard of the old number
                     del dates[number]
             if "commit" in since:
-                log.append(commit())
+                log.insert(0, commit())
 
             with self.subTest(round=round_, since=since, before=before), mock.patch.object(page, "say"):
                 changed = page.fill_in(DAY, page.attempts_on(DAY))
@@ -910,7 +920,8 @@ class AnOlderDay(Show):
                                       [*(line for line in lines if line.startswith("- `1234567`")), *(f"- `{number}` {said}" for number, _, said in log)])
                 self.assertEqual(others(after), others(lines))
                 self.assertEqual(changed, after != lines)
-                if Counter(after) == Counter(lines):
+                self.assertEqual([after[i][3:10] for i in commits_on(after) if after[i][3:10] != "1234567"], [number for number, *_ in log])
+                if Counter(after) == Counter(lines) and not shuffled:
                     self.assertEqual(after, lines)
                 self.assertFalse(page.fill_in(DAY, page.attempts_on(DAY)))
             if away.exists():
@@ -1020,6 +1031,10 @@ for i in range(200):
 
 
 class Commits(Show):
+    """The last one is on top. What's right is what git log says, on every page."""
+
+    WAYS = (("2026-11-13 22:55", "show today"), ("2026-12-24 20:00", "show 13 nov"), ("2026-11-13 22:55", ":w"), ("2026-12-24 20:00", ":w"))
+
     def git(self, *arguments, at="2026-11-13 21:00"):
         done = subprocess.run(["git", "-C", self.project.root, "-c", "user.name=x", "-c", "user.email=x@x", *arguments], capture_output=True, text=True,
                               env=self.project.env | {"GIT_AUTHOR_DATE": at, "GIT_COMMITTER_DATE": at})
@@ -1042,13 +1057,38 @@ class Commits(Show):
     def lines(self):
         return re.search(r"^## Commits\n(.*?)\n\n## Notes", self.page(), re.M | re.S)[1].split("\n")
 
+    def solved(self, *times):
+        """A commit at each of these times, and what show then says about them"""
+        numbers = [self.commit(f"solve(x): q{i}", f"b{i}", at=at if "-" in at else f"2026-11-13 {at}") for i, at in enumerate(times)]
+        self.says("show today", code=0)
+        return [f"- `{number}` solve(x): q{i}" for i, number in enumerate(numbers)]
+
+    def with_lines(self, lines):
+        """This page, with these lines under Commits"""
+        return re.sub(r"^## Commits\n.*?(?=^## Notes)", lambda _: "\n".join(["## Commits", *lines, "", ""]), self.page(), flags=re.M | re.S)
+
+    def become(self, before, after):
+        """These lines under Commits become those, when you open the page or save it: that day, or weeks later. Every other line of the
+        page stays, and the next time nothing is written."""
+        for moment, command in self.WAYS:
+            with self.subTest(command, moment=moment, before=before):
+                self.project.set_time(moment)
+                self.project.write(PAGE, self.with_lines(before))
+                expected, written = self.with_lines(after), []
+                for _ in range(2):
+                    self.saved() if command == ":w" else self.says(command, code=0)
+                    self.assertEqual(self.lines(), after)
+                    self.assertEqual(self.page(), expected)
+                    written.append(self.project.path(PAGE).stat().st_ctime_ns)
+                self.assertEqual(*written)
+
     def test_those_of_the_day(self):
         one = self.commit("solve(x): `a` & <b> [c](d) *e*", "b", at="2026-11-13 04:00")
         two = self.commit("last one", "c", at="2026-11-14 03:59:59")
         self.commit("the next day", "d", at="2026-11-14 04:00")
         self.commit("log: only the journal", "journal/x", at="2026-11-13 22:00")
         self.says("show today", code=0)
-        self.assertEqual(self.lines(), [f"- `{one}` solve(x): `a` & <b> [c](d) *e*", f"- `{two}` last one"])
+        self.assertEqual(self.lines(), [f"- `{two}` last one", f"- `{one}` solve(x): `a` & <b> [c](d) *e*"])
 
     def test_amended_and_from_another_repo(self):
         one = self.commit("first", "b")
@@ -1060,7 +1100,7 @@ class Commits(Show):
         self.git("commit", "-q", "--amend", "-m", "second")
         two = self.git("rev-parse", "--short", "HEAD")
         self.says("show today", code=0)
-        self.assertEqual(self.lines(), ["- `1234567` from core-java", f"- `{branch}` my branch", f"- `{two}` second", "", "mine"])
+        self.assertEqual(self.lines(), [f"- `{two}` second", "- `1234567` from core-java", f"- `{branch}` my branch", "", "mine"])
         before = self.page()
         self.says("show today", code=0)
         self.assertEqual(self.page(), before)
@@ -1069,7 +1109,7 @@ class Commits(Show):
         """You ran show before you committed, or it was on the other computer. Opening that day is enough, and nothing else changes."""
         notes = "## Notes\n\n\nmine  \n\n\n\n"
         java = "- `1234567` from core-java\n- `1234567` and why\n"
-        for section, mine in (("", ""), (f"## Commits\n{java}my words\n\n", "\n\nmy words"), ("## Commits\n\n", "")):
+        for section, mine in (("", ""), (f"## Commits\n{java}my words\n\n", "\nmy words\n"), ("## Commits\n\n", "")):
             with self.subTest(section):
                 self.project.set_time("2026-11-13 22:55")
                 self.project.path(PAGE).unlink(missing_ok=True)
@@ -1086,7 +1126,7 @@ class Commits(Show):
                 self.says("show week; show month", code=1)
                 self.assertEqual(self.page(), before)
                 self.says("show 13 nov", code=0)
-                self.assertEqual(self.page(), before.replace(section + notes, f"## Commits\n{java * bool(mine)}- `{one}` solve(x): q1\n- `{two}` solve(x): q2{mine}\n\n{notes}"))
+                self.assertEqual(self.page(), before.replace(section + notes, f"## Commits\n- `{two}` solve(x): q2\n- `{one}` solve(x): q1\n{java * bool(mine)}{mine}\n{notes}"))
                 once = self.page()
                 self.says("show 13 nov", code=0)
                 self.assertEqual(self.page(), once)
@@ -1114,13 +1154,230 @@ class Commits(Show):
         self.says("show today", code=0)
         for length in (40, 12, 7):
             number = self.git("rev-parse", f"--short={length}", one)
-            self.project.write(PAGE, re.sub("- `.*", f"- `{number}` solve(x): q1, finally!", self.page(), count=1))
+            self.project.write(PAGE, re.sub(f"- `{one}.*", f"- `{number}` solve(x): q1, finally!", self.page()))
             two = self.commit(f"solve(x): q{length}", f"c{length}", at=f"2026-11-13 21:{length}")
             for moment, command in (("2026-12-24 20:00", "show 13 nov"), ("2026-11-13 22:55", "show today")):
                 with self.subTest(command, length=length):
                     self.project.set_time(moment)
                     self.says(command, code=0)
-                    self.assertEqual((self.lines()[0], self.lines().count(f"- `{two}` solve(x): q{length}")), (f"- `{number}` solve(x): q1, finally!", 1))
+                    self.assertEqual((self.lines()[-1], self.lines().count(f"- `{two}` solve(x): q{length}")), (f"- `{number}` solve(x): q1, finally!", 1))
+
+    def test_a_page_from_before(self):
+        """show used to paint the oldest one first. That turns around when you look at the page, and not when you look at something else."""
+        a, b, c, d = self.solved("09:00", "10:00", "11:00", "12:00")
+        self.assertEqual(self.lines(), [d, c, b, a])
+        for before in ([a, b, c, d], [d, c, b, a], [b, d, a, c]):
+            self.become(before, [d, c, b, a])
+        before = self.with_lines([a, b, c, d])
+        self.project.write(PAGE, before)
+        self.says("show week; show today; show 14 nov", code=1)
+        self.assertEqual(self.page(), before)
+
+    def test_git_log_decides(self):
+        """Not the dates. A rebase gives many commits the same second, and the clock of your other computer can be wrong."""
+        lines, die = self.solved("21:00:05", "21:00:05", "21:00:05", "20:00", "22:00", "21:30")[::-1], dice(31)
+        log = [line.split()[0] for line in self.git("log", "--oneline", "--abbrev=7").split("\n")]
+        self.assertEqual([line[3:10] for line in self.lines()], log[:-1])
+        self.assertEqual(self.lines(), lines)
+        for before in (lines[::-1], *(die.sample(lines, len(lines)) for _ in range(3))):
+            self.become(before, lines)
+
+    def test_from_another_day(self):
+        """You put them there yourself, or they only changed the journal. git log knows their place too."""
+        a, b, c, d = self.solved("2026-11-12 21:00", "2026-11-13 21:00", "2026-11-15 21:00", "2026-11-20 21:00")
+        e = f"- `{self.commit('log: this day', 'journal/x', at='2026-11-20 21:01')}` log: this day"
+        for before in ([a, b, c, d, e], [e, d, c, b, a], [c, e, a, d, b]):
+            self.become(before, [e, d, c, b, a])
+        self.become([a, c, e], [e, c, b, a])  # show adds the one of that day, at its own place
+
+    def test_from_another_repo(self):
+        """Nobody can tell when that was. So it stays next to the commit it was next to, whichever way the page was painted."""
+        a, b, c, d = self.solved("09:00", "10:00", "11:00", "12:00")
+        x, y = "- `1234567` (core-java)", "- `7654321` from core-java too"
+        for before, after in (([a, x, b, c, d], [d, c, b, x, a]), ([d, c, b, x, a], [d, c, b, x, a]),
+                              ([x, a, b, c, d], [d, c, b, a, x]), ([a, b, c, d, x], [x, d, c, b, a]),
+                              ([a, b, x, y, c, d], [d, c, y, x, b, a]), ([d, x, c, y, b, a], [d, x, c, y, b, a]),
+                              ([b, c, x, a, d], [d, x, c, b, a]),  # as on 27 October 2026
+                              ([c, x, a], [d, c, b, x, a]), ([x, y], [d, c, b, a, x, y])):  # and those of that day are added
+            self.become(before, after)
+
+    def test_what_git_log_misses(self):
+        """You haven't pulled it yet, or you're in the middle of a rebase. It stays where it is, or two computers would undo each other's pages."""
+        a, b, c, d = self.solved("09:00", "10:00", "11:00", "12:00")
+        other = self.project.path("other")
+        self.git("clone", "-q", "--bare", ".", other)
+        self.git("reset", "-q", "--hard", "HEAD~2")
+        for git_knows_them in (True, False):
+            if not git_knows_them:
+                self.project.path(".git/ORIG_HEAD").unlink()
+                self.git("reflog", "expire", "--expire=now", "--all")
+                self.git("gc", "-q", "--prune=now")
+            found = subprocess.run(["git", "-C", self.project.root, "cat-file", "-e", d[3:10]], capture_output=True, env=self.project.env)
+            self.assertEqual(found.returncode == 0, git_knows_them)
+            self.become([d, c, b, a], [d, c, b, a])
+            self.become([a, b, c, d], [d, c, b, a])
+        self.git("fetch", "-q", other)
+        self.git("reset", "-q", "--hard", "FETCH_HEAD")
+        self.become([a, c, b, d], [d, c, b, a])
+
+    def test_what_you_typed_between_them(self):
+        """What you indent under a commit goes along with it. Anything else goes below them."""
+        a, b, c = self.solved("09:00", "10:00", "11:00")
+        under = ["  - took all evening", "    ", "  - and a night"]
+        for before, after in (([a, under[0], under[2], b, c], [c, b, a, under[0], under[2]]), ([c, b, "\tone tab", a], [c, b, "\tone tab", a]),
+                              ([f"{a}, finally!", b, c], [c, b, f"{a}, finally!"]),
+                              (["above", a, "my words", b, "", "more", c], [c, b, a, "", "above", "my words", "", "more"]),
+                              ([a, b, c, "", "```", b, c, "```"], [c, b, a, "", "```", b, c, "```"])):  # that's no list of commits
+            self.become(before, after)
+        self.project.set_time("2026-12-24 20:00")
+        self.project.write(PAGE, before := self.with_lines(["above", c, "", "between", b, a, "", "", "below"]))
+        self.says("show 13 nov", code=0)  # nothing is wrong with the order, so it has nothing to do here
+        self.assertEqual(self.page(), before)
+
+    def test_amended_with_your_words_under_it(self):
+        """The new number takes the place of the old one, and what you wrote under it stays there."""
+        a, b, c = self.solved("09:00", "10:00", "11:00")
+        x, under = "- `1234567` (core-java)", "  - took all evening"
+        self.git("commit", "-q", "--amend", "-m", "solve(x): q2, faster", at="2026-11-13 11:30")
+        new = f"- `{self.git('rev-parse', '--short', 'HEAD')}` solve(x): q2, faster"
+        self.become([x, c, under, b, a], [x, new, under, b, a])
+        self.become([a, b, c, under, x], [x, new, under, b, a])
+        self.become([c, under, c, b, a], [new, under, new, b, a])  # git had put it there twice, and what you wrote under one isn't lost
+
+    def test_both_numbers_are_there(self):
+        """The old one and the new one, after you solved a merge conflict by keeping both. It's the same commit, so one is enough."""
+        a, b, c = self.solved("09:00", "10:00", "11:00")
+        self.git("commit", "-q", "--amend", "-m", "solve(x): q2, faster", at="2026-11-13 11:30")
+        new = f"- `{self.git('rev-parse', '--short', 'HEAD')}` solve(x): q2, faster"
+        for before in ([new, c, b, a], [c, new, b, a], [a, c, b, new]):
+            self.become(before, [new, b, a])
+        longer = new.replace(new[3:10], self.git("rev-parse", "HEAD"))
+        self.become([longer, c, b, a], [longer, b, a])
+        other = "- `1234567` solve(x): q1"  # the same words, but nobody here knows it. It could be from core-java, so it stays
+        self.become([new, other, b, a], [new, other, b, a])
+
+    def test_rebased_with_your_words_behind_it(self):
+        """That's what git pull does with your commits. They all get another number and the same second, and your words stay."""
+        said = ("solve(x): q1", "solve(x): q12", "solve(x): q123")
+        old = [self.commit(words, f"b{i}", at="2026-11-13 21:00:05") for i, words in enumerate(said)]
+        self.says("show today", code=0)
+        self.git("rebase", "-q", "--force-rebase", "HEAD~3", at="2026-11-13 22:00:05")
+        new = self.git("log", "-3", "--format=%h").split("\n")[::-1]
+        self.assertFalse({*old} & {*new})
+        mine = (", finally!", "", " and one more")
+        before, after = ([f"- `{number}` {words}{word}" for number, words, word in zip(numbers, said, mine)] for numbers in (old, new))
+        for page in (before, before[::-1], [before[1], before[2], before[0]]):
+            self.become(page, after[::-1])
+
+    def test_you_commit_at_the_same_moment(self):
+        """In another terminal, between two questions that show asks git. Then the page is right the next time."""
+        page = self.project.load("clockme.page")
+        rows, history = [("aaaaaaa", "1", "new"), ("bbbbbbb", "2", "old")], ["b" * 40, "c" * 40]
+        page.git = lambda what, *arguments: subprocess.CompletedProcess(arguments, 0, "\n".join(history) if what == "rev-list" else "", "")
+        there, right = ["- `ccccccc` another day"], ["- `aaaaaaa` new", "- `bbbbbbb` old", "- `ccccccc` another day"]
+        self.assertEqual(page.with_commits(there, rows), right)
+        history.insert(0, "a" * 40)
+        self.assertEqual(page.with_commits(right, rows), right)
+
+    def test_two_that_begin_the_same(self):
+        """After thousands of commits, two of them can have the same first seven digits. git then writes one more."""
+        page = self.project.load("clockme.page")
+        a, b, c = "abcdef1" + "1" * 33, "abcdef1" + "2" * 33, "c" * 40
+        history = [c, a, b]
+        page.git = lambda what, *arguments: subprocess.CompletedProcess(arguments, 0, "\n".join(history) if what == "rev-list" else "", "")
+        for number, right in ((a, [c, a]), (b, [c, b])):
+            for lines in (right, right[::-1]):
+                self.assertEqual(page.with_commits([f"- `{one[:8]}` x" for one in lines], []), [f"- `{one[:8]}` x" for one in right])
+        history[:] = [a, c, b]
+        self.assertEqual(page.with_commits([f"- `{c[:7]}` x", f"- `{a[:8]}` x"], []), [f"- `{a[:8]}` x", f"- `{c[:7]}` x"])
+        self.assertEqual(page.with_commits([f"- `{b[:8]}` x", f"- `{c[:7]}` x"], []), [f"- `{c[:7]}` x", f"- `{b[:8]}` x"])
+
+    def test_the_same_commit_twice(self):
+        """git can do that when it puts two versions of a page together. One is enough, unless you wrote something behind it."""
+        a, b = self.solved("09:00", "10:00")
+        longer = a.replace(a[3:10], self.git("rev-parse", a[3:10]))  # the git of your other computer can write it like that
+        for before, after in (([b, a, a], [b, a]), ([a, a, b, b], [b, a]), ([a, f"{a}, finally!", b], [b, f"{a}, finally!", a]), ([b, longer, a], [b, longer])):
+            self.become(before, after)
+
+    def test_git_does_not_answer(self):
+        """Or it left a conflict in the page. Then the page stays as it is."""
+        a, b, c = self.solved("09:00", "10:00", "11:00")
+        for moment, command in self.WAYS:
+            with self.subTest(command, moment=moment):
+                self.project.set_time(moment)
+                self.project.write(PAGE, before := self.with_lines(["<<<<<<< HEAD", a, b, "=======", a, c, ">>>>>>> theirs"]))
+                self.project.write("before", json.dumps({str(self.project.path(PAGE)): before}))
+                self.says(command.replace(":w", f"show --saved < {self.project.path('before')}"), "git left a conflict in 13th_NOV_2026.md", code=1)
+                self.assertEqual(self.page(), before)
+        self.project.fake_program("git", "exit 1")
+        self.become([a, b, c], [a, b, c])
+
+    def test_how_often_it_asks_git(self):
+        """That takes a few milliseconds every time, so it doesn't do that for each commit on its own."""
+        page, asked = self.project.load("clockme.page"), []
+        ask, page.clock.today = page.git, lambda: DAY + datetime.timedelta(days=60)
+        page.git = lambda *arguments: asked.append(arguments) or ask(*arguments)
+        a, b, c = self.solved("09:00", "10:00", "2026-11-20 21:00")
+        for lines, times in (([a, b], 1), ([b, a], 1), ([a, b, c], 2), ([c, b, a, *(f"- `{number}` (core-java)" for number in range(1000000, 1000050))], 3)):
+            for look in (lambda: page.fill_in(DAY, {}), lambda: page.update(DAY, [])):
+                self.project.write(PAGE, self.with_lines(lines))
+                asked.clear()
+                look()
+                self.assertEqual(len(asked), times, asked)
+
+    def test_in_any_order(self):
+        """Hundreds of pages with commits from everywhere, and your words between them. Here git log is made up, so it's fast."""
+        page, die, count = self.project.load("clockme.page"), dice(41), itertools.count(1)
+        words = lambda: die.choice(("", ", finally! {}", "\n  - under it {}", "\n\t{}\n    {}")).replace("{}", f"{next(count)}")
+
+        def git(what, *arguments):
+            if "--ignore-missing" in arguments:
+                return subprocess.CompletedProcess(arguments, 0, "".join(f"{was} date of {number}\n" for number, was in amended.items()), "")
+            return subprocess.CompletedProcess(arguments, 0, {"log": "".join(f"{number[:7]}\tdate of {number}\tq{number}\n" for number in day),
+                                                              "rev-list": "".join(f"{number}\n" for number in log)}[what], "")
+        page.git = git
+        for round_ in range(600):
+            log, foreign = ([f"{die.getrandbits(160):040x}" for _ in range(die.randint(0, most))] for most in (9, 4))  # the last commit first
+            day = [number for number in log if die.random() < .7]
+            right = [*log]
+            for number in foreign:
+                right.insert(die.randint(0, len(right)), number)
+            missing = {number for above, number in zip(["", *right], right) if number in day and above not in foreign and die.random() < .3}
+            amended = {number: f"{die.getrandbits(160):040x}" for number in day if number not in missing and die.random() < .2}
+            shown = {number: number[:7 if number in amended else die.randint(7, 40)] for number in right}
+            said = {number: f"q{number}{words()}" for number in right}
+            there = [f"- `{amended.get(number, shown[number])}` {said[number]}" for number in right if number not in missing]
+            known = [number for number in right if number not in missing and number in log]
+            right = [f"- `{shown[number]}` {said[number]}" if number not in missing else f"- `{number[:7]}` q{number}" for number in right]
+            split = lambda blocks: "\n".join(blocks).split("\n") if blocks else []
+            with self.subTest(round=round_, there=there, log=log):
+                rows = page.commits(DAY)
+                self.assertEqual(page.with_commits(split(there), rows), split(right))
+                if len(known) > 1:  # with one, nobody can tell which way it was painted
+                    self.assertEqual(page.with_commits(split(there[::-1]), rows), split(right))
+                mixed = page.with_commits(split(die.sample(there, len(there))), rows)
+                self.assertCountEqual(mixed, split(right))
+                self.assertEqual([line for line in mixed if line[:2] == "- " and line.split("q")[1][:40] in log],
+                                 [line for line in split(right) if line[:2] == "- " and line.split("q")[1][:40] in log])
+                self.assertEqual(page.with_commits(mixed, rows), mixed)
+
+    def test_in_nvim(self):
+        """An older page is right as soon as it opens. If you move a commit yourself, :w puts it back."""
+        a, b, c = self.solved("09:00", "10:00", "11:00")
+        self.project.replace(PAGE, 'work model: ""', 'work model: "home"')
+        self.project.write(PAGE, self.with_lines([a, b, c]))
+        self.project.set_time("2026-12-24 20:00")
+        self.command("show 13 nov")
+        self.cursor_in("13th_NOV_2026.md")
+        order = r"solve\(x\): q2\n.*solve\(x\): q1\n.*solve\(x\): q0\n"
+        self.see(order)
+        self.type("/q2$")
+        self.type("ddjp", enter=False)
+        self.see(r"solve\(x\): q1\n.*solve\(x\): q0\n.*solve\(x\): q2\n")
+        self.save()
+        self.see(order)
+        self.assertEqual(self.lines(), [c, b, a])
+        self.quit()
 
     def test_a_git_that_writes_short_numbers(self):
         """You can set that. Then show wouldn't know its own lines any more, and add them every time."""
