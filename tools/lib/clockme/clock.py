@@ -7,16 +7,18 @@ It's a text file per month in ~/.config/the-process/clock. Lines are only ever a
     1798099191.501  stop   1798098121.204
 
 Something lasts until the next thing starts, or until a stop with the moment it began. So two things
-can never run at once, whoever writes at the same time, and a crash can't undo what's there. Nothing
-runs in the background. track adds its lines here, and stopwatch.lua does it for Ctrl+T.
+can never run at once, whoever writes at the same time, and a crash can't undo what's there. If you
+say later that you stopped earlier, there's another stop, and the earliest one counts. Nothing runs in
+the background. track adds its lines here, and stopwatch.lua does it for Ctrl+T and :Time.
 """
 
 import datetime
+import itertools
 import os
 import re
 import sys
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from command import SETTINGS, die
 
@@ -39,6 +41,7 @@ class Burst:
     end: float | None = None  # None: it's still on the clock
     sure: float = 0  # you've said that it's right until here
     dropped: bool = False  # you took it off a page
+    was: list = field(default_factory=list)  # when it ended before you corrected that. A page can still say so
 
     @property
     def project(self):
@@ -65,8 +68,9 @@ def months():
     return sorted(FOLDER.glob("[0-9][0-9][0-9][0-9]-[0-9][0-9]"))
 
 
-def read(files):
-    """Every burst in these files, oldest first. A line that makes no sense is skipped."""
+def read(files, everything=False, dropped=False):
+    """Every burst in these files, oldest first. A line that makes no sense is skipped. `everything`: also those that were nothing after
+    all, because a page can still have them. `dropped`: also those that you took off a page, because you can change your mind."""
     bursts, by_stamp = [], {}
     for file in files:
         for line in file.read_text(encoding="utf-8", errors="replace").split("\n"):
@@ -81,23 +85,26 @@ def read(files):
                 burst.dropped |= kind == "drop"
                 burst.sure = max(burst.sure, when)
                 if kind == "stop":
-                    burst.end = when if burst.end is None else min(burst.end, when)
+                    after = itertools.takewhile(lambda other: other is not burst, reversed(bursts))
+                    ended = min([other.start for other in after] + [burst.end] * (burst.end is not None), default=when)
+                    burst.was += [ended] * (when < ended)
+                    burst.end = min(ended, when)
     limit = None  # there's one clock, so nothing goes on after a later one began
     for burst in reversed(bursts):
         if limit is not None:
             burst.end = limit if burst.end is None else min(burst.end, limit)
         limit = burst.start if limit is None else min(limit, burst.start)
-    return [b for b in bursts if not b.dropped and (b.end is None or b.end > b.start)]
+    return [b for b in bursts if (dropped or not b.dropped) and (b.end is None or b.end > b.start or everything and b.was)]
 
 
-def recent():
+def recent(everything=False):
     """This month and the one before, which is all you need to know what's going on"""
-    return read(months()[-2:])
+    return read(months()[-2:], everything)
 
 
-def around(day):
-    """What began on that day, with what ended it. Lines are written later than they're about, but never earlier."""
-    return read([file for file in months() if file.name >= f"{day:%Y-%m}"][:3])
+def around(day, dropped=False):
+    """What began on that day, with what ended it, for its page. Lines are written later than they're about, but never earlier."""
+    return read([file for file in months() if file.name >= f"{day:%Y-%m}"][:3], True, dropped)
 
 
 def add(*events):

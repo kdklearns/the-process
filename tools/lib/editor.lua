@@ -79,6 +79,7 @@ local function saved(buf)
     end
   end
   vim.cmd('silent! checktime')
+  stopwatch.look_again()
 end
 
 -- --- the terminal ------------------------------------------------------------
@@ -259,8 +260,10 @@ local function set_up()
   on({ 'TermLeave', 'TermClose', 'TabEnter' }, function() -- changed by a program in there?
     vim.schedule(function()
       vim.cmd('silent! checktime')
+      stopwatch.look_again()
     end)
   end)
+  on('FocusGained', stopwatch.look_again) -- or in another window
   on({ 'BufReadPost', 'FileChangedShellPost' }, function(event)
     see(event.buf)
   end)

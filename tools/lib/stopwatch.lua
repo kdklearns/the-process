@@ -106,35 +106,32 @@ local function signature(folder)
   end):join(' ')
 end
 
--- What began last: { at =, stamp =, verb =, what =, over = when it ended, if it did }, from when
--- on the clock was free for that, and when our own time ended, if it did
+-- Everything that was on it, oldest first: { at =, stamp =, verb =, what =, over = when it ended, if it did,
+-- dropped = you took it off a page }, from when on it was free before the last one began, and our own one
 local function look(clock)
-  local last, free, ours, ended = nil, 0, false, nil
+  local all, by_stamp = {}, {}
   for _, name in ipairs(months(clock.folder)) do
     for line in (contents(clock.folder .. '/' .. name) or ''):gmatch('[^\n]+') do
       local stamp, verb, what = line:match('^(%d+%.%d%d%d)\t(%l+)\t(.+)$')
-      local at = tonumber(stamp)
+      local at, burst = tonumber(stamp), by_stamp[what]
       if verb == 'solve' or verb == 'track' then
-        if last and at > last.at then
-          free = math.max(free, math.min(last.over or at, at))
-        end
-        last = { at = at, stamp = stamp, verb = verb, what = what }
-        if stamp == clock.stamp then
-          ours, ended = true, nil
-        elseif ours then
-          ended = math.min(ended or at, at)
-        end
-      elseif verb == 'stop' or verb == 'drop' then
-        if last and what == last.stamp then
-          last.over = math.min(last.over or at, at)
-        end
-        if ours and what == clock.stamp then
-          ended = math.min(ended or at, at)
-        end
+        by_stamp[stamp] = { at = at, stamp = stamp, verb = verb, what = what }
+        all[#all + 1] = by_stamp[stamp]
+      elseif burst and (verb == 'stop' or verb == 'drop') then
+        burst.over, burst.dropped = math.min(burst.over or at, at), burst.dropped or verb == 'drop'
       end
     end
   end
-  return last, free, ended
+  local free, began = 0, all[#all] and all[#all].at
+  for i = #all - 1, 1, -1 do -- there's one clock, so nothing goes on after a later one began
+    local burst = all[i]
+    burst.over = math.min(burst.over or began, began)
+    began = math.min(began, burst.at)
+    if burst.over > burst.at and not burst.dropped then
+      free = math.max(free, burst.over)
+    end
+  end
+  return all, free, by_stamp[clock.stamp]
 end
 
 -- Add these lines, all in one go
@@ -154,6 +151,7 @@ local function write_down(clock, lines)
   if not ok then
     fail('The clock can\'t save this:' .. problem:match('[^:]*$'))
   end
+  return ok
 end
 
 local function stop_line(stamp, at)
@@ -174,12 +172,50 @@ local function end_what_crashed(clock, last)
   return stop_line(last.stamp, last.over)
 end
 
--- On the clock from that moment on. That ends whatever else is on it.
+-- With :Time you say how long you've been at it, so your day has to say that too. Returns the seconds it has too
+-- few, the lines that take off what it has too many, and how many those are. They go off the end, because that's
+-- when you forgot to pause it. Other days stay as they are.
+local function correct(clock, all, so_far, accepted, seconds)
+  local t = os.date('*t')
+  local morning = os.time({ year = t.year, month = t.month, day = t.day - (t.hour < clock.night and 1 or 0), hour = clock.night })
+  local mine, today, earlier = {}, 0, 0
+  for i = #all, 1, -1 do -- the last one first, until that's all the stopwatch has
+    local burst = all[i]
+    local over = burst.over or now()
+    local length = math.min(over - burst.at, so_far)
+    if burst.verb == 'solve' and burst.what == clock.name and not burst.dropped and length > 0 then
+      so_far = so_far - length
+      if over > morning then
+        today = today + length
+        mine[#mine + 1] = { stamp = burst.stamp, at = burst.at, over = over, length = length }
+      else
+        earlier = earlier + length
+      end
+    end
+  end
+  if accepted and today == 0 then
+    earlier = 0 -- you solved it on another day, and now you do it again
+  end
+  local wanted = seconds > earlier - 60 and math.max(0, seconds - earlier) or math.min(seconds, today)
+  local off, lines = today - wanted, ''
+  local left = off
+  for _, burst in ipairs(mine) do
+    if left >= 1 then
+      local less = math.min(burst.length, left)
+      lines = lines .. stop_line(burst.stamp, math.max(burst.over - less, burst.at))
+      left = left - less
+    end
+  end
+  return math.max(0, -off), lines, lines ~= '' and off or 0
+end
+
+-- On the clock from that moment on. That ends whatever else is on it. Returns if that could be saved.
 local function begin(clock, at, before)
   clock.began, clock.stamp, clock.seen = at, ('%.3f'):format(at), nil
-  write_down(clock, before .. ('%s\tsolve\t%s\n'):format(clock.stamp, clock.name))
+  local ok = write_down(clock, before .. ('%s\tsolve\t%s\n'):format(clock.stamp, clock.name))
   pcall(replace, clock.folder .. '/now', -- for your prompt, see shell.bash
     ('%s\t%s\t%s\t%s\n'):format(clock.stamp, clock.colour, clock.label, clock.file))
+  return ok
 end
 
 local function finish(clock, at)
@@ -194,8 +230,8 @@ local function taken_over(clock)
   local seen = signature(clock.folder)
   if seen ~= clock.seen then
     clock.seen = seen
-    local _, _, ended = look(clock)
-    return ended
+    local _, _, ours = look(clock)
+    return ours and ours.over
   end
 end
 
@@ -205,7 +241,7 @@ end
 -- why, stops and returns false.
 local function save(clock)
   local at = away() and last_key or now()
-  clock.saved = at
+  clock.saved, clock.earlier = at, clock.text
   clock.text = ('%.1f %s'):format(total(clock, at), clock.state)
     .. (clock.state == 'running' and (' %.1f\n'):format(at) or '\n')
   local ok, problem = pcall(replace, clock.file, clock.text)
@@ -364,13 +400,28 @@ local function next_tick() -- when the next second is full
 end
 
 -- Every second, while it runs
+-- You corrected an earlier burst, and show wrote that into this file. It leaves the moment as this nvim wrote it, now or just before.
+local function corrected(clock, text)
+  local _, state, at = parse(text)
+  local _, _, ours = parse(clock.text)
+  local _, _, earlier = parse(clock.earlier)
+  return state == 'running' and text ~= clock.text and (at == ours or at == earlier)
+end
+
 local function every_second()
   local clock = running
   if not clock then
     return
   end
   local text = contents(clock.file)
-  local seconds, state = parse(text)
+  local seconds, state, at = parse(text)
+  if corrected(clock, text) then
+    clock.seconds = clock.seconds + seconds - total(clock, at)
+    if not save(clock) then
+      return draw()
+    end
+    text = clock.text
+  end
   local ended = taken_over(clock)
   if text and text ~= clock.text and seconds then -- submit stopped it, or it runs in another nvim now
     stopped(seconds, state == 'accepted' and state or 'paused')
@@ -396,43 +447,68 @@ local function every_second()
 end
 tick = vim.schedule_wrap(every_second)
 
--- What track had on the clock is no longer on it. One line, so that nvim doesn't wait for Enter.
-local function say_what_ended(last)
+-- As on a page: 45m, or 1h 05m
+local function in_minutes(seconds)
+  local minutes = math.floor((seconds + 30) / 60)
+  return minutes < 60 and minutes .. 'm' or ('%dh %02dm'):format(math.floor(minutes / 60), minutes % 60)
+end
+
+-- What track had on the clock is no longer on it, and what :Time took off. One line, so that nvim doesn't wait for Enter.
+local function say_what_changed(last, less)
+  local said = {}
   if last and last.verb == 'track' and not last.over then
-    local text = 'Stopped: ' .. last.what:gsub('\t', ', ')
-    api.nvim_echo({ { fn.strcharpart(text, 0, vim.o.columns - 12), 'Comment' } }, false, {})
+    said[1] = 'Stopped: ' .. last.what:gsub('\t', ', ')
+  end
+  if less >= 30 then
+    said[#said + 1] = in_minutes(less) .. ' off your day too'
+  end
+  if said[1] then
+    api.nvim_echo({ { fn.strcharpart(table.concat(said, '. '), 0, vim.o.columns - 12), 'Comment' } }, false, {})
   end
 end
 
--- Without seconds it goes on from what's in the file, which submit or another nvim may have changed.
-local function start(clock, seconds)
-  local sooner = seconds and math.max(0, seconds - total(clock)) or 0 -- you forgot to start it
-  if not seconds then
-    local at
-    seconds, _, at = parse(contents(clock.file))
-    if not seconds then
-      return fail('The time of this solution is damaged. To start over: :Time 0')
-    end
-    seconds = seconds + (at and now() - at < STILL_RUNNING and now() - at or 0)
+-- How long you've been at it, and if that was accepted. From the file, which submit or another nvim may have
+-- changed. nil if it's damaged
+local function so_far(clock)
+  local seconds, state, at = parse(contents(clock.file))
+  if clock == running then
+    seconds = total(clock)
+  elseif at and now() - at < STILL_RUNNING then
+    seconds = seconds + now() - at
   end
+  return seconds, state == 'accepted'
+end
+
+-- Goes on from there, or from these seconds, because you typed :Time
+local function start(clock, seconds)
   local goes_on = running == clock
+  local spent, accepted = so_far(clock)
+  if not (seconds or spent) then
+    return fail('The time of this solution is damaged. To start over: :Time 0')
+  end
   if running and not goes_on then
     pause()
   end
-  local last, free = look(clock)
+  local all, free = look(clock)
+  local last = all[#all]
   local before = end_what_crashed(clock, last) -- first, because it may be this solution
-  local earliest = goes_on and free or last and (last.over or last.at) or 0
-  local at = math.min(now(), math.max(earliest, (goes_on and clock.began or now()) - sooner))
+  local sooner, lines, less = 0, '', 0
+  if seconds then
+    sooner, lines, less = correct(clock, all, spent or 0, accepted, seconds)
+  end
+  if last and not goes_on and not last.dropped and (last.over or now()) > last.at then
+    free = math.max(free, last.over or last.at)
+  end
+  local at = math.min(now(), math.max(free, (goes_on and lines == '' and clock.began or now()) - sooner))
 
   local old = { clock.seconds, clock.state }
-  clock.seconds, clock.state, clock.since = seconds, 'running', now()
+  clock.seconds, clock.state, clock.since = seconds or spent, 'running', now()
   if not save(clock) then
     clock.seconds, clock.state = unpack(old)
     return
   end
-  if not goes_on or sooner > 0 then
-    begin(clock, at, before)
-    say_what_ended(last)
+  if (not goes_on or lines ~= '' or at < clock.began) and begin(clock, at, before .. lines) then
+    say_what_changed(last, less)
   end
   running, last_key = clock, now()
   vim.on_key(on_key, listener)
@@ -473,6 +549,26 @@ local function seconds_in(text)
   return minutes and (hours or 0) * 3600 + minutes * 60 + (seconds or 0)
 end
 
+-- Is this another go, after real work? Or weren't you at it at all? Then your day shouldn't have that time either.
+local function start_over(clock)
+  local spent, accepted = so_far(clock)
+  local all = look(clock)
+  local before = end_what_crashed(clock, all[#all])
+  local _, lines, less = correct(clock, all, spent or 0, accepted, 0)
+  if clock == running then
+    stopped(0, 'paused')
+    finish(clock, now())
+  elseif before ~= '' then
+    write_down(clock, before)
+  end
+  clock.seconds, clock.state, clock.blank = 0, 'paused', true
+  save(clock)
+  draw()
+  if less >= 30 and fn.confirm(('Your day has %s of this. Do they count?'):format(in_minutes(less)), '&Yes\n&No') == 2 then
+    write_down(clock, lines)
+  end
+end
+
 -- :Time 10 goes on from 10 minutes, and :Time 0 starts over.
 function M.set(text)
   local clock, seconds = this(), seconds_in(vim.trim(text))
@@ -481,12 +577,22 @@ function M.set(text)
   elseif clock and seconds > 0 then
     start(clock, seconds)
   elseif clock then
-    if clock == running then
-      stopped(0, 'paused')
-      finish(clock, now())
+    start_over(clock)
+  end
+  draw()
+end
+
+local function from_its_file(clock)
+  local seconds, state = parse(contents(clock.file))
+  clock.seconds, clock.state = seconds or 0, state == 'accepted' and state or 'paused'
+end
+
+-- Something else may have changed the time: submit, or show because you corrected it. One that runs sees that itself.
+function M.look_again()
+  for _, clock in pairs(clocks) do
+    if clock ~= running then
+      from_its_file(clock)
     end
-    clock.seconds, clock.state, clock.blank = 0, 'paused', true
-    save(clock)
   end
   draw()
 end
@@ -500,8 +606,7 @@ function M.attach(what)
     clock[name] = value
   end
   if clock ~= running then
-    local seconds, state = parse(contents(clock.file))
-    clock.seconds, clock.state = seconds or 0, state == 'accepted' and state or 'paused'
+    from_its_file(clock)
   end
   -- For all windows, because one of its own would get lost when the window shows another file.
   local line = vim.go.statusline

@@ -1,11 +1,12 @@
 """What you write about a question is in two files: under an attempt in attempts.md, and on the page of that day. It's one
-note. Whichever file you change, the other one follows. The same goes for the complexity.
+note. Whichever file you change, the other one follows. The same goes for the complexity, and for the time: see times.py.
 
 After :w in nvim the other file gets the same change. What you changed in any other editor, show and stats find the next
 time, whatever you open. notes.json has what both files said the last time, and that tells what you changed since. If
 something of yours would disappear by that, you choose which of the two stays.
 """
 
+import functools
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
@@ -45,10 +46,10 @@ def words(lines):
 # --- both files ---------------------------------------------------------------
 
 
-def on_page(lines, day, made):
-    """The questions in these lines of a page that you have attempts at"""
+def on_page(lines, things):
+    """Those of these questions that you have attempts at, with what these lines of a page say about them"""
     where = page.questions(lines)
-    for thing in page.things_of(day, page.entries_of(day), made) if where else []:
+    for thing in things:
         if thing.attempts and thing.title in where:
             part = lines[slice(*where[thing.title])]
             yield Note(thing, page.note_in(part), [attempts.note_of(attempt) for attempt in thing.attempts], page.said_in(part))
@@ -104,23 +105,41 @@ def merged(note, was_here, was_there):
 def agree(day, made=None, before=None, ask=False):
     """Make the page of this day and attempts.md say the same. `before` is what a file said before you changed it in nvim, just
     now: {title: {"page" or "attempts": note}}. With `ask` you choose if you have to. Returns how you still can."""
-    known, now, two, unsolved = page.seen().get(str(day), {}), {}, [], []
-    for note in on_page(page.lines_of(day), day, page.attempts_on(day) if made is None else made):
+    if not page.lines_of(day):
+        return ""  # git left a conflict in it, and show says so
+    if made is None:  # the page itself could be different
+        typed_on_page(day)
+    things = page.things_of(day, page.entries_of(day), page.attempts_on(day) if made is None else made, everything=True)
+    if made is not None:
+        things = [thing for thing in things if thing.attempts]
+    unsolved = {thing.title: problem for thing in things if thing.attempts and (problem := in_conflict(thing.place.problem))}
+    things = [thing for thing in things if thing.title not in unsolved]
+    two, now = [], {}
+    if page.times_changed(day, things):
+        from clockme import times
+        two = times.agree(day, things, functools.partial(select, day, "time") if ask else None)
+    known = page.seen().get(str(day), {})
+    for note in on_page(page.lines_of(day), things):
         title = note.thing.title
         last = known.get(title, {})
-        if problem := in_conflict(note.thing.place.problem):
-            unsolved.append(problem)
-            continue
         if new := decide(day, note, last, (before or {}).get(title, {}), ask):
             write(day, note, *new)
             now[title] = {"page": new[0], "attempts": together(new[1])}
         if said := agree_on_complexity(day, note, last, ask):
             now[title] = now.get(title, {}) | said
-        if new is None or said is None:
+        if (new is None or said is None) and title not in two:
             two.append(title)
     page.remember(day, now)
     name = "today" if day == clock.today() else f"{day.day} {day:%b}".lower()
-    return "\n".join(unsolved + [f"{' and '.join(two)} differ{'s' * (len(two) == 1)} in attempts.md. To choose: show {name}"] * bool(two))
+    return "\n".join([*unsolved.values(), *[f"{' and '.join(two)} differ{'s' * (len(two) == 1)} in attempts.md. To choose: show {name}"] * bool(two)])
+
+
+def typed_on_page(day):
+    """You typed over a time on this page, in another editor. That has to be done before it's painted. Returns whether you did."""
+    if not page.typed_over(day):
+        return False
+    from clockme import times
+    return times.typed_on_page(day)
 
 
 def look(day, made=None, ask=False):
@@ -166,7 +185,7 @@ def agree_on_complexity(day, note, last, ask):
     if not attempt or said == there or not taken_out and not page.changed(thing, note.said):
         return {"painted": said, "said": there}
     if taken_out or there != last.get("said") and not said.startswith(there.partition("?")[0]):  # you changed both
-        chosen = select(day, thing.title, "complexity", [("on the page", [said]), ("in attempts.md", [there])]) if ask else None
+        chosen = select(day, "complexity", thing.title, [("on the page", [said]), ("in attempts.md", [there])]) if ask else None
         if chosen is None:
             return None
         if chosen:
@@ -189,11 +208,11 @@ def choose(day, note, was):
     both = merged(note, common(here, there), common(there, here))
     if words(both[0]) not in (words(here), words(there)):
         options.append(("both", both[0], both))
-    chosen = select(day, note.thing.title, "note", [option[:2] for option in options])
+    chosen = select(day, "note", note.thing.title, [option[:2] for option in options])
     return None if chosen is None else options[chosen][2]
 
 
-def select(day, title, what, options):
+def select(day, what, title, options):
     """The number of the one that you pick, or None for Esc"""
     import shutil
     import tempfile
@@ -264,7 +283,7 @@ def saved_page(day, text):
     old, now = page.lines_in(text), page.lines_of(day)
     then = said(old)
     changed = {title for title, complexity in said(now).items() if complexity != then.get(title, complexity)}
-    for note in on_page(now, day, page.attempts_on(day)) if changed else []:
+    for note in on_page(now, page.things_of(day, page.entries_of(day), page.attempts_on(day))) if changed else []:
         attempt, there = page.said_by(note.thing)
         if note.thing.title in changed and attempt and there != note.said and not in_conflict(note.thing.place.problem):
             attempts.change_complexity(note.thing.place.problem, attempt, note.said)

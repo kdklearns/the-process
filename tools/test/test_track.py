@@ -405,17 +405,13 @@ class WithTheStopwatch(Track):
         self.type(":Time 25")  # no, it was longer
         self.shows("25:01")
         self.assertEqual(lengths(), [25])
-        self.type(":Time 5")  # that's about the question. You did sit there for 25 minutes
+        self.type(":Time 5")  # no, you weren't at it all that time
         self.shows("5:01")
-        self.assertEqual(lengths(), [25])
-        self.press("C-t")
-        self.shows("5:0\\d paused")
-        self.type(":Time 0")
-        self.see("Ctrl.T: stopwatch|Solution.java")
-        self.press("C-t")
-        self.shows("0:01")
+        self.assertEqual(lengths(), [5, 0])
+        self.type(":Time 12")  # a bit more than that
+        self.shows("12:01")
+        self.assertEqual(lengths(), [5, 7])
         self.quit()
-        self.assertEqual(len(lengths()), 2)
 
     def test_time_never_takes_from_what_came_before(self):
         clock = self.project.load("clockme.clock")
@@ -501,6 +497,216 @@ class WithTheStopwatch(Track):
         self.press("C-t")
         self.shows(r"0:0\d paused")
         self.quit()
+
+
+class HowLongItReallyWas(Track):
+    """You forgot to pause it. :Time 5 says that you were at it for 5 minutes, so your day has to say that too."""
+
+    shows, quit = WithTheStopwatch.shows, WithTheStopwatch.quit
+
+    def setUp(self):
+        super().setUp()
+        self.project.path("python/ahead").unlink()
+        hour = (datetime.datetime.now().hour - 12) % 24  # today began half a day ago, whenever you run this
+        self.project.replace("tools/lib/clockme/clock.py", "NIGHT = 4 ", f"NIGHT = {hour} ")
+        self.command("solve two sum")
+        self.cursor_in("Solution.java")
+
+    def was_at_it(self, *bursts, state="paused", more=0):
+        """[(60, 50), (30, 10, "core-java")]: from an hour ago until 50 minutes ago, and later something else. The stopwatch can have more."""
+        now, lines, total = time.time(), [], more
+        for start, end, *what in bursts:
+            stamp = f"{now - start * 60:.3f}"
+            lines += [f"{stamp}\ttrack\t{what[0]}\tL28\n" if what else f"{stamp}\tsolve\t{QUESTION}\n", f"{now - end * 60:.3f}\tstop\t{stamp}\n"]
+            total += 0 if what else start - end
+        self.project.write(f"{FOLDER}/{datetime.date.today():%Y-%m}", "".join(lines))
+        self.project.write(STOPWATCH, f"{total * 60:.1f} {state}\n")
+        return now
+
+    def day(self):
+        """[10, "core-java 20", 0]: the minutes of every burst, and of what if it isn't the question. The last one has just begun."""
+        clock = self.project.load("clockme.clock")
+        return [f"{burst.project} {minutes}" if burst.kind == "track" else minutes for burst in clock.read(clock.months())
+                for minutes in [clock.minutes((burst.end or time.time()) - burst.start)] if burst.end is None or burst.end - burst.start > 1]
+
+    def becomes(self, *day):
+        self.terminal.wait(lambda: self.day() == [*day], f"your day should have {day}, but it has {self.day()}")
+
+    def pause(self):
+        self.press("C-t")
+        self.see(r"\d paused$")
+
+    def test_you_forgot_to_pause_it(self):
+        for bursts, typed, less, day in (
+            ([(25, 5)], "5", "15m", [5, 0]),
+            ([(60, 50), (45, 20)], "15", "20m", [10, 5, 0]),
+            ([(60, 50), (45, 20)], "8", "27m", [8, 0]),  # none of the last burst counts, and not all of the first
+            ([(60, 50), (50, 40, "core-java"), (40, 10)], "12", "28m", [10, "core-java 10", 2, 0]),
+            ([(60, 50), (40, 10), (10, 2, "core-java")], "12", "28m", [10, 2, "core-java 8", 0]),
+            ([(300, 100)], "1:40:00", "1h 40m", [100, 0]),
+            ([(25, 5)], "20", None, [20, 0]),
+            ([(25, 5)], "21", None, [20, 1]),
+        ):
+            with self.subTest(bursts, typed=typed):
+                now = self.was_at_it(*bursts)
+                self.type(":echo ''")
+                self.gone("off your day too")
+                self.type(f":Time {typed}")
+                self.becomes(*day)
+                self.shows(typed[:-1] + r"\d" if ":" in typed else rf"{typed}:0\d")
+                if less:
+                    self.see(f"^{less} off your day too( |$)")
+                else:
+                    self.assertNotIn("off your day", self.terminal.screen())
+                clock = self.project.load("clockme.clock")
+                first = clock.read(clock.months())[0]
+                self.assertAlmostEqual(first.start, now - bursts[0][0] * 60, delta=0.01)  # the first minutes count, because you were at it then
+                self.pause()
+        self.quit()
+
+    def test_while_it_runs(self):
+        """You come back and it's still running. Later you think of another number."""
+        self.was_at_it((90, 80))
+        self.type(":Time 40")  # so it began half an hour ago
+        self.becomes(10, 30)
+        for typed, day in (("15", [10, 5, 0]), ("8", [8, 0]), ("20", [8, 12]), ("20", [8, 12]), ("9", [8, 1, 0])):
+            self.type(f":Time {typed}")
+            self.shows(rf"{typed}:0\d")
+            self.becomes(*day)
+            self.assertEqual(self.now.split("\t")[2], "two sum")  # for your prompt
+        self.pause()
+        self.assertIsNone(self.now)
+        self.assertAlmostEqual(float(self.project.read(STOPWATCH).split()[0]), 540, delta=8)
+        self.quit()
+
+    def test_other_days_stay_as_they_are(self):
+        yesterday = 30 * 60, 30 * 60 - 30
+        for bursts, state, typed, day in (
+            ([yesterday, (25, 5)], "paused", "35", [30, 5, 0]), ([yesterday, (25, 5)], "paused", "30", [30, 0]),
+            ([yesterday, (25, 5)], "paused", "5", [30, 5, 0]),  # that can only be about today
+            ([yesterday], "paused", "5", [30, 0]), ([yesterday], "paused", "40", [30, 10]),
+            ([yesterday, (25, 5)], "accepted", "35", [30, 5, 0]),  # you only saw it after submit
+            ([yesterday], "accepted", "10", [30, 10]), ([yesterday], "accepted", "40", [30, 40]),  # once more, and you forgot to start it
+        ):
+            with self.subTest(bursts, state=state, typed=typed):
+                self.was_at_it(*bursts, state=state)
+                self.type(f":Time {typed}")
+                self.becomes(*day)
+                self.shows(rf"{typed}:0\d")
+                self.pause()
+        self.quit()
+
+    def test_all_through_the_night(self):
+        """It's one burst, and it ended today."""
+        clock = self.project.load("clockme.clock")
+        began = clock.morning(clock.today()).timestamp()
+        minutes = int(time.time() - began) // 60
+        self.was_at_it((minutes + 10, minutes - 30))
+        self.type(":Time 5")
+        self.becomes(5, 0)
+        self.quit()
+
+    def test_what_the_stopwatch_does_not_count(self):
+        """Another question, one you started over, a line you deleted on the page, and minutes for which the clock had no room."""
+        other = "neetcode_250/m_05_linked_list/q_01_reverse_linked_list/stack/Solution"
+        self.was_at_it((60, 40), (30, 10))
+        file = self.project.path(f"{FOLDER}/{datetime.date.today():%Y-%m}")
+        for change, seconds, typed, day in ((lambda text: text.replace(QUESTION, other, 1), 1200, "5", [20, 5, 0]),
+                                            (lambda text: text, 1200.1, "5", [20, 5, 0]),  # it saves tenths of a second, and the clock more
+                                            (lambda text: text + f"{time.time():.3f}\tdrop\t{text.split()[6]}\n", 2400, "25", [20, 5]),
+                                            (lambda text: "".join(text.splitlines(True)[2:]), 2400, "5", [5, 0])):
+            with self.subTest(typed, day=day):
+                self.was_at_it((60, 40), (30, 10))
+                file.write_text(change(file.read_text()))
+                self.project.write(STOPWATCH, f"{seconds:.1f} paused\n")
+                self.type(f":Time {typed}")
+                self.becomes(*day)
+                self.pause()
+        self.quit()
+
+    def test_nvim_was_killed(self):
+        """It ended when it was last seen, and not even that long counts. Or it's in another nvim, where it still runs."""
+        for ago, message in ((3000, "15m"), (5, "1h 05m")):
+            with self.subTest(ago):
+                began = time.time() - 4200
+                self.project.write(f"{FOLDER}/{datetime.date.today():%Y-%m}", f"{began:.3f}\tsolve\t{QUESTION}\n")
+                self.project.write(STOPWATCH, f"{4200 - ago:.1f} running {time.time() - ago:.1f}\n")
+                self.type(":Time 5")
+                self.becomes(5, 0)
+                self.see(f"^{message} off your day too")
+                self.pause()
+        self.quit()
+
+    def test_starting_over(self):
+        """Did you work on it, and is this another go? Or weren't you at it at all? Only you know."""
+        for runs in (False, True):
+            for key, day in (("n", []), ("y", [20]), ("Escape", [20]), ("Enter", [20])):
+                with self.subTest(key, runs=runs):
+                    self.was_at_it((25, 5))
+                    if runs:
+                        self.press("C-t")
+                        self.shows(r"20:0\d")
+                    self.type(":Time 0")
+                    self.see(r"^Your day has 20m of this\. Do they count\?")
+                    self.press(key)
+                    self.gone("Do they count")
+                    self.see(r"  Ctrl\+T: start the clock$")
+                    self.assertEqual([burst for burst in self.day() if burst], day)  # what ran for a second doesn't matter
+                    self.assertEqual(self.project.read(STOPWATCH), "0.0 paused\n")
+                    self.assertIsNone(self.now)
+        self.quit()
+
+    def test_starting_over_without_a_question(self):
+        """There's nothing of today, or too little."""
+        for bursts, state, day in (([(30 * 60, 30 * 60 - 30)], "paused", [30]), ([(30 * 60, 30 * 60 - 30)], "accepted", [30]), ([(5, 4.6)], "paused", [0]),
+                                   ([(25, 5, "core-java")], "paused", ["core-java 20"])):
+            with self.subTest(bursts, state=state):
+                self.was_at_it(*bursts, state=state)
+                self.type(":Time 0")
+                self.type(":echo 'go on'")
+                self.see("^go on$")
+                self.assertEqual(self.day(), day)
+                self.assertEqual(self.project.read(STOPWATCH), "0.0 paused\n")
+        began = time.time() - 9000  # nvim was killed two hours ago, after 20 seconds
+        self.project.write(f"{FOLDER}/{datetime.date.today():%Y-%m}", f"{began:.3f}\tsolve\t{QUESTION}\n")
+        self.project.write(STOPWATCH, f"20.0 running {began + 20:.1f}\n")
+        self.type(":Time 0")
+        self.type(":echo 'and on'")
+        self.see("^and on$")
+        self.assertEqual(self.day(), [0])
+        self.was_at_it((25, 5))
+        self.project.write(STOPWATCH, "nonsense\n")  # then nobody knows what was on it
+        self.type(":Time 0")
+        self.type(":echo 'that too'")
+        self.see("^that too$")
+        self.assertEqual(self.day(), [20])
+        self.quit()
+
+    def test_it_stops_track_too(self):
+        """Both in one line, so that nvim doesn't wait for Enter."""
+        self.was_at_it((25, 5))
+        now = time.time()
+        with open(self.project.path(f"{FOLDER}/{datetime.date.today():%Y-%m}"), "a") as book:
+            book.write(f"{now - 240:.3f}\ttrack\tcore-java\tL28\n")
+        self.type(":Time 5")
+        self.see(r"^Stopped: core-java, L28\. 15m off your day too( |$)")
+        self.becomes(5, "core-java 4", 0)
+        self.assertNotIn("Press ENTER", self.terminal.screen())
+        self.quit()
+
+    def test_a_clock_that_cannot_be_written(self):
+        """The stopwatch itself goes on, and you hear that your day doesn't."""
+        self.was_at_it((25, 5))
+        file = self.project.path(f"{FOLDER}/{datetime.date.today():%Y-%m}")
+        before = file.read_text()
+        file.chmod(0o400)
+        self.type(":Time 5")
+        self.see("^The clock can't save this: ")
+        self.assertNotIn("off your day", self.terminal.screen())
+        self.assertEqual(file.read_text(), before)
+        self.shows(r"5:0\d")
+        self.type(":qa!")
+        self.back()
 
 
 class AfterABreak(Track):

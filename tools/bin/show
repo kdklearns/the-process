@@ -11,9 +11,9 @@ show                   pick from everything
 
 Pages are in journal/log, weeks and months in journal/report. show paints them from what Ctrl+T,
 track, run and submit wrote down, also for days you forgot. What you write in a page stays there.
-Your note and the complexity are in attempts.md too. Change them in one, and the other follows.
+Your note, the complexity and your time are in attempts.md too. Change them in one, and the
+other follows. So if a time is wrong, type over it. On the picture, e opens the exact ones.
 Open an older day again, and its page gets what came later, like another try.
-On the picture, e opens the exact times, for when one is wrong.
 """
 
 import datetime
@@ -74,10 +74,11 @@ def meant(words):
 
 def catch_up(now):
     """Paint the days with something new, and the reports they're in. So nothing depends on when you do this."""
-    bursts = clock.recent()
+    bursts = clock.recent(everything=True)
     if doubtful := clock.doubtful(bursts, now):
         if sys.stdin.isatty() and sys.stderr.isatty():
-            bursts = clock.settle(bursts, now)
+            clock.settle(bursts, now)
+            bursts = clock.recent(everything=True)
         else:
             say("\n".join(f"{b.label} was on the clock for {clock.spoken(clock.minutes((b.end or now) - b.start))}."
                           " Did you forget to stop it? In a terminal, show asks" for b in doubtful))
@@ -91,10 +92,11 @@ def catch_up(now):
         try:
             there = page.entries_of(day)
             if day == today or not new or page.merge(there, new) != there:
-                page.update(day, new)
+                page.update(day, page.on_clock(day, now) if notes.typed_on_page(day) else new)
         except page.Unreadable as error:
             page.complain(str(error))
     if today not in found and page.path_of(today).exists():
+        notes.typed_on_page(today)
         page.update(today, [])
     report.refresh()
 
@@ -113,12 +115,14 @@ def handed_in(since):
 
 
 def show_day(day, now):
+    if day != clock.today():  # which has just been painted
+        notes.typed_on_page(day)
     path, there = page.path_of(day), page.entries_of(day)
-    new = page.from_clock(clock.around(day), now).get(day, [])
+    new = page.on_clock(day, now)
     if not path.exists() or page.merge(there, new) != there:
         page.update(day, new)
         report.refresh()
-    elif day != clock.today():  # which has just been painted
+    elif day != clock.today():
         try:
             if page.fill_in(day, page.attempts_on(day)):
                 report.refresh()
@@ -213,10 +217,16 @@ def saved(now):
     files, before = {Path(path).resolve(): text for path, text in json.load(sys.stdin).items()}, {}
     problems = {attempts.path_of(problem): problem for problem, _ in attempts.files()}
     for path in sorted(files, key=lambda path: path in problems):
+        found = {}
         if path in problems:
-            found = notes.saved_attempts(problems[path], files[path])
-        else:
-            found = {day: notes.saved_page(day, files[path])} if (day := page.day_of(path)) else {}
+            old, new = ([line for line in text.split("\n") if line.startswith("|")] for text in (files[path], path.read_text(encoding="utf-8")))
+            days = times().saved_attempts(problems[path], files[path]) if old != new else ()
+            found = {day: {} for day in days} | notes.saved_attempts(problems[path], files[path])
+        elif day := page.day_of(path):
+            page.keep_times(day, files[path])
+            if page.times_in(page.lines_in(files[path])) != page.times_in(page.lines_of(day)):
+                times().typed_on_page(day, files[path])
+            found = {day: notes.saved_page(day, files[path])}
         for day, noted in found.items():
             titles = before.setdefault(day, {})
             for title, note in noted.items():
@@ -230,24 +240,27 @@ def saved(now):
     report.refresh()
 
 
+def times():
+    from clockme import times  # it takes as long to load as the rest, so only if you changed one
+    return times
+
+
 def repaint(day, was, now):
     """`was` is this page before you changed it, or None if you only changed an attempts.md"""
     if was is None:
-        page.update(day, []) if day == clock.today() else page.fill_in(day, page.attempts_on(day))
+        page.refresh(day)
         return
-    there = {entry.start for entry in page.entries_of(day)}  # stops here if there's a time that can't be right
+    there = page.entries_of(day)  # stops here if there's a time that can't be right
     try:
         before = page.entries_in(page.cut(was)[1], day)
     except page.Unreadable:
         before = None  # they were wrong, and that's what you've just corrected
-    gone = {entry.start for entry in before or []} - there  # a time that you took away doesn't come back
-    bursts = clock.around(day)
-    if dropped := [burst for burst in bursts if clock.local(burst.start).replace(microsecond=0) in gone]:
-        clock.add(*((now, "drop", burst.stamp) for burst in dropped))
-        bursts = [burst for burst in bursts if burst not in dropped]
-        if not clock.running(clock.recent()):
-            clock.tell_prompt()
-    page.update(day, page.from_clock(bursts, now).get(day, []), before)
+    first = page.merge(there if before is None else before, page.on_clock(day, now))
+    if before is not None:
+        page.tell_clock(day, before, there)  # what you took away doesn't come back
+    page.update(day, page.on_clock(day, now), before)
+    if before is not None and (after := page.entries_of(day)) != first:
+        times().page_changed(day, first, after)
 
 
 def main():

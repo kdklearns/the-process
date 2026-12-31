@@ -30,9 +30,9 @@ but edit files only when I ask.
   `track` and `show` are explained in `tools/README.md`.
 - `journal/` is my log: a page for each day, and reports per week and month. `show` paints
   them from the clock, `attempts.md` and git, so don't write those lines by hand. Everything
-  else on a page is mine. My notes and complexities are in `attempts.md` too, and `show` keeps
-  the two the same. Never make an older page again from scratch: it's often the only record of
-  that day.
+  else on a page is mine. My notes, complexities and times are in `attempts.md` too, and
+  `show` keeps the two the same. Never make an older page again from scratch: it's often the
+  only record of that day.
 - If you change anything in `tools/`, add a test for it and run `tools/test/check`.
   `tools/test/README.md` explains how, and "Test runs" below says how often.
 - Some modules have a `gotchas.md`, where I note things that caught me out. It's

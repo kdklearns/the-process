@@ -334,16 +334,22 @@ def change_complexity(problem, attempt, said):
     change(problem, [(attempt, changed)])
 
 
-def change(problem, changes):
-    """[(attempt, what makes new details of the old ones)]"""
+def change_times(problem, changes):
+    """[(attempt, how long it took you)], all in one go. See clockme/times.py"""
+    if changes:
+        change(problem, [(attempt, lambda _, text=text: text) for attempt, text in changes], "time")
+
+
+def change(problem, changes, part="details"):
+    """[(attempt, what makes a new one of the part it had)]"""
     with alone(problem.dir):
         above, below, attempts = load(problem)
-        before = [attempt.details for attempt in attempts]
+        before = [getattr(attempt, part) for attempt in attempts]
         for attempt, changed in changes if attempts else []:
             alike = [a for a in attempts if (a.when, a.what, a.code) == (attempt.when, attempt.what, attempt.code)]
             one = next((a for a in alike if a.number == attempt.number), (alike or attempts)[-1])
-            one.details = changed(one.details)
-        if [attempt.details for attempt in attempts] != before:
+            setattr(one, part, changed(getattr(one, part)))
+        if [getattr(attempt, part) for attempt in attempts] != before:
             save(problem, above, below, attempts)
 
 

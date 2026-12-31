@@ -42,7 +42,7 @@ def for_nvim(solution, problem):
     limit = {"limit": LIMITS[problem.difficulty] * 60} if problem else {}
     name = name_of(solution)
     return {"file": str(file_of(solution)), "blank": nc.is_starter(solution), **limit,
-            "folder": str(clock.FOLDER), "name": name, "label": clock.Burst(0, "solve", name, "").label,
+            "folder": str(clock.FOLDER), "night": clock.NIGHT, "name": name, "label": clock.Burst(0, "solve", name, "").label,
             "colour": projects.rgb(projects.load()[clock.MAIN])}
 
 
@@ -60,6 +60,23 @@ def read(solution):
         return 0
     ago = time.time() - float(written or 0)
     return float(seconds) + (ago if ago < STILL_RUNNING else 0)
+
+
+def look(solution):
+    """(the seconds in its file, the state, when that was), also once it's accepted. None if there's nothing to read"""
+    try:
+        found = STATE.fullmatch(file_of(solution).read_text(errors="replace"))
+    except OSError:
+        return None
+    return found and (float(found[1]), found[2] or "running", float(found[3] or time.time()))
+
+
+def correct(solution, seconds, state, when):
+    """You changed how long you've been at it, on a page or in attempts.md. If it's running in nvim, that sees this within a second."""
+    file = file_of(solution)
+    draft = file.with_name(file.name + ".corrected")  # never half a file
+    draft.write_text(f"{seconds:.1f} {state}" + (f" {when:.1f}\n" if state == "running" else "\n"))
+    draft.replace(file)
 
 
 def last_seen(burst):

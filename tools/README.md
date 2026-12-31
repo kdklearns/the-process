@@ -95,15 +95,15 @@ It saves every statement, picture and starter code, about 3 MB. From then on `ne
 | get a `submit` accepted | stops: `✓ 24:10` |
 | `revise` | is at 0:00, because every revision has its own time |
 | walk away | asks if that time counts, after 20 minutes without a key |
-| type `:Time 10` | goes on from 10 minutes, for when you forgot to start it. Your day gets them too |
-| type `:Time 0` | starts over |
+| type `:Time 10` | goes on from 10 minutes, for when you forgot to start or to pause it. Your day then has 10 too |
+| type `:Time 0` | starts over, and asks if your day keeps what it has |
 | start something with `track` | pauses, because there's one clock |
 
 **It turns red** after 15 minutes for Easy, 25 for Medium and 40 for Hard. You can change that at the top of `tools/lib/stopwatch.py`.
 
 **It never starts by itself.** On a blank file, `Ctrl+T: start the clock` reminds you.
 
-**Your times** are in `attempts.md`, next to every `run -l`, `run -c` and `submit`, with the bursts they came in: `45m 21s [15m, 20m, 10m]`. `stats all` shows how long each question took you, and then its revisions: `41m 10s → 12m 30s`.
+**Your times** are in `attempts.md`, next to every `run -l`, `run -c` and `submit`, with the bursts they came in: `45m 21s [15m, 20m, 10m]`. Is one wrong? Type over it, and your day follows. `stats all` shows how long each question took you, and then its revisions: `41m 10s → 12m 30s`.
 
 **In the terminal below**, `Ctrl+T` belongs to the shell. Go up with `Ctrl+/` first.
 
@@ -285,13 +285,14 @@ One clock for everything that isn't a question. Starting something stops whateve
 
 - **What you write in a page stays there.** `show` only changes its own lines: the total and picture at the top, the line under a heading, and the commits. The last commit is on top, as in `git log`.
 - **A note can wait until the evening.** Write it under the question. So can the complexity: type it where it says `T.C. ?`.
-- **The page and `attempts.md` say the same.** Change or delete your note or the complexity in one of them, and the other follows. If `show`, `stats` or `solve` opened it, that's right after `:w`. After a plain `nvim attempts.md`, or a change on GitHub, it's at your next `show` or `stats`, whatever you open with that.
+- **The page and `attempts.md` say the same.** Change or delete your note, the complexity or your time in one of them, and the other follows. So does the stopwatch. If `show`, `stats` or `solve` opened it, that's right after `:w`. After a plain `nvim attempts.md`, or a change on GitHub, it's at your next `show` or `stats`, whatever you open with that.
 - **Would something get lost?** Then you see both, and pick the one you keep.
 - **Something came later?** Open that day again, and it's on the page: a complexity, a commit, a submission on the website. What the page already said stays, even if your code has changed since.
-- **A time is wrong?** Press `e` on the picture for the exact times, which GitHub doesn't show. Correct or delete a line, and `:w` paints the page again.
+- **A time is wrong?** Type over it where you see it: `8m` instead of `23m`, on the page or in `attempts.md`. What's too much comes off your longest burst, because that's where you forgot to pause.
+- **Want it to the second?** Press `e` on the picture for the exact times, which GitHub doesn't show. Correct or delete a line, and `:w` does the rest.
 - **The time is red** when it's over the limit: `1h 15m of 25m`.
 - **`no time`** means that you handed something in without `Ctrl+T`.
-- **A day ends at 4 in the morning.** At 00:30, `show today` is still the day you worked on.
+- **A day ends at 4 in the morning.** At 00:30, `show today` is still the day you worked on. A commit stays on the day you first made it, also if you amend or rebase it later.
 - **All numbers add up.** Every burst is rounded to whole minutes, and every total is their sum, from the day to the month.
 
 ```text
@@ -384,7 +385,7 @@ tools/
     ├── editor.py     opens nvim. editor.lua does the layout and the terminal
     ├── java.py       compiling and running, also a revision in place of your solution
     ├── stopwatch.py  where your times are kept. stopwatch.lua shows them in nvim
-    ├── clockme/      track and show: the clock, the pages, your notes, the reports and their colours
+    ├── clockme/      track and show: the clock, the pages, your notes and times, the reports and their colours
     ├── neetcode/     the list, the saved cases, and fetching statements, pictures and starter code
     ├── leet/         running and submitting on LeetCode, the judge of run -c, and attempts.md
     └── debug/        the recorder and its screen
@@ -393,7 +394,7 @@ tools/
 - `neetcode/problems.tsv` is the list, in NeetCode's order. Statements come from `~/.local/share/the-process` if `download` put them there, else from LeetCode's public API. Pictures are converted for the terminal once, and kept in `~/.cache/nvim/problem-images`.
 - The stopwatch keeps a tiny file for each solution in `~/.config/the-process/stopwatch`. Only an open nvim counts, so nothing runs in the background.
 - The clock is a text file per month in `~/.config/the-process/clock`. Starting and stopping only add a line to it. So nothing runs in the background here either, and a crash can't undo anything. `clockme/clock.py` explains the lines.
-- `~/.config/the-process/notes.json` has what your pages and `attempts.md` said the last time, so `show` can tell which one you changed. `clockme/notes.py` explains it.
+- `~/.config/the-process/notes.json` has what your pages and `attempts.md` said the last time, so `show` can tell which one you changed. `clockme/notes.py` and `clockme/times.py` explain it.
 - `debug` uses the same interface as jdb and IntelliJ. It puts a breakpoint on every line and only reads memory, never calls your code.
 - `compile` does only the first of these two steps, into a folder it throws away. `run` does both:
 

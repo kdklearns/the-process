@@ -48,6 +48,20 @@ class WhatItMeans(Clock):
         self.book((100, "track", "a"), (9000, "track", "b"), (500, "stop", 100))
         self.assertEqual(self.bursts(), [(100, 500, "a"), (9000, None, "b")])
 
+    def test_what_it_said_before(self):
+        """A page can still have that, and then it has to follow."""
+        for lines, end, was in (
+            (((160, "stop", 100),), 160, []), (((160, "stop", 100), (150, "stop", 100)), 150, [160]),
+            (((160, "stop", 100), (150, "stop", 100), (155, "stop", 100), (150, "stop", 100), (120, "stop", 100)), 120, [160, 150]),
+            (((200, "track", "b"),), 200, []), (((200, "track", "b"), (150, "stop", 100)), 150, [200]),  # only the next one had ended it
+            (((200, "track", "b"), (200.01, "stop", 100)), 200, []), (((160, "stop", 100), (200, "track", "b"), (150, "stop", 100)), 150, [160]),
+            (((160, "stop", 100), (200, "track", "b"), (160, "stop", 100), (300, "sure", 100)), 160, []),
+        ):
+            with self.subTest(lines):
+                self.book((100, "track", "a"), *lines)
+                burst = self.clock.read(self.clock.months())[0]
+                self.assertEqual((burst.start, burst.end, burst.was), (100, end, was))
+
     def test_a_start_in_the_past(self):
         """track b since 14:10, while a has been running since 14:00"""
         self.book((100, "track", "a"), (150, "track", "b"))
@@ -230,22 +244,23 @@ class Days(Clock):
 
 
 class NvimReadsItTheSameWay(Clock):
-    """stopwatch.lua has to understand the files too. Here it gets a few hundred random ones."""
+    """stopwatch.lua has to understand the files too. Here it gets a thousand random ones, also with corrections."""
 
     def test_random_files(self):
         die, wanted, folder = dice(2), [], self.project.path("books")
-        for number in range(300):
-            lines, starts, now = [], [], 1000.0
-            for _ in range(die.randint(1, 10)):
+        for number in range(1000):
+            lines, starts, now = [], [], 10000.0
+            for _ in range(die.randint(1, 12)):
                 now += die.choice((0.5, 1, 50, 4000))
-                kind = die.choice(("track", "solve", "stop", "stop"))
-                if kind == "stop" and not starts:
+                kind = die.choice(("track", "solve", "stop", "stop", "stop", "drop"))
+                at = now - die.choice((0, 0, 0, 0, 30.25, 2000.125))  # since 14:10, or you say later when you stopped
+                if kind in ("stop", "drop") and not starts or kind in ("track", "solve") and at in starts:
                     continue
-                if kind == "stop":
-                    lines.append(f"{now:.3f}\tstop\t{die.choice(starts[-2:]):.3f}")
+                if kind in ("stop", "drop"):
+                    lines.append(f"{at:.3f}\t{kind}\t{die.choice(starts[-3:]):.3f}")
                 else:
-                    starts.append(now)
-                    lines.append(f"{now:.3f}\t{kind}\tthing {len(starts)}")
+                    starts.append(at)
+                    lines.append(f"{at:.3f}\t{kind}\tthing {len(starts)}")
             if not starts:
                 continue
             ours = die.choice(starts)
@@ -253,10 +268,9 @@ class NvimReadsItTheSameWay(Clock):
             for month, part in (("2026-10", lines[:split]), ("2026-11", lines[split:])):
                 self.project.write(f"books/{number}/{month}", "".join(line + "\n" for line in part))
             bursts = self.clock.read(sorted((folder / str(number)).iterdir()))
-            last, mine = bursts[-1], next((b for b in bursts if b.start == float(f"{ours:.3f}")), None)
-            before = [b.end for b in bursts[:-1]]
-            wanted.append((number, f"{ours:.3f}", f"{last.start:.3f} {last.end or -1:.3f} {max(before, default=0):.3f} "
-                                                  f"{(mine.end or -1) if mine else ours:.3f}"))
+            before = [b.end for b in bursts if b.start != starts[-1]]
+            wanted.append((number, f"{ours:.3f}", " ".join([*(f"{b.start:.3f}-{b.end or -1:.3f}" + " ours" * (b.start == ours) for b in bursts),
+                                                            f"free {max(before, default=0):.3f}"])))
         script = self.project.write("ask.lua", """
 local M = dofile(vim.env.LIB .. '/stopwatch.lua')
 local function inside(f, wanted)
@@ -266,18 +280,108 @@ local function inside(f, wanted)
   end
 end
 local look = inside(inside(M.toggle, 'start'), 'look')
-for line in io.lines(vim.env.ASK) do
-  local number, stamp = line:match('(%S+) (%S+)')
-  local last, free, ended = look({ folder = vim.env.BOOKS .. '/' .. number, stamp = stamp })
-  io.write(('%.3f %.3f %.3f %.3f\\n'):format(last.at, last.over or -1, free, ended or -1))
-end
+local _, problem = pcall(function()
+  for line in io.lines(vim.env.ASK) do
+    local number, stamp = line:match('(%S+) (%S+)')
+    local all, free, ours = look({ folder = vim.env.BOOKS .. '/' .. number, stamp = stamp })
+    for _, burst in ipairs(all) do
+      if not burst.dropped and (not burst.over or burst.over > burst.at) then
+        io.write(('%.3f-%.3f%s '):format(burst.at, burst.over or -1, burst == ours and ' ours' or ''))
+      end
+    end
+    io.write(('free %.3f\\n'):format(free))
+  end
+end)
+io.write(problem or '')
 vim.cmd('qa!')
 """)
         ask = self.project.write("ask", "".join(f"{number} {ours}\n" for number, ours, _ in wanted))
         answered = subprocess.run(["nvim", "--headless", "-u", "NONE", "-c", f"luafile {script}"], capture_output=True, text=True, timeout=60,
                                   env=self.project.env | {"LIB": str(self.project.root / "tools/lib"), "BOOKS": str(folder), "ASK": str(ask)})
-        answers = re.findall(r"-?\d+\.\d{3} -?\d+\.\d{3} -?\d+\.\d{3} -?\d+\.\d{3}", answered.stdout + answered.stderr)
-        self.assertEqual(len(answers), len(wanted), answered.stderr[-800:])
+        answers = (answered.stdout + answered.stderr).splitlines()
+        self.assertEqual(len(answers), len(wanted), "\n".join(answers[-5:]))
         for (number, ours, expected), answer in zip(wanted, answers):
             files = "\n".join(f.read_text() for f in sorted((folder / str(number)).iterdir()))
-            self.assertEqual(answer, expected, f"last, its end, the end before, ours ({ours})\n{files}")
+            self.assertEqual(answer, expected, f"every burst, which one is ours ({ours}), and until when the clock was taken before the last one\n{files}")
+
+
+class WhatYouSayWithTime(Clock):
+    """:Time 5 says how long you've been at it. Here for a thousand random days, and test_track.py has the ones you'd recognize."""
+
+    def test_random_days(self):
+        die, now, cases, folder = dice(7), time.time(), [], self.project.path("books")
+        for number in range(1000):
+            bursts, at = [], now - die.choice((3, 11, 40)) * 3600  # today began 12 to 13 hours ago
+            while at < now - 60 and len(bursts) < 9:
+                end = min(now - 1, at + die.choice((0.4, 30, 600, 1800, 7200)))
+                bursts.append((round(at, 3), round(end, 3), "solve" if die.random() < .7 else "track", die.choice(("mine", "mine", "other"))))
+                at = end + die.choice((0.01, 5, 900, 9000, 30000))
+            mine = [end - start for start, end, *what in bursts if what == ["solve", "mine"]]
+            so_far = die.choice((sum(mine), sum(mine), sum(mine), sum(mine[1:]), sum(mine) + 700))  # you started over, or the clock has less
+            seconds = die.choice((0, 7, 300, 900, 3600, int(so_far), int(so_far) + 400, int(sum(mine[:1]))))
+            self.project.write(f"books/{number}/{datetime.date.today():%Y-%m}", "".join(
+                f"{start:.3f}\t{kind}\t{what}\n{end:.3f}\tstop\t{start:.3f}\n" for start, end, kind, what in bursts))
+            cases.append((number, bursts, so_far, die.random() < .3, seconds))
+        script = self.project.write("ask.lua", """
+local M = dofile(vim.env.LIB .. '/stopwatch.lua')
+local function inside(f, wanted)
+  for i = 1, 60 do
+    local name, value = debug.getupvalue(f, i)
+    if name == wanted then return value end
+  end
+end
+local start = inside(M.toggle, 'start')
+local look, correct = inside(start, 'look'), inside(start, 'correct')
+local _, problem = pcall(function()
+  for line in io.lines(vim.env.ASK) do
+    local number, so_far, accepted, seconds = line:match('(%S+) (%S+) (%S+) (%S+)')
+    local clock = { folder = vim.env.BOOKS .. '/' .. number, name = 'mine', night = tonumber(vim.env.NIGHT) }
+    local more, lines, less = correct(clock, look(clock), tonumber(so_far), accepted == 'True', tonumber(seconds))
+    io.write(('%.3f %.3f %s\\n'):format(more, less, (lines:gsub('\\t', ' '):gsub('\\n', ' '))))
+  end
+end)
+io.write(problem or '')
+vim.cmd('qa!')
+""")
+        ask = self.project.write("ask", "".join(f"{number} {so_far:.1f} {accepted} {seconds}\n" for number, _, so_far, accepted, seconds in cases))
+        night = (datetime.datetime.now().hour - 12) % 24
+        answered = subprocess.run(["nvim", "--headless", "-u", "NONE", "-c", f"luafile {script}"], capture_output=True, text=True, timeout=60,
+                                  env=self.project.env | {"LIB": str(self.project.root / "tools/lib"), "BOOKS": str(folder), "ASK": str(ask), "NIGHT": str(night)})
+        answers = (answered.stdout + answered.stderr).splitlines()
+        self.assertEqual(len(answers), len(cases), "\n".join(answers[-5:]))
+        morning = datetime.datetime.now().replace(minute=0, second=0, microsecond=0, hour=night)
+        morning = (morning - datetime.timedelta(days=morning > datetime.datetime.now())).timestamp()
+        shorter = longer = 0
+        for (number, bursts, so_far, accepted, seconds), answer in zip(cases, answers):
+            with self.subTest(number, bursts=bursts, so_far=so_far, accepted=accepted, seconds=seconds, answer=answer):
+                more, less, *stops = answer.split()
+                more, less = float(more), float(less)
+                ends = {start: end for start, end, *_ in bursts}
+                stops = {float(start): float(end) for end, _, start in zip(*[iter(stops)] * 3)}
+
+                left, counted = round(so_far, 1), {}  # what the stopwatch counts, from the last burst back
+                for start, end, *what in reversed(bursts):
+                    if what == ["solve", "mine"] and left > 0:
+                        counted[start] = min(end - start, left)
+                        left -= counted[start]
+                today = {start: length for start, length in counted.items() if ends[start] > morning}
+                earlier = 0 if accepted and not today else sum(counted.values()) - sum(today.values())
+                has = sum(today.values())
+                wanted = max(0, seconds - earlier) if seconds > earlier - 60 else min(seconds, has)
+
+                self.assertLessEqual(stops.keys(), today.keys())  # nothing else, and no other day
+                took = sum(ends[start] - end for start, end in stops.items())
+                if has - wanted >= 1.01:
+                    self.assertAlmostEqual(has - took, wanted, delta=1.01)
+                    self.assertAlmostEqual(took, less, delta=1.01)
+                    self.assertEqual(more, 0)
+                    shorter += 1
+                elif has - wanted < .99:
+                    self.assertEqual((stops, less), ({}, 0))
+                    self.assertAlmostEqual(more, max(0, wanted - has), delta=.01)
+                    longer += more > 0
+                for start, end in stops.items():
+                    self.assertTrue(start <= end < ends[start])
+                    later = [one for one in today if one > start and today[one] > 1.01]
+                    self.assertTrue(all(ends[one] - stops[one] >= today[one] - .01 for one in later))  # it goes off the end
+        self.assertGreater(min(shorter, longer), 150)

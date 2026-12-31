@@ -23,6 +23,7 @@ You get one line per file, and for each failure what was expected and what was o
 | `test_track.py` | `track`, the one clock it shares with `Ctrl+T`, and your prompt |
 | `test_show.py` | the page of a day: that it's right, that what you write in it stays, and that an older one only gets what came later |
 | `test_notes.py` | your notes and complexities: that the page and `attempts.md` say the same, whichever one you change, and that none gets lost |
+| `test_times.py` | how long it took: that the page, `attempts.md` and the stopwatch say the same, whichever one you change. Also on random days |
 | `test_report.py` | weeks and months, and that every number adds up |
 | `test_new_questions.py` | `next`, `revise`, `solve -n`, `flyto -n`, and the files they make |
 | `test_compile_and_run.py` | `compile`, `run` and `run -r` |

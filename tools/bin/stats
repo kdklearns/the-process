@@ -9,7 +9,8 @@ stats <module>, all    pick from a list. Its first line adds them all up: your t
   stats two sum        stats 42        stats sliding window        stats all | less
 
 Submissions from the website are added by themselves. What you write under an attempt
-is on the page of that day too. Change it in one of them, and the other follows.
+is on the page of that day too, and so is your time. Change them in one, and the other
+follows.
 """
 
 import re

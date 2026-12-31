@@ -1,5 +1,6 @@
 """show: the page of a day, that it's right and that what you write in it stays. Weeks and months: test_report.py."""
 
+import dataclasses
 import datetime
 import difflib
 import itertools
@@ -525,6 +526,71 @@ class TheExactTimes(Show):
         self.assertEqual(sit_down_at("server"), times["mac"] + times["server"])
         self.assertEqual(self.page(), both)
 
+    def test_a_time_you_corrected_with_time(self):
+        """:Time in nvim writes another stop. The page follows, also if it was painted before that, on that day or later."""
+        now, later = "2026-11-13 22:55", "2026-11-15 12:00"
+        lines = ("11:37:47", "solve", QUESTION), ("11:57:39", "stop", "11:37:47"), ("12:00:32", "solve", QUESTION), ("12:03:59", "stop", "12:00:32")
+        times = [f"11:37:47  {end}  solve  {QUESTION}" for end in ("11:57:39", "11:42:47")]
+        last = f"12:00:32  12:03:59  solve  {QUESTION}"
+        for painted in (None, now, later):
+            for moment, command in ((now, "show today"), (later, "show 13 nov"), (later, "show today; show 13 nov"), (later, "show week; show 13 nov")):
+                with self.subTest(command, painted=painted):
+                    self.project.path(PAGE).unlink(missing_ok=True)
+                    self.book(*lines)
+                    if painted:
+                        self.project.set_time(painted)
+                        self.says("show 13 nov", "**23m** between 11:37 and 12:03", "Easy · not submitted · 23m of 15m [20m, 3m]", code=0)
+                        self.project.replace(PAGE, "[20m, 3m]", "[20m, 3m]\n> mine")
+                    self.book(*lines, ("11:42:47", "stop", "11:37:47"))
+                    self.project.set_time(moment)
+                    self.says(command, "**8m** between 11:37 and 12:03", "Easy · not submitted · 8m of 15m [5m, 3m]\n" + "> mine\n" * bool(painted))
+                    self.assertEqual(self.times(), [times[1], last])
+                    self.says("show week; show month")
+                    for report in self.project.path("journal/report").rglob("*NOV_2026.md"):
+                        self.assertIn("**8m** on 1 day", report.read_text())
+                    self.book(*lines, ("11:42:47", "stop", "11:37:47"), ("11:37:47", "stop", "11:37:47"))  # no, nothing at all
+                    self.says(command, "**3m** between 12:00 and 12:03", "Easy · not submitted · 3m of 15m\n")
+                    self.assertEqual(self.times(), [last])
+
+    def test_you_do_not_agree_with_time(self):
+        """What you type on the page yourself counts, also if it's exactly what the clock said before. Like with u, after :w."""
+        lines = ("11:37:47", "solve", QUESTION), ("11:57:39", "stop", "11:37:47"), ("11:42:47", "stop", "11:37:47")
+        self.project.path(PAGE).unlink()
+        self.book(*lines[:2])
+        self.says("show today", "**20m**", code=0)
+        opened = self.page()
+        self.book(*lines)
+        self.saved(opened)  # :w on a page that was still open, without changing anything
+        self.assertIn("**5m** between 11:37 and 11:42\n", self.page())
+        saved = self.page()
+        self.project.write(PAGE, opened)
+        self.saved(saved)
+        for command in ("show today", "show week", "show today"):
+            self.assertIn("**20m** between 11:37 and 11:57\n", self.page())
+            self.says(command, code=0)
+        self.project.replace(PAGE, "11:57:39", "11:50:00")
+        self.saved(opened)
+        self.assertIn("**12m** between 11:37 and 11:50\n", self.page())
+
+    def test_corrected_around_four_in_the_morning(self):
+        """One burst, on two pages. Each of them follows."""
+        next_page = PAGE.replace("13th", "14th")
+        lines = ("2026-11-14 03:50", "track", "core-java\tL30"), ("2026-11-14 04:30", "stop", "2026-11-14 03:50")
+        for stop, days in (("03:55", ("5m", None)), ("04:10", ("10m", "10m"))):
+            with self.subTest(stop):
+                for page in (PAGE, next_page):
+                    self.project.path(page).unlink(missing_ok=True)
+                self.book(*lines)
+                self.project.set_time("2026-11-14 12:00")
+                self.says("show 13 nov; show today", "**10m** between 03:50 and 04:00", "**30m** between 04:00 and 04:30", code=0)
+                self.book(*lines, (f"2026-11-14 {stop}", "stop", "2026-11-14 03:50"))
+                self.says("show today; show 13 nov")
+                for page, said in zip((PAGE, next_page), days):
+                    if said:
+                        self.assertIn(f"**{said}** between", self.page(page))
+                    else:
+                        self.assertEqual((self.times(page), "L30" in self.page(page)), ([], False))
+
     def test_a_page_that_git_threw_away(self):
         """What's on the clock comes back."""
         before = self.page()
@@ -535,15 +601,16 @@ class TheExactTimes(Show):
         self.says("show today", "**2h 00m**", code=0)
 
     def test_merging(self):
-        """(on the page, on the clock, what it becomes). A letter for what you did, in hours, and + is still going on"""
+        """(on the page, on the clock, what it becomes). A letter for what you did, in hours. + is still going on, and ! is what the clock
+        said before you corrected it"""
         page = self.project.load("clockme.page")
 
         def entries(text):
             found = []
             for part in text.split():
-                what, start, end = re.fullmatch(r"([a-z])([\d.]+)-([\d.]+)\+?", part).groups()
+                what, start, end = re.fullmatch(r"([a-z])([\d.]+)-([\d.]+)[+!]?", part).groups()
                 at = [datetime.datetime(2026, 11, 13) + datetime.timedelta(hours=float(hour)) for hour in (start, end)]
-                found.append(page.Entry(*at, "track", what, part.endswith("+")))
+                found.append(page.Entry(*at, "track", what, part.endswith("+"), part.endswith("!")))
             return found
         for there, new, becomes in (
             ("", "a9-10", "a9-10"), ("a9-10", "", "a9-10"), ("a9-10", "a9-10 b11-12", "a9-10 b11-12"),
@@ -552,6 +619,11 @@ class TheExactTimes(Show):
             ("a9-11.5", "a9-11 b11-12", "a9-11.5 b11.5-12"), ("a9-11", "b10-10.5", "a9-11"), ("a10-11", "b9-12", "b9-10 a10-11"),
             ("a9-10 c12-13", "b9.5-12.5", "a9-10 b10-12 c12-13"), ("b11-12", "a9-10 b11-12 a13-14", "a9-10 b11-12 a13-14"),
             ("a9-11.3", "a9-11 a11.2-12", "a9-11.3 a11.3-12"),
+            ("a9-10", "a9-10! a9-9.5", "a9-9.5"), ("a9-9.5", "a9-10! a9-9.5", "a9-9.5"), ("", "a9-10! a9-9.5", "a9-9.5"), ("a9-10", "a9-10!", ""),
+            ("a9-10 b10-11", "a9-10! a9-9.5 b10-11", "a9-9.5 b10-11"), ("a9-9.8", "a9-10! a9-9.8! a9-9.5", "a9-9.5"),
+            ("a9-9.7", "a9-10! a9-9.5", "a9-9.7"), ("a9.1-10", "a9-10! a9-9.5", "a9.1-10"),  # you corrected that yourself
+            ("a9-9.9+", "a9-10! a9-9.5", "a9-9.5"), ("a9-9.9+", "a9-10!", ""), ("b9-9.9+", "a10-11!", "b9-9.9+"),
+            ("c8-9 a9-10 b11-12", "a9-10! a9-9.5 d9.6-12", "c8-9 a9-9.5 d9.6-11 b11-12"),
         ):
             with self.subTest(f"{there} + {new}"):
                 self.assertEqual(page.merge(entries(there), entries(new)), entries(becomes))
@@ -578,6 +650,20 @@ class TheExactTimes(Show):
             for entry in there:
                 self.assertTrue(entry.goes_on or entry in merged)
             self.assertEqual(page.merge(merged, new), merged)
+
+            # Now you say with :Time that some of it was shorter, or nothing at all. It's the same as if the clock had said so from the start.
+            corrected, before = [], []
+            for entry in new:
+                if entry.goes_on or die.random() < .5:
+                    corrected.append(entry)
+                    continue
+                before.append(dataclasses.replace(entry, old=True))
+                if die.random() < .7:
+                    corrected.append(dataclasses.replace(entry, end=entry.start + (entry.end - entry.start) * die.choice((.1, .5, .9))))
+            painted = page.merge([], new)
+            self.assertEqual(page.merge(painted, before + corrected), page.merge([], corrected))
+            for entry in page.merge(merged, before + corrected):
+                self.assertFalse(entry.old)
 
 
 class AnOlderDay(Show):
@@ -835,6 +921,7 @@ class AnOlderDay(Show):
         page, die, count = self.project.load("clockme.page"), dice(13), itertools.count(1)
         original, foreign = page.entries_in(page.cut(self.page())[1], DAY), "- `1234567` from core-java {}"
         folder, away = self.project.path(TWO_SUM), self.project.path("away")
+        morning = int(self.project.load("clockme.clock").morning(DAY).timestamp())
         log, dates = [], {}  # [(number, date, words)] as git log says them, the last one first. And the dates of all the numbers that git knows
 
         def git(what, *arguments):
@@ -844,7 +931,7 @@ class AnOlderDay(Show):
 
         def commit(date=None, words="solve(x): q{}"):
             number = f"{next(count):07x}"
-            dates[number] = date or number
+            dates[number] = date or f"{morning + int(number, 16)}"  # git dates it in seconds
             return number, dates[number], words.format(number)
 
         def complexity():
@@ -1036,8 +1123,8 @@ class Commits(Show):
     WAYS = (("2026-11-13 22:55", "show today"), ("2026-12-24 20:00", "show 13 nov"), ("2026-11-13 22:55", ":w"), ("2026-12-24 20:00", ":w"))
 
     def git(self, *arguments, at="2026-11-13 21:00"):
-        done = subprocess.run(["git", "-C", self.project.root, "-c", "user.name=x", "-c", "user.email=x@x", *arguments], capture_output=True, text=True,
-                              env=self.project.env | {"GIT_AUTHOR_DATE": at, "GIT_COMMITTER_DATE": at})
+        dates = {"GIT_AUTHOR_DATE": at, "GIT_COMMITTER_DATE": at} if at else {"GIT_COMMITTER_DATE": "2026-11-14 11:00"}  # that's what git does by itself
+        done = subprocess.run(["git", "-C", self.project.root, "-c", "user.name=x", "-c", "user.email=x@x", *arguments], capture_output=True, text=True, env=self.project.env | dates)
         self.assertEqual(done.returncode, 0, done.stderr)
         return done.stdout.strip()
 
@@ -1269,6 +1356,31 @@ class Commits(Show):
         for page in (before, before[::-1], [before[1], before[2], before[0]]):
             self.become(page, after[::-1])
 
+    def test_you_change_it_the_next_day(self):
+        """Late at night you made two commits, and after you got up you amended the last one and rebased the other, as git pull does. git
+        dates them anew, but it still knows when you first made them. So they stay on the page of that night, once."""
+        NEXT = PAGE.replace("13th", "14th")
+        self.commit("solve(x): the evening", "b", at="2026-11-13 22:00")
+        first = self.git("rev-parse", "HEAD")
+        self.commit("solve(x): past midnight", "c", at="2026-11-14 00:30")
+        self.commit("solve(x): almost four", "d", at="2026-11-14 03:59:59")
+        self.project.set_time("2026-11-14 03:59:59")
+        self.says("show today", code=0)
+        self.assertEqual([line.partition(": ")[2] for line in self.lines()], ["almost four", "past midnight", "the evening"])
+        before = self.lines()
+
+        self.git("commit", "--amend", "-q", "--no-edit", at=None)
+        self.git("rebase", "-q", "--force-rebase", first, at=None)
+        self.commit("solve(x): at four", "e", at="2026-11-14 04:00")
+        self.book(("2026-11-14 09:00", "track", "core-java\tL28"), ("2026-11-14 10:00", "stop", "2026-11-14 09:00"))
+        self.project.set_time("2026-11-14 12:00")
+        self.says("show today", code=0)
+        self.assertEqual(re.findall(r"^- `\w+` solve\(x\): (.*)", self.page(NEXT), re.M), ["at four"])
+        self.says("show 13 nov", code=0)
+        now = self.git("log", "--format=- `%h` %s", "-3", "--skip=1").split("\n")
+        self.assertEqual(self.lines(), now)
+        self.assertEqual([one == other for one, other in zip(before, now)], [False, False, True])  # their numbers did change
+
     def test_you_commit_at_the_same_moment(self):
         """In another terminal, between two questions that show asks git. Then the page is right the next time."""
         page = self.project.load("clockme.page")
@@ -1329,11 +1441,13 @@ class Commits(Show):
         """Hundreds of pages with commits from everywhere, and your words between them. Here git log is made up, so it's fast."""
         page, die, count = self.project.load("clockme.page"), dice(41), itertools.count(1)
         words = lambda: die.choice(("", ", finally! {}", "\n  - under it {}", "\n\t{}\n    {}")).replace("{}", f"{next(count)}")
+        morning = int(self.project.load("clockme.clock").morning(DAY).timestamp())
+        made = lambda number: morning + 60 * (9 - log.index(number)) + 86400 * (number not in day)  # that day, or the next one
 
         def git(what, *arguments):
             if "--ignore-missing" in arguments:
-                return subprocess.CompletedProcess(arguments, 0, "".join(f"{was} date of {number}\n" for number, was in amended.items()), "")
-            return subprocess.CompletedProcess(arguments, 0, {"log": "".join(f"{number[:7]}\tdate of {number}\tq{number}\n" for number in day),
+                return subprocess.CompletedProcess(arguments, 0, "".join(f"{was} {made(number)}\n" for number, was in amended.items()), "")
+            return subprocess.CompletedProcess(arguments, 0, {"log": "".join(f"{number[:7]}\t{made(number)}\tq{number}\n" for number in log),
                                                               "rev-list": "".join(f"{number}\n" for number in log)}[what], "")
         page.git = git
         for round_ in range(600):
@@ -1690,6 +1804,42 @@ class OneDay(Show):
         self.type(":qa!")
         self.back()
 
+    def test_you_forgot_to_pause_it(self):
+        """The morning of 31 December 2026: 20 minutes on the clock, and 5 of them were real. attempts.md got that, and the page didn't."""
+        self.project.path("python/ahead").unlink()
+        self.project.sign_in()
+        hour = (datetime.datetime.now().hour - 12) % 24  # today began half a day ago, whenever you run this
+        self.project.replace("tools/lib/clockme/clock.py", "NIGHT = 4 ", f"NIGHT = {hour} ")
+        began = time.time() - 1371
+        self.project.write(f"{FOLDER}/{datetime.date.today():%Y-%m}", f"{began:.3f}\tsolve\t{QUESTION}\n{began + 1191.4:.3f}\tstop\t{began:.3f}\n")
+        self.project.write(f"home/.config/the-process/stopwatch/{QUESTION.replace('/', '.')}", "1191.4 paused\n")
+        self.assertIn("**20m** between", self.says("show today", code=0))  # and you've already looked at your day
+        self.command("solve two sum")
+        self.cursor_in("Solution.java")
+        self.see(r"  19:51 paused$")
+        self.type(":Time 5")
+        self.see("^15m off your day too")
+        self.see(r"  5:0\d$")
+        self.press("C-_")
+        self.cursor_in("terminal")
+        self.type("clear; submit")
+        self.see("^A note for this one\\? Enter skips it:")
+        self.type("with my eyes closed")
+        self.see(r"  ✓ 5:\d\d$")
+        self.type(":qa!", enter=False)
+        self.press("C-u")
+        self.type("clear; show today | cat")
+        self.see(r"^Easy · ✓ 1 try · 5m of 15m · ")
+        (path,) = self.project.path(LOG).rglob("*.md")
+        text = path.read_text()
+        self.assertRegex(text, r"\*\*5m\*\* between \d\d:\d\d and \d\d:\d\d\n")
+        self.assertRegex(self.project.read(f"{TWO_SUM}/attempts.md"), r"\| ✓ Accepted +\| 66/66 \| 5m \d\ds +\|")
+        for file in (path, self.project.path(f"{TWO_SUM}/attempts.md")):
+            self.assertIn("> with my eyes closed\n", file.read_text())
+        self.press("C-_")
+        self.type(":qa!")
+        self.back()
+
     def test_submitting_with_the_page_above(self):
         """The page changes while it's open, and nvim shows that without a word."""
         self.project.path("python/ahead").unlink()
@@ -1744,6 +1894,16 @@ class YouForgotToStop(Show):
     def test_nobody_is_there_to_ask(self):
         self.book(("10:02", "track", "core-java\tL28"))
         self.says("show week", "core-java · L28 was on the clock for 12h 53m. Did you forget to stop it? In a terminal, show asks", code=0)
+
+        # The page has all of it now, and something else began. Your answer still counts.
+        self.book(("10:02", "track", "core-java\tL28"), ("22:55", "track", "core-java\tL29"), ("22:58", "stop", "22:55"))
+        self.project.set_time("2026-11-13 23:10")
+        self.says("show today", "**12h 56m** between 10:02 and 22:58", code=0)
+        self.command("show week")
+        self.see("When did you really stop")
+        self.type("11:02")
+        self.assertIn("1h 03m on 1 day", self.back())
+        self.assertIn("**1h 03m** between 10:02 and 22:58", self.page())
 
 
 class Pickers(Show):

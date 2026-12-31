@@ -20,6 +20,7 @@ import json
 import os
 import re
 import subprocess
+import time
 from collections import Counter
 from dataclasses import dataclass, field
 
@@ -36,6 +37,7 @@ LOG = ROOT / "journal/log"
 SEEN = SETTINGS / "notes.json"  # what you had written about each question when show was last done with it
 MONTHS = "JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split()
 COMMENT = "<!-- clock: the exact times. Change one here if it's wrong, and show does the rest."
+CLOCKED = re.compile(r"^<!-- clock\b[^\n]*\n(.*?)^-->[ \t]*(?:\n|\Z)", re.M | re.S)
 ENTRY = re.compile(r"(\d?\d:\d\d(?::\d\d)?)\s+(\d?\d:\d\d(?::\d\d)?)(\+?)\s+(solve|track)\s+(\S+)(?:\s+(\S.*?))?\s*")
 HEADING = re.compile(r"(#{1,3}) +(.*\S)")
 QUARTER = datetime.timedelta(minutes=15)
@@ -46,9 +48,11 @@ BURSTS = r"(?: \[\d+m(?:, \d+m)+\])?"
 TOTAL = re.compile(rf"\*\*{SPENT}\*\* (?:between \d\d:\d\d and \d\d:\d\d|on the clock)")
 ROW = re.compile(rf"\S+  {SPENT}  \d+%")  # of a project, in the picture
 LANE = re.compile(r"([·▐▌█]+) +((?:\d+h )?\d+m)$")  # of something you did, without its name
-SOLVED = re.compile(r"(?:Easy|Medium|Hard) · (?:(?P<mark>[✓✗]) (?P<tries>\d+) tr(?:y|ies)|not submitted) · "
-                    rf"(?P<time>{SPENT}(?: of (?P<limit>\d+m))?{BURSTS})(?: · (?P<complexity>.+))?")
+SOLVED = re.compile(r"(?:Easy|Medium|Hard) · (?:(?P<mark>[✓✗]) (?P<tries>\d+) tr(?:y|ies)|not submitted) · (?P<time>(?P<spent>\d[^·\[\]]*?|no time)"
+                    r"(?: of (?P<limit>\d+m))?(?P<bursts> *\[[^·\[\]]*\])?)(?: · (?P<complexity>.+))?")  # you can change the time and the complexity
 TRACKED = re.compile(rf"{SPENT}{BURSTS}")
+OUR_TIME = re.compile(r"(?:(?:\d+h )?(?:\d+m ?)?(?:\d+s)?(?: ?\[\d+m(?:, \d+m)*\])?)")  # in attempts.md
+MAYBE_TIME = re.compile(r"(?:\d[^·\[\]]*?|no time)(?: *\[[^·\[\]]*\])?")  # and here you can too
 COUNTED = r"([A-Z0-9][\w ]*): \d+ (?:question|revision)s?(?:, \d+ (?:solution|revision)s?)*"
 COMMIT = re.compile(r"- `([0-9a-f]{7,40})` ")
 CONFLICT = re.compile(r"^<{7} .*?^={7}\n.*?^>{7} ", re.M | re.S)  # from git: two pages in one
@@ -63,6 +67,7 @@ class Entry:
     kind: str  # solve or track, as on the clock
     what: str
     goes_on: bool = False  # it was still on the clock when this was written
+    old: bool = False  # the clock said this, until you corrected it. Never on a page
 
     @property
     def minutes(self):
@@ -167,11 +172,19 @@ def split(text):
 
 def cut(text):
     """(the page without the comment, the lines in the comment)"""
-    found = re.search(r"^<!-- clock\b[^\n]*\n(.*?)^-->[ \t]*(?:\n|\Z)", text, re.M | re.S)
+    found = CLOCKED.search(text)
     if not found:
         return text, []
     after = text[found.end():].strip("\n")  # what you typed below it belongs to the page
     return text[:found.start()].rstrip("\n") + "\n" + (f"\n{after}\n" if after else ""), found[1].split("\n")
+
+
+def keep_times(day, was):
+    """The comment with the exact times is gone, and it was there on `was`, the page before you changed it. You hardly see it, so nobody
+    means to take away all of it: then it comes back. What you can do is delete its lines."""
+    text = text_of(day)
+    if (found := CLOCKED.search(was)) and not CLOCKED.search(text) and not CONFLICT.search(text):
+        write(path_of(day), f"{text.rstrip()}\n\n{found[0].rstrip()}\n")
 
 
 def times_on(text, day):
@@ -229,30 +242,43 @@ def entries_of(day):
 
 
 def from_clock(bursts, now):
-    """{day: its entries}. What goes on after 4 in the morning is split, so a day never has more than 24 hours."""
+    """{day: its entries}, and the old ones that you corrected. What goes on after 4 in the morning is split, so a day never has more
+    than 24 hours."""
     found = {}
     for burst in bursts:
-        goes_on = burst.end is None
-        end = clock.local(burst.end or (clock.last_seen(burst) or now)).replace(microsecond=0)
-        start = clock.local(burst.start).replace(microsecond=0)
-        while start < end:
-            day = clock.day_of(start)
-            night = clock.morning(day) + datetime.timedelta(days=1)
-            found.setdefault(day, []).append(Entry(start, min(end, night), burst.kind, burst.what, goes_on and end <= night))
-            start = night
+        for moment in [*burst.was, None]:
+            end = clock.local(moment or burst.end or clock.last_seen(burst) or now).replace(microsecond=0)
+            start = clock.local(burst.start).replace(microsecond=0)
+            while start < end:
+                day = clock.day_of(start)
+                night = clock.morning(day) + datetime.timedelta(days=1)
+                found.setdefault(day, []).append(Entry(start, min(end, night), burst.kind, burst.what, burst.end is None and end <= night, bool(moment)))
+                start = night
     return found
 
 
+def on_clock(day, now):
+    """What the clock says about one day"""
+    return from_clock(clock.around(day), now).get(day, [])
+
+
 def merge(page, new):
-    """What's on the page counts. The clock adds what isn't there yet, and the end of what was still going on."""
-    kept = [entry for entry in page if not entry.goes_on]
+    """What's on the page counts, unless it's only there because the clock said so before you corrected that. The clock adds what isn't
+    there yet, and the end of what was still going on."""
+    old, new = [entry for entry in new if entry.old], [entry for entry in new if not entry.old]
+    kept = [entry for entry in page if not entry.goes_on and not any(is_from(entry, other) for other in old)]
     for entry in new:
         if not any(same(entry, other) for other in kept):
             kept = sorted([*kept, *filter(None, [fit_in(entry, kept)])], key=lambda one: one.start)
     for entry in page:  # what was going on on another computer. This clock can't say how it ended
-        if entry.goes_on and not any(overlap(entry, other) for other in kept):
+        if entry.goes_on and not any(overlap(entry, other) for other in [*kept, *old]):
             kept.append(entry)
     return sorted(kept, key=lambda entry: entry.start)
+
+
+def is_from(entry, old):
+    """Did you leave this line of a page as the clock had it?"""
+    return (entry.start, entry.end, entry.what) == (old.start, old.end, old.what)
 
 
 def overlap(one, other):
@@ -312,8 +338,9 @@ def at_work_on(things, when):
     return things[max(began)[1]] if began else next(iter(things), None)
 
 
-def things_of(day, entries, made_today):
-    """Everything you did, in the order in which you began it. Also questions you never put on the clock."""
+def things_of(day, entries, made_today, everything=False):
+    """Everything you did, in the order in which you began it. Also questions you never put on the clock. With `everything` also what
+    took less than half a minute, which isn't on the page."""
     found = {}
     for entry in entries:
         if (entry.kind, entry.what) in found:
@@ -347,7 +374,7 @@ def things_of(day, entries, made_today):
     last = seen().get(str(day), {})
     for thing in found.values():
         thing.last = last.get(thing.title, {}).get("painted", "")
-    return sorted((t for t in found.values() if t.minutes or t.attempts), key=lambda thing: thing.first)
+    return sorted((t for t in found.values() if everything or t.minutes or t.attempts), key=lambda thing: thing.first)
 
 
 def file_of(place, label):
@@ -374,12 +401,17 @@ def title_of(place, file, day):
     return title
 
 
+def time_of(thing, limit=""):
+    """23m [20m, 3m], or 23m of 15m [20m, 3m]"""
+    bursts = [entry.minutes for entry in thing.entries if entry.minutes]
+    return ((clock.spoken(thing.minutes) + limit if thing.entries else "no time")
+            + (f" [{', '.join(f'{minutes}m' for minutes in bursts)}]" if len(bursts) > 1 else ""))
+
+
 def facts_of(thing, before="", past=False):
     """Medium · ✓ 1 try · 1h 15m of 25m [42m, 15m, 18m] · T.C. O(N), S.C. O(1). `before` is what it was. About a day that's
     `past` it never says less than that, because attempts.md could still be on your other computer."""
-    said, bursts = [], [entry.minutes for entry in thing.entries if entry.minutes]
-    time = clock.spoken(thing.minutes) if thing.entries else "no time"
-    was = SOLVED.fullmatch(before)
+    said, limit, was = [], "", SOLVED.fullmatch(before)
     if problem := thing.place and thing.place.problem:
         handed_in = [attempt for attempt in thing.attempts if attempt.what == "submit"]
         passed = next((i for i, attempt in enumerate(handed_in, 1) if attempt.passed), None)
@@ -388,9 +420,8 @@ def facts_of(thing, before="", past=False):
             passed, tries = max((bool(passed), tries), (was["mark"] == "✓", int(was["tries"] or 0)))
             limit = was["limit"] or limit
         said += [problem.difficulty, f"{'✓' if passed else '✗'} {tries} {'try' if tries == 1 else 'tries'}" if tries else "not submitted"]
-        if thing.entries:
-            time += f" of {limit}"
-    said.append(time + (f" [{', '.join(f'{minutes}m' for minutes in bursts)}]" if len(bursts) > 1 else ""))
+        limit = f" of {limit}"
+    said.append(time_of(thing, limit))
     if problem and passed:
         on_page = said_on(before)
         said.append(complexity_of(thing, on_page, past))
@@ -543,10 +574,12 @@ def git(*arguments):
 
 
 def commits(day):
-    """[(number, date, subject)], the last one first. Without those that only changed the journal"""
-    begin = int(clock.morning(day).timestamp())
-    made = git("log", f"--since=@{begin}", f"--until=@{begin + 86399}", "--abbrev=7", "--format=%h\t%at\t%s", "--", ".", ":!journal", ":!log")
-    return [tuple(line.split("\t", 2)) for line in made.stdout.splitlines()] if made.returncode == 0 else []
+    """[(number, date, subject)], the last one first. Without those that only changed the journal. A commit is of the day on which you first
+    made it. --since goes by when git last wrote it, which is later if you amended or rebased it."""
+    begin, end = (int(clock.morning(one).timestamp()) for one in (day, day + datetime.timedelta(days=1)))
+    made = git("log", f"--since=@{begin}", "--abbrev=7", "--format=%h\t%at\t%s", "--", ".", ":!journal", ":!log")
+    rows = [tuple(line.split("\t", 2)) for line in made.stdout.splitlines()] if made.returncode == 0 else []
+    return [row for row in rows if begin <= int(row[1]) < end]
 
 
 def commits_in(lines):
@@ -668,9 +701,13 @@ def paint(day, text, entries, things, before=None):
         else:
             blocks.append("\n".join([f"## {section.title}", *section.lines]))
         blocks += ["\n".join([f"### {part.title}", *([part.facts] if part.facts else []), *part.lines]) for part in section.parts]
-    lines = [f"{e.start:%H:%M:%S}  {e.end:%H:%M:%S}{'+' if e.goes_on else ' '} {e.kind}  " + e.what.replace("\t", "  ") for e in entries]
-    blocks.append("\n".join([COMMENT, *lines, "-->"]))
+    blocks.append(comment(entries))
     return "\n\n".join(filter(None, map(str.rstrip, blocks))) + "\n"
+
+
+def comment(entries):
+    lines = [f"{e.start:%H:%M:%S}  {e.end:%H:%M:%S}{'+' if e.goes_on else ' '} {e.kind}  " + e.what.replace("\t", "  ") for e in entries]
+    return "\n".join([COMMENT, *lines, "-->"])
 
 
 def without_total(lines):
@@ -769,6 +806,22 @@ def our_line(part):
     return {facts_in(part)}
 
 
+def times_in(lines):
+    """{(section, heading, whether it's a question): what could be a time under it, like 23m [20m, 3m]}. The heading is "" for what's right
+    under a section. One of them is ours, unless you typed over it."""
+    found, section = {}, ""
+    for size, title, start, after in headings(lines):
+        section, part = title if size == "##" else section, lines[start:after]
+        if (at := facts_in(part)) is not None:
+            was = SOLVED.fullmatch(part[at].strip())
+            times = [was["spent"] + (was["bursts"] or "")]
+        else:
+            times = [line.strip() for line, code in zip(part, in_code(part)) if not code and MAYBE_TIME.fullmatch(line.strip())]
+        if times:
+            found.setdefault((section, title if size == "###" else "", at is not None), times)
+    return found
+
+
 def note_in(part):
     """What you wrote under a question, line by line"""
     return attempts.yours(part, our_line)[1]
@@ -788,6 +841,51 @@ def change_note(day, title, changed):
         write(path_of(day), "\n".join(lines))
 
 
+def change_times(day, entries):
+    """The exact times on the page. Nothing else: that follows when it's painted"""
+    text, new = path_of(day).read_text(encoding="utf-8"), comment(entries)
+    entries_in(new.split("\n")[1:-1], day)  # stops here if nobody could read them any more
+    found = CLOCKED.search(text)
+    write(path_of(day), f"{text[:found.start()]}{new}\n{text[found.end():]}" if found else f"{text.rstrip()}\n\n{new}\n")
+
+
+def correct(day, known, entries, now):
+    """The page with other exact times, and the clock with it. If they're no other ones, nothing happens. Returns whether they were.
+    `known` is what you made them of. Something could have begun since then, and that stays."""
+    was = merge(entries_of(day), on_clock(day, now))
+    for new in [entry for entry in was if not any(same(entry, other) for other in [*known, *entries])]:
+        entries = sorted([*entries, *filter(None, [fit_in(new, entries)])], key=lambda entry: entry.start)
+    if entries == was:
+        return False
+    tell_clock(day, was, entries)
+    if path_of(day).exists():
+        change_times(day, entries)
+        refresh(day, was)
+    else:
+        update(day, entries)
+    return True
+
+
+def tell_clock(day, was, entries):
+    """What you corrected, because the stopwatch and :Time go by the clock. All it can know is that something ended earlier, or that it
+    wasn't there. In any other case the page counts."""
+    bursts, now, events = clock.around(day), time.time(), []
+    old = [entry for entry in from_clock(bursts, now).get(day, []) if entry.old]
+    for burst in bursts:
+        start = clock.local(burst.start).replace(microsecond=0)
+        before, after = (next((entry for entry in some if entry.start == start), None) for some in (was, entries))
+        if not before or before == after:
+            continue
+        if not after or any(is_from(after, one) for one in old):  # you took it away, or put back what it was
+            events.append((now, "drop", burst.stamp))
+        elif not after.goes_on and (burst.end is None or after.end < clock.local(burst.end).replace(microsecond=0)):
+            events.append((max(after.end.timestamp(), burst.start + 0.001), "stop", burst.stamp))
+    if events:
+        clock.add(*events)
+        if not clock.running(clock.recent()):
+            clock.tell_prompt()
+
+
 def change_complexity(day, title, said):
     """The one on the page. Nothing else on that line changes."""
     lines = lines_of(day)
@@ -801,7 +899,8 @@ def change_complexity(day, title, said):
 @functools.cache
 def seen():
     """{day: {title: {page: your note there, attempts: the one in attempts.md, painted: the complexity on the page, said: the
-    one in attempts.md}}}, as it was the last time. Not everything has to be in there."""
+    one in attempts.md, times: when you were at it, took: how long each attempt says that was}}}, as it was the last time. Not
+    everything has to be in there."""
     try:
         found = json.loads(SEEN.read_text(encoding="utf-8"))
         return {day: {title: dict(what) for title, what in titles.items()} for day, titles in found.items()}
@@ -845,6 +944,42 @@ def changed_at(file):
         return file.stat().st_ctime_ns
     except FileNotFoundError:
         return 0
+
+
+def typed_over(day):
+    """Is a time of ours not there any more, under its heading? Then maybe you typed over it, and times.py finds out. It's only loaded
+    for that, because it takes as long to load as all the rest does."""
+    there = times_in(lines_of(day))
+    ours = {(thing.title, bool(thing.place and thing.place.problem)): time_of(thing) for thing in things_of(day, entries_of(day), {}, everything=True)}
+    return (any(question and ours.get((title, True), "no time") not in found for (_, title, question), found in there.items())
+            or any(not question and not any(time in found for key, found in there.items() if key[1:] == (title, False)) for (title, question), time in ours.items()))
+
+
+def which(attempt):
+    """For notes.json"""
+    return f"{attempt.when} {attempt.what} {attempt.code}"
+
+
+def times_of(thing, on_clock):
+    """What the page and attempts.md say about how long it took, for notes.json"""
+    entries = [entry for entry in merge(thing.entries, on_clock) if (entry.kind, entry.what) == ("solve", stopwatch.name_of(thing.file))]
+    return {"times": [clocked(entry) for entry in entries], "took": [[which(attempt), attempt.time] for attempt in thing.attempts]}
+
+
+def times_changed(day, things):
+    """Does it say something else about these questions than the last time? Or something that show wouldn't write?"""
+    things, last = [thing for thing in things if thing.place and thing.place.problem], seen().get(str(day), {})
+    clocked_now = on_clock(day, time.time()) if things else []
+    return any(last.get(thing.title, {}) | times_of(thing, clocked_now) != last.get(thing.title)
+               or not all(OUR_TIME.fullmatch(attempt.time) for attempt in thing.attempts) for thing in things)
+
+
+def text_of(day):
+    """Empty if there's no page"""
+    try:
+        return path_of(day).read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return ""
 
 
 def lines_of(day):
@@ -902,10 +1037,16 @@ def update(day, new, before=None):
     return changed
 
 
-def fill_in(day, made_today):
+def refresh(day, was=None, again=False):
+    """Paint it again, because something else than the clock changed. Returns whether the page did. The rest: see fill_in()"""
+    return update(day, [], was) if day == clock.today() else fill_in(day, attempts_on(day), was, again)
+
+
+def fill_in(day, made_today, was=None, again=False):
     """The page of an older day gets what came after it was painted: a complexity, another try or a commit, and the last commit goes
     on top. Only those lines change. What else was right that day, you can't tell from your code as it is now. Returns whether there
-    was anything."""
+    was anything. `was`: the exact times it had, if you've changed them since. `again`: all of it, because you typed over
+    something."""
     path = path_of(day)
     text = path.read_text(encoding="utf-8")
     entries, lines = times_on(text, day), text.split("\n")
@@ -913,11 +1054,11 @@ def fill_in(day, made_today):
 
     # These two are all over the page, so then it's painted. Not if it has a question that nobody here knows, which would get lost
     there, right = drawn(lines), drawn([total_of(things), *picture(things)])
-    corrected = entries and there[0] and there != right  # a time, in another editor
+    corrected = (entries or was) and there[0] and there != right  # a time, and it could have been the last one
     titles = {title.partition(" / ")[0] for size, title, *_ in headings(lines) if size == "###"}
     another = any(problem.title not in titles for problem in made_today)  # a question, from the website
-    if (corrected or another) and where.keys() <= {thing.title for thing in things}:
-        return update(day, [])
+    if (corrected or another or again) and where.keys() <= {thing.title for thing in [*things, *things_of(day, was or [], made_today)]}:
+        return update(day, [], was)
 
     for thing in things:
         if thing.title in where:
@@ -938,6 +1079,11 @@ def fill_in(day, made_today):
     changed = write(path, "\n".join(lines))
     painted(day, done)
     return changed
+
+
+def clocked(entry):
+    """For notes.json. The end of what's still going on would be different every time"""
+    return f"{entry.start:%H:%M:%S}" + ("+" if entry.goes_on else f"  {entry.end:%H:%M:%S}")
 
 
 def painted(day, things):
