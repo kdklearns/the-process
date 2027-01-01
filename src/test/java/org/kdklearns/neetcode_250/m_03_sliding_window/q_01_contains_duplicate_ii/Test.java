@@ -7,9 +7,10 @@ public class Test {
 //        int[] nums = { 99, 99 };
 //        int k = 2;
 //        int[] nums = { 1,2,3,1,2,3 };
-//        int k = 2;
-        int[] nums = { 0,1,2,3,2,5 };
-        int k = 3;
+        int[] nums = { 1 };
+        int k = 1;
+        // int[] nums = { 0,1,2,3,2,5 };
+        // int k = 3;
 
         Solution s = new Solution();
         System.out.println("Input Array: " + Arrays.toString(nums));
